@@ -67,6 +67,8 @@ fn main() {
         for _ in 0..n {
             run_frame();
         }
+        g.ppu.dbg_row = std::env::var("DBGROW").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+        g.ppu.dbg_x = std::env::var("DBGX").ok().and_then(|v| v.parse().ok()).unwrap_or(144);
         g.ppu.dbg = true;
         run_frame();
         g.ppu.dbg = false;

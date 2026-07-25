@@ -15,6 +15,25 @@ FEATURES = {
     'bgblend': dict(disp_and=0x0F07, blend=True, mosaic=False, win=False),
     'bgmosaic': dict(disp_and=0x0F07, blend=False, mosaic=True, win=False),
     'all': dict(disp_and=0xFFFF, blend=True, mosaic=True, win=True),
+    # valid-only object encodings (no prohibited shape 3 / mode 3)
+    'objsafe': dict(disp_and=0x1047, blend=False, mosaic=False, win=False,
+                    shape_mask=0x4000, mode_mask=0x0400),
+    'objsafe2': dict(disp_and=0x1007, blend=False, mosaic=False, win=False,
+                     shape_mask=0x8000, mode_mask=0x0800),
+    'objblend': dict(disp_and=0x1047, blend=True, mosaic=False, win=False,
+                     shape_mask=0x4000, mode_mask=0x0400),
+    'objwin': dict(disp_and=0xF047, blend=True, mosaic=False, win=True,
+                   shape_mask=0x4000, mode_mask=0x0800),
+    'obj1d_s0m0': dict(disp_and=0x1047, blend=False, mosaic=False, win=False,
+                       shape_mask=0x0000, mode_mask=0x0000),
+    'obj2d_s0m0': dict(disp_and=0x1007, blend=False, mosaic=False, win=False,
+                       shape_mask=0x0000, mode_mask=0x0000),
+    'obj1d_s1m0': dict(disp_and=0x1047, blend=False, mosaic=False, win=False,
+                       shape_mask=0x4000, mode_mask=0x0000),
+    'obj1d_s0m1': dict(disp_and=0x1047, blend=False, mosaic=False, win=False,
+                       shape_mask=0x0000, mode_mask=0x0400),
+    'objmos': dict(disp_and=0x1047, blend=False, mosaic=True, win=False,
+                   shape_mask=0x4000, mode_mask=0x0400),
 }
 
 
@@ -39,6 +58,11 @@ def gen(name, cfg):
         for r in ('0x48', '0x4A'):
             s = s.replace("    strh    r9, [r12, #%s]" % r,
                           "    mov     r1, #0x3F\n    strh    r1, [r12, #%s]" % r)
+    if 'shape_mask' in cfg:
+        s = s.replace("    and     r7, r0, #0xC000        @ shape",
+                      "    and     r7, r0, #%d        @ shape" % cfg['shape_mask'])
+        s = s.replace("    and     r7, r7, #0x3F00        @ affine/dblsize/mode/mosaic/256col bits",
+                      "    and     r7, r7, #%d\n    and     r8, r0, #0x3300\n    orr     r7, r7, r8" % cfg['mode_mask'])
     path = '/task/probe/pp_%s.s' % name
     open(path, 'w').write(s)
     subprocess.run(['/task/probe/build.sh', 'pp_%s.s' % name], cwd='/task/probe',

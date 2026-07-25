@@ -74,6 +74,8 @@ pub struct Ppu {
     /// their state across frames when Y2 is never reached
     pub win_v_active: [bool; 2],
     pub dbg: bool,
+    pub dbg_row: usize,
+    pub dbg_x: usize,
 }
 
 impl Ppu {
@@ -114,6 +116,8 @@ impl Ppu {
             mos_bg_y: [0; 4],
             win_v_active: [false; 2],
             dbg: false,
+            dbg_row: 0,
+            dbg_x: 144,
         }
     }
 
@@ -260,6 +264,10 @@ impl Ppu {
 
     pub fn render_line(&mut self, line: u16) {
         let y = line as usize;
+        let dbg_save = self.dbg;
+        if y != self.dbg_row {
+            self.dbg = false;
+        }
         if y >= HEIGHT {
             return;
         }
@@ -345,6 +353,7 @@ impl Ppu {
 
         self.compute_window_mask(y);
         self.compose(y, &active);
+        self.dbg = dbg_save;
     }
 
     fn compute_window_mask(&mut self, y: usize) {
@@ -477,7 +486,7 @@ impl Ppu {
                     self.pram16((pal * 16 + idx) * 2) | 0x8000
                 };
             }
-            if self.dbg && y == 0 && x < 6 {
+            if self.dbg && x >= self.dbg_x && x < self.dbg_x + 6 {
                 println!(
                     "bg{} x={} xx={} yy={} map_x={} map_y={} entry_off={:05X} color={:04X} cb={:05X} sb={:05X} c256={} sz={}",
                     bg, x, xx, yy, map_x, map_y, entry_off, color, char_base, screen_base, color256, size
@@ -796,7 +805,9 @@ impl Ppu {
         let base = 0x10000usize;
         let idx;
         if color256 {
-            let tn = tile_num & !1;
+            // 8bpp OBJ tiles are still addressed in 32-byte units; the tile
+            // number is not rounded down.
+            let tn = tile_num;
             let t = if one_d {
                 tn + tile_y * (w / 8) * 2
             } else {
@@ -838,6 +849,12 @@ impl Ppu {
             self.obj_win[sx] = true;
             return;
         }
+        if self.dbg && (self.dbg_x..self.dbg_x + 8).contains(&sx) {
+            println!(
+                "  objpix sx={} tx={} ty={} tile={} prio={} mode={} idx={}",
+                sx, tx, ty, tile_num, prio, mode, idx
+            );
+        }
         let existing = self.obj[sx];
         if existing.color & 0x8000 != 0 && existing.prio <= prio {
             return;
@@ -856,8 +873,8 @@ impl Ppu {
 
     fn compose(&mut self, y: usize, active: &[bool; 4]) {
         let backdrop = self.pram16(0);
-        if self.dbg && y == 0 {
-            for x in 0..8 {
+        if self.dbg {
+            for x in self.dbg_x..self.dbg_x + 8 {
                 println!(
                     "  x={} bg0={:04X} bg1={:04X} bg2={:04X} bg3={:04X} obj={:04X}/{} win={:02X}",
                     x, self.bg_line[0][x], self.bg_line[1][x], self.bg_line[2][x],
@@ -1030,6 +1047,7 @@ pub fn obj_size(shape: u16, size: u16) -> (usize, usize) {
         (2, 1) => (8, 32),
         (2, 2) => (16, 32),
         (2, 3) => (32, 64),
+        // shape 3 is a prohibited encoding; the reference draws nothing
         _ => (0, 0),
     }
 }

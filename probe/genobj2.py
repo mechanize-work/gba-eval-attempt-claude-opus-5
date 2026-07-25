@@ -14,6 +14,9 @@ import sys
 
 argv = sys.argv[1:]
 disp_extra = int(argv[0], 0)
+# a negative value selects 2D character mapping (DISPCNT bit 6 clear)
+one_d = disp_extra >= 0
+disp_extra = abs(disp_extra)
 objs = []
 affs = []
 for a in argv[1:]:
@@ -99,7 +102,7 @@ main:
 %(affs)s
 %(objs)s
     mov     r1, #0x1000
-    orr     r1, r1, #0x40          @ 1D mapping
+    orr     r1, r1, #%(mapping)d
     orr     r1, r1, #%(dlo)d
     orr     r1, r1, #%(dhi)d
     strh    r1, [r12]
@@ -134,5 +137,5 @@ for i, o in enumerate(objs):
     a2 = o[2] if len(o) > 2 else 0
     code += setobj(i, o[0], o[1], a2)
 
-src = TMPL % dict(objs='\n'.join(code), affs='\n'.join(acode), dlo=disp_extra & 0xFF, dhi=disp_extra & 0xFF00)
+src = TMPL % dict(mapping=0x40 if one_d else 0,objs='\n'.join(code), affs='\n'.join(acode), dlo=disp_extra & 0xFF, dhi=disp_extra & 0xFF00)
 open('/task/probe/obj2_cfg.s', 'w').write(src)

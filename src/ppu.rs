@@ -27,6 +27,11 @@ const LAYER_BG0: u8 = 0;
 const LAYER_OBJ: u8 = 4;
 const LAYER_BD: u8 = 5;
 
+/// Cycles an object needs before it writes its first pixel; when the per-line
+/// budget runs out mid-object this is what is left undrawn.
+const NORMAL_SETUP: i32 = 6;
+const AFFINE_SETUP: i32 = 16;
+
 #[derive(Clone, Copy, Default)]
 pub struct ObjPixel {
     pub color: u16, // 15-bit color, bit15 = opaque
@@ -744,8 +749,8 @@ impl Ppu {
             let size = (a1 >> 14) & 3;
 
             let (w, h) = obj_size(shape, size);
-            // A prohibited shape draws nothing but is still walked as an 8x8
-            // object as far as the cycle budget is concerned.
+            // A prohibited shape is drawn as an 8x8 object whatever its size
+            // field says.
             let (w, h) = if w == 0 { (8usize, 8usize) } else { (w, h) };
 
             let bw = if double { w * 2 } else { w };
@@ -772,7 +777,8 @@ impl Ppu {
             // from the left screen edge onwards, so a sprite hanging off the
             // left costs just its visible part; one placed past the right edge
             // still costs the pixels beyond position 255.
-            let draw_limit = bw as i32;
+            let mut draw_limit = bw as i32;
+            let mut last_of_line = false;
             {
                 let u = (a1 & 0x1FF) as i32;
                 let n = if u < WIDTH as i32 {
@@ -794,14 +800,20 @@ impl Ppu {
                         i, a0, a1, c, budget - c
                     );
                 }
-                budget -= c;
-                if budget < 0 {
+                // An object needs a few cycles of setup before its first pixel
+                // and then one cycle per pixel (two when rotated), so the one
+                // the budget runs out on is drawn as far as the engine got.
+                let k = if affine {
+                    (budget - AFFINE_SETUP) / 2
+                } else {
+                    budget - NORMAL_SETUP
+                };
+                draw_limit = k.clamp(0, bw as i32);
+                if budget - c < 0 {
+                    last_of_line = true;
                     last_obj = i;
-                    break;
                 }
-            }
-            if shape == 3 {
-                continue; // prohibited encoding: nothing is drawn
+                budget -= c;
             }
 
             let prio = ((a2 >> 10) & 3) as u8;
@@ -826,15 +838,16 @@ impl Ppu {
                 let pc = self.oam16(param * 32 + 22) as i16 as i32;
                 let pd = self.oam16(param * 32 + 30) as i16 as i32;
 
+                let walk0 = ox.max(0);
                 let hw = (bw / 2) as i32;
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
                 let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..bw as i32 {
-                    if px >= draw_limit {
+                    let sx = ox + px;
+                    if sx - walk0 >= draw_limit {
                         break;
                     }
-                    let sx = ox + px;
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
@@ -860,15 +873,16 @@ impl Ppu {
                     );
                 }
             } else {
+                let walk0 = ox.max(0);
                 let hflip = a1 & 0x1000 != 0;
                 let vflip = a1 & 0x2000 != 0;
                 let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
                 let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..w as i32 {
-                    if px >= draw_limit {
+                    let sx = ox + px;
+                    if sx - walk0 >= draw_limit {
                         break;
                     }
-                    let sx = ox + px;
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
@@ -888,6 +902,9 @@ impl Ppu {
                         pal, prio, mode, bitmap_mode, mosaic, mos_x,
                     );
                 }
+            }
+            if last_of_line {
+                break;
             }
         }
         if self.dbg_budget == -2 {
@@ -938,34 +955,39 @@ impl Ppu {
             // 8bpp OBJ tiles are still addressed in 32-byte units; the tile
             // number is not rounded down.
             let tn = tile_num;
-            let t = if one_d {
+            let row = if one_d {
                 tn + tile_y * (w / 8) * 2
             } else {
                 tn + tile_y * 32
-            } + tile_x * 2;
-            let off = base + (t & 0x3FF) * 32 + in_y * 8 + in_x;
-            // A tile the object cannot read (out of range, or the lower half of
-            // VRAM in a bitmap mode) still counts as a transparent pixel.
-            if off >= 0x18000 || (bitmap_mode && off < 0x14000) {
+            };
+            let t = row + tile_x * 2;
+            // A tile the object cannot read -- in a bitmap mode the first 512
+            // tiles belong to the frame buffer -- still counts as a transparent
+            // pixel. The test is on the tile number the object asks for, before
+            // it wraps into the 32K of object VRAM; with 2D mapping it is the
+            // row's tile number, the column does not count towards it.
+            if bitmap_mode && (if one_d { t } else { row }) < 512 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
+            let off = base + ((t * 32 + in_y * 8 + in_x) & 0x7FFF);
             idx = self.vram[off] as usize;
             if idx == 0 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
         } else {
-            let t = if one_d {
+            let row = if one_d {
                 tile_num + tile_y * (w / 8)
             } else {
                 tile_num + tile_y * 32
-            } + tile_x;
-            let off = base + (t & 0x3FF) * 32 + in_y * 4 + in_x / 2;
-            if off >= 0x18000 || (bitmap_mode && off < 0x14000) {
+            };
+            let t = row + tile_x;
+            if bitmap_mode && (if one_d { t } else { row }) < 512 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
+            let off = base + ((t * 32 + in_y * 4 + in_x / 2) & 0x7FFF);
             let b = self.vram[off];
             let v = if in_x & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
             if v == 0 {

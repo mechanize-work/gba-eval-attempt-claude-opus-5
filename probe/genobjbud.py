@@ -18,6 +18,8 @@ fill_shape = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 fill_y = int(sys.argv[7]) if len(sys.argv) > 7 else 0
 fill_dbl = int(sys.argv[8]) if len(sys.argv) > 8 else 0
 nfill2 = int(sys.argv[9]) if len(sys.argv) > 9 else 0
+mark_y = int(sys.argv[10]) if len(sys.argv) > 10 else 0
+pa = int(sys.argv[11], 0) if len(sys.argv) > 11 else 0x100
 
 NMARK = 30
 
@@ -62,7 +64,8 @@ main:
     blo     2b
     @ affine params: identity in every slot
     mov     r0, #0x07000000
-    mov     r1, #0x100
+    mov     r1, #%(palo)d
+    orr     r1, r1, #%(pahi)d
     mov     r2, #0
 3:  add     r3, r0, r2, lsl #5
     strh    r1, [r3, #6]
@@ -97,7 +100,7 @@ main:
     cmp     r2, #%(nend)d
     bhs     55f
 54: add     r3, r0, r2, lsl #3
-    mov     r4, #0
+    mov     r4, #%(marky)d
     strh    r4, [r3]
     mov     r4, #0xC000
     strh    r4, [r3, #2]
@@ -111,7 +114,7 @@ main:
     mov     r2, #0
 6:  add     r5, r2, #%(nend)d
     add     r3, r0, r5, lsl #3
-    mov     r4, #0
+    mov     r4, #%(marky)d
     strh    r4, [r3]
     mov     r4, r2, lsl #3
     strh    r4, [r3, #2]
@@ -142,6 +145,9 @@ main:
 src = TMPL % dict(
     nfill=nfill,
     nend=nfill + nfill2,
+    marky=mark_y & 0xFF,
+    palo=pa & 0xFF,
+    pahi=pa & 0xFF00,
     nmark=NMARK,
     fa0=(0x100 if fill_affine else 0) | (0x200 if fill_dbl else 0) | (fill_shape << 14),
     fy=fill_y & 0xFF,

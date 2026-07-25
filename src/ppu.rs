@@ -680,6 +680,7 @@ impl Ppu {
 
     fn render_objects(&mut self, y: usize) {
         let mut budget: i32 = if self.dispcnt & 0x20 != 0 { OBJ_BUDGET_HB } else { OBJ_BUDGET_FULL };
+        let mut last_obj = 128usize;
         let one_d = self.dispcnt & 0x40 != 0;
         let bitmap_mode = (self.dispcnt & 7) >= 3;
         let mos_x = (self.mosaic >> 8) & 0xF;
@@ -701,6 +702,7 @@ impl Ppu {
                     }
                     budget -= 2;
                     if budget < 0 {
+                        last_obj = i;
                         break;
                     }
                     continue;
@@ -768,6 +770,7 @@ impl Ppu {
                 }
                 budget -= c;
                 if budget < 0 {
+                    last_obj = i;
                     break;
                 }
             }
@@ -861,10 +864,14 @@ impl Ppu {
                 }
             }
         }
+        if self.dbg_budget == -2 {
+            println!("line {} remaining={} stopped_at={}", y, budget, last_obj);
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
     #[inline]
+    #[allow(dead_code)]
     fn plot_obj_pixel(
         &mut self,
         sx: usize,

@@ -77,6 +77,17 @@ def gen(name, cfg):
                       "    and     r7, r0, #%d        @ shape" % cfg['shape_mask'])
         s = s.replace("    and     r7, r7, #0x3F00        @ affine/dblsize/mode/mosaic/256col bits",
                       "    and     r7, r7, #%d\n    and     r8, r0, #0x3300\n    orr     r7, r7, r8" % cfg['mode_mask'])
+    if 'setobj' in cfg:
+        idx, a0, a1, a2 = cfg['setobj']
+        code = ("    mov     r2, #0x07000000\n"
+                "    add     r2, r2, #%d\n" % (idx * 8))
+        for off, val in ((0, a0), (2, a1), (4, a2)):
+            code += "    mov     r6, #%d\n" % (val & 0xFF)
+            if val & 0xFF00:
+                code += "    orr     r6, r6, #%d\n" % (val & 0xFF00)
+            code += "    strh    r6, [r2, #%d]\n" % off
+        s = s.replace("    mov     r10, #0                @ frame counter",
+                      code + "    mov     r10, #0                @ frame counter")
     if 'nobj' in cfg:
         s = s.replace("    mov     r10, #0                @ frame counter",
                       "    mov     r2, #0x07000000\n"

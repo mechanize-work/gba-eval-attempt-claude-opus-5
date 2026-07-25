@@ -10,10 +10,26 @@ fn main() {
         u64::MAX
     };
     init();
+    if std::env::var("NOPRERUN").is_ok() {
+        state().prerun_frames = 0;
+    }
+    if let Ok(w) = std::env::var("WATCHADDR") {
+        state().watch_addr = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
+    }
     let buf = rom_buffer();
     buf[..rom.len()].copy_from_slice(&rom);
     load_rom(rom.len() as i32);
     let g = state();
+    if let Ok(path) = std::env::var("TRACE") {
+        use std::io::Write;
+        let f = std::fs::File::create(path).unwrap();
+        let mut w = std::io::BufWriter::new(f);
+        for _ in 0..steps {
+            let _ = writeln!(w, "{:08X} {:08X} {:08X}", g.cpu.r[15], g.cpu.cpsr, g.cpu.r[0]);
+            g.step();
+        }
+        return;
+    }
     if std::env::var("PROFILE").is_ok() {
         let mut map = std::collections::HashMap::<u32, u64>::new();
         let mut order: Vec<u32> = Vec::new();
@@ -46,10 +62,22 @@ fn main() {
         );
         return;
     }
-    if std::env::var("REGS").is_ok() {
-        if let Ok(w) = std::env::var("WATCHADDR") {
-            g.watch_addr = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
+    if let Ok(d) = std::env::var("DUMP") {
+        let mut it = d.split(',');
+        let addr = u32::from_str_radix(it.next().unwrap().trim_start_matches("0x"), 16).unwrap();
+        let len: u32 = it.next().unwrap_or("256").parse().unwrap();
+        for _ in 0..steps {
+            run_frame();
         }
+        let mut out = Vec::new();
+        for i in 0..len {
+            out.push(g.load8(addr + i));
+        }
+        std::fs::write("/tmp/dump.bin", &out).unwrap();
+        println!("dumped {} bytes from {:08X}", len, addr);
+        return;
+    }
+    if std::env::var("REGS").is_ok() {
         for _ in 0..steps {
             run_frame();
         }
@@ -60,6 +88,9 @@ fn main() {
                 println!("  cyc={} (f{:.3}) pc={:08X} val={:02X}", c, *c as f64 / 280896.0, pc, v);
             }
         }
+        println!("WAITCNT={:04X} IE={:04X} IF={:04X} IME={} cyc={}", g.waitcnt, g.ie, g.iff, g.ime, g.cycles);
+        for i in 0..4 { let t=&g.timers[i]; println!("TM{} cnt={:04X} reload={:04X} ctrl={:04X}", i, t.counter, t.reload, t.control); }
+        for i in 0..4 { let d=&g.dma[i]; println!("DMA{} sad={:08X} dad={:08X} cnt={:04X} ctrl={:04X}", i, d.sad, d.dad, d.cnt, d.ctrl); }
         let p = &g.ppu;
         println!("DISPCNT={:04X} DISPSTAT={:04X}", p.dispcnt, p.dispstat);
         for i in 0..4 {

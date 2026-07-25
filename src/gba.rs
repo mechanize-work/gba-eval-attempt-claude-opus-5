@@ -74,6 +74,7 @@ pub struct Gba {
     pub prefetch_addr: u32,
     pub last_code_region: u32,
     pub pending_cycles: u32,
+    pub prerun_frames: u32,
     pub watch_addr: u32,
     pub watch_log: Vec<(u64, u32, u8)>,
 }
@@ -119,6 +120,7 @@ impl Gba {
             prefetch_addr: 0,
             last_code_region: 0,
             pending_cycles: 0,
+            prerun_frames: PRERUN_FRAMES,
             watch_addr: 0,
             watch_log: Vec::new(),
         };
@@ -164,7 +166,7 @@ impl Gba {
         // The reference emulator advances 5 frames between power-on and the
         // first frame the host observes; match that so frame N lines up.
         if self.rom_len > 0 {
-            for _ in 0..PRERUN_FRAMES {
+            for _ in 0..self.prerun_frames {
                 self.run_frame();
             }
         }
@@ -214,6 +216,15 @@ impl Gba {
         self.pending_cycles += n;
     }
 
+    /// Internal (I) cycles: the bus is idle, so the next opcode fetch cannot be
+    /// sequential.
+    #[inline(always)]
+    pub fn idle(&mut self, n: u32) {
+        self.cycles += n as u64;
+        self.pending_cycles += n;
+        self.cpu.next_seq = false;
+    }
+
     // ------------- memory access -------------
 
     #[inline(always)]
@@ -230,31 +241,37 @@ impl Gba {
     pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
         let t = self.access_time(addr, 1, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.load8(addr)
     }
     pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
         let t = self.access_time(addr, 2, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.load16(addr & !1)
     }
     pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
         let t = self.access_time(addr, 4, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.load32(addr & !3)
     }
     pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
         let t = self.access_time(addr, 1, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.store8(addr, v);
     }
     pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
         let t = self.access_time(addr, 2, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.store16(addr & !1, v);
     }
     pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
         let t = self.access_time(addr, 4, seq);
         self.tick(t);
+        self.cpu.next_seq = false;
         self.store32(addr & !3, v);
     }
 

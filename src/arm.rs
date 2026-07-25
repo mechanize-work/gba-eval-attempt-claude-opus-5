@@ -21,6 +21,7 @@ impl Gba {
         let a = self.access_time(target, sz, false);
         let b = self.access_time(target.wrapping_add(sz), sz, true);
         self.tick(a + b);
+        self.cpu.next_seq = true;
     }
 
     pub fn cpu_step(&mut self) {
@@ -30,6 +31,7 @@ impl Gba {
             let t = self.access_time(pc, 2, self.cpu.next_seq);
             self.tick(t);
             let op = self.load16(pc);
+            self.cpu.next_seq = true;
             self.open_bus = (op as u32) | ((op as u32) << 16);
             self.cpu.r[15] = pc.wrapping_add(4);
             self.cpu.branched = false;
@@ -43,6 +45,7 @@ impl Gba {
             let t = self.access_time(pc, 4, self.cpu.next_seq);
             self.tick(t);
             let op = self.load32(pc);
+            self.cpu.next_seq = true;
             self.open_bus = op;
             self.cpu.r[15] = pc.wrapping_add(8);
             self.cpu.branched = false;
@@ -51,7 +54,6 @@ impl Gba {
                 self.cpu.r[15] = pc.wrapping_add(4);
             }
         }
-        self.cpu.next_seq = true;
     }
 
     pub fn exec_arm(&mut self, op: u32) {
@@ -240,7 +242,7 @@ impl Gba {
             let by_reg = op & (1 << 4) != 0;
             let mut rm_val = self.cpu.r[rm];
             if by_reg {
-                self.tick(1);
+                self.idle(1);
                 if rm == 15 {
                     rm_val = rm_val.wrapping_add(4);
                 }
@@ -406,10 +408,10 @@ impl Gba {
         let a = self.cpu.r[rm];
         let b = self.cpu.r[rs];
         let mut res = a.wrapping_mul(b);
-        self.tick(mul_cycles(b));
+        self.idle(mul_cycles(b));
         if acc {
             res = res.wrapping_add(self.cpu.r[rn]);
-            self.tick(1);
+            self.idle(1);
         }
         self.cpu.r[rd] = res;
         if s {
@@ -427,7 +429,7 @@ impl Gba {
         let signed = op & (1 << 22) != 0;
         let a = self.cpu.r[rm];
         let b = self.cpu.r[rs];
-        self.tick(mul_cycles(b) + 1);
+        self.idle(mul_cycles(b) + 1);
         let mut res: u64 = if signed {
             ((a as i32 as i64).wrapping_mul(b as i32 as i64)) as u64
         } else {
@@ -436,7 +438,7 @@ impl Gba {
         if acc {
             let old = ((self.cpu.r[rdhi] as u64) << 32) | self.cpu.r[rdlo] as u64;
             res = res.wrapping_add(old);
-            self.tick(1);
+            self.idle(1);
         }
         self.cpu.r[rdlo] = res as u32;
         self.cpu.r[rdhi] = (res >> 32) as u32;
@@ -464,7 +466,7 @@ impl Gba {
             self.write32(addr, src, false);
             self.set_reg(rd, v);
         }
-        self.tick(1);
+        self.idle(1);
     }
 
     fn arm_halfword(&mut self, op: u32) {
@@ -513,7 +515,7 @@ impl Gba {
                     }
                 }
             };
-            self.tick(1);
+            self.idle(1);
             if !p || w {
                 let nb = if u {
                     base.wrapping_add(offset)
@@ -581,7 +583,7 @@ impl Gba {
                 let x = self.read32(addr, false);
                 x.rotate_right((addr & 3) * 8)
             };
-            self.tick(1);
+            self.idle(1);
             if !p || w {
                 let nb = if u {
                     base.wrapping_add(offset)
@@ -681,7 +683,7 @@ impl Gba {
                 }
                 addr = addr.wrapping_add(4);
             }
-            self.tick(1);
+            self.idle(1);
         } else {
             let first = list.trailing_zeros() as usize;
             for r in 0..16usize {

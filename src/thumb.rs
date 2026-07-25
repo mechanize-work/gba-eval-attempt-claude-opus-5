@@ -88,7 +88,7 @@ impl Gba {
                         let imm = (o & 0xFF) * 4;
                         let base = (self.cpu.r[15] & !2).wrapping_add(imm);
                         let v = self.read32(base, false);
-                        self.tick(1);
+                        self.idle(1);
                         self.cpu.r[rd] = v;
                     }
                 } else {
@@ -106,7 +106,7 @@ impl Gba {
                             } else {
                                 self.read32(addr, false).rotate_right((addr & 3) * 8)
                             };
-                            self.tick(1);
+                            self.idle(1);
                             self.cpu.r[rd] = v;
                         } else {
                             let v = self.cpu.r[rd];
@@ -125,13 +125,13 @@ impl Gba {
                             }
                             1 => {
                                 let v = self.read8(addr, false) as i8 as i32 as u32;
-                                self.tick(1);
+                                self.idle(1);
                                 self.cpu.r[rd] = v;
                             }
                             2 => {
                                 let x = self.read16(addr, false) as u32;
                                 let v = if addr & 1 != 0 { x.rotate_right(8) } else { x };
-                                self.tick(1);
+                                self.idle(1);
                                 self.cpu.r[rd] = v;
                             }
                             _ => {
@@ -140,7 +140,7 @@ impl Gba {
                                 } else {
                                     self.read16(addr, false) as i16 as i32 as u32
                                 };
-                                self.tick(1);
+                                self.idle(1);
                                 self.cpu.r[rd] = v;
                             }
                         }
@@ -165,7 +165,7 @@ impl Gba {
                     } else {
                         self.read32(addr, false).rotate_right((addr & 3) * 8)
                     };
-                    self.tick(1);
+                    self.idle(1);
                     self.cpu.r[rd] = v;
                 } else {
                     let v = self.cpu.r[rd];
@@ -187,7 +187,7 @@ impl Gba {
                     if l {
                         let x = self.read16(addr, false) as u32;
                         let v = if addr & 1 != 0 { x.rotate_right(8) } else { x };
-                        self.tick(1);
+                        self.idle(1);
                         self.cpu.r[rd] = v;
                     } else {
                         let v = self.cpu.r[rd] as u16;
@@ -201,7 +201,7 @@ impl Gba {
                     let addr = self.cpu.r[13].wrapping_add(imm);
                     if l {
                         let v = self.read32(addr, false).rotate_right((addr & 3) * 8);
-                        self.tick(1);
+                        self.idle(1);
                         self.cpu.r[rd] = v;
                     } else {
                         let v = self.cpu.r[rd];
@@ -376,21 +376,21 @@ impl Gba {
             }
             0x2 => {
                 let r = self.shift_val_pub(0, a, b & 0xFF, false, &mut carry);
-                self.tick(1);
+                self.idle(1);
                 self.cpu.set_nz(r);
                 self.cpu.set_c(carry);
                 self.cpu.r[rd] = r;
             }
             0x3 => {
                 let r = self.shift_val_pub(1, a, b & 0xFF, false, &mut carry);
-                self.tick(1);
+                self.idle(1);
                 self.cpu.set_nz(r);
                 self.cpu.set_c(carry);
                 self.cpu.r[rd] = r;
             }
             0x4 => {
                 let r = self.shift_val_pub(2, a, b & 0xFF, false, &mut carry);
-                self.tick(1);
+                self.idle(1);
                 self.cpu.set_nz(r);
                 self.cpu.set_c(carry);
                 self.cpu.r[rd] = r;
@@ -413,7 +413,7 @@ impl Gba {
             }
             0x7 => {
                 let r = self.shift_val_pub(3, a, b & 0xFF, false, &mut carry);
-                self.tick(1);
+                self.idle(1);
                 self.cpu.set_nz(r);
                 self.cpu.set_c(carry);
                 self.cpu.r[rd] = r;
@@ -449,7 +449,7 @@ impl Gba {
             }
             0xD => {
                 let r = a.wrapping_mul(b);
-                self.tick(mul_cycles(a));
+                self.idle(mul_cycles(a));
                 self.cpu.set_nz(r);
                 self.cpu.r[rd] = r;
             }
@@ -543,12 +543,12 @@ impl Gba {
                 let v = self.read32(addr, seq);
                 addr = addr.wrapping_add(4);
                 self.cpu.r[13] = addr;
-                self.tick(1);
+                self.idle(1);
                 self.set_reg(15, v);
                 return;
             }
             self.cpu.r[13] = addr;
-            self.tick(1);
+            self.idle(1);
         } else {
             let mut addr = self.cpu.r[13].wrapping_sub(count * 4);
             self.cpu.r[13] = addr;
@@ -598,7 +598,7 @@ impl Gba {
                     addr = addr.wrapping_add(4);
                 }
             }
-            self.tick(1);
+            self.idle(1);
         } else {
             let first = list.trailing_zeros() as usize;
             for i in 0..8usize {

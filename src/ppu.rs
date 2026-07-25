@@ -79,6 +79,7 @@ pub struct Ppu {
     pub win_v_active: [bool; 2],
     pub dbg: bool,
     pub dbg_row: usize,
+    pub dbg_iow2: bool,
     pub dbg_budget: i32,
     pub dbg_x: usize,
 }
@@ -122,6 +123,7 @@ impl Ppu {
             win_v_active: [false; 2],
             dbg: false,
             dbg_row: 0,
+            dbg_iow2: false,
             dbg_budget: -1,
             dbg_x: 144,
         }
@@ -287,6 +289,9 @@ impl Ppu {
             return;
         }
         let forced_blank = self.dispcnt & 0x0080 != 0;
+        if self.dbg_iow2 && y >= 157 {
+            eprintln!("span y={} x={}..{} dispcnt={:04X} fb={}", y, x0, x1, self.dispcnt, forced_blank);
+        }
         if forced_blank {
             let base = y * WIDTH;
             for x in x0..x1 {

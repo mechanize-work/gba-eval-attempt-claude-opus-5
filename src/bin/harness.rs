@@ -104,6 +104,7 @@ fn main() {
             set_keys(events[ev].1);
             ev += 1;
         }
+        state().ppu.dbg_iow2 = std::env::var("IOWLOG").map(|x| x.parse::<usize>()==Ok(f as usize)).unwrap_or(false);
         state().dbg_iow = std::env::var("IOWLOG").map(|x| x.parse::<usize>()==Ok(f as usize)).unwrap_or(false);
         run_frame();
         if let Ok(r) = std::env::var("REGDUMP") {
@@ -119,6 +120,7 @@ fn main() {
             eprintln!("frame {} end cyc={}", f, state().cycles);
         }
         let n = audio_samples();
+        if std::env::var("AUDN").is_ok() && f < 6 { eprintln!("frame {} samples {}", f, n); }
         let ab = audio_buffer();
         audio.extend_from_slice(&ab[..(n as usize) * 2]);
         let want = match &frame_list {
@@ -194,8 +196,9 @@ fn main() {
         }
     }
     if std::env::var("WATCH").is_ok() {
-        for (c, pcvc, v) in state().watch_log.iter() {
-            eprintln!("cyc={} vcount={} pc={:06X} val={:04X}", c, pcvc >> 24, pcvc & 0xFF_FFFF, v);
+        let px = state().watch_px.clone();
+        for (i, (c, pcvc, v)) in state().watch_log.iter().enumerate() {
+            eprintln!("cyc={} vcount={} ppucyc={} pc={:06X} val={:04X}", c, pcvc >> 24, px[i], pcvc & 0xFF_FFFF, v);
         }
     }
 

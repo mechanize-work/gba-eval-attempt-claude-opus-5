@@ -115,6 +115,7 @@ pub struct Gba {
     pub prerun_frames: u32,
     pub watch_addr: u32,
     pub watch_log: Vec<(u64, u32, u16)>,
+    pub watch_px: Vec<u32>,
     pub swi_hist: Vec<u32>,
     pub io_read_hist: Vec<u32>,
 }
@@ -174,6 +175,7 @@ impl Gba {
             prerun_frames: PRERUN_FRAMES,
             watch_addr: 0,
             watch_log: Vec::new(),
+            watch_px: Vec::new(),
             swi_hist: vec![0; 256],
             io_read_hist: Vec::new(),
         };
@@ -714,6 +716,8 @@ impl Gba {
             let pc = self.cpu.cur_pc;
             let vc = self.ppu.vcount as u32;
             self.watch_log.push((c, (pc & 0xFF_FFFF) | (vc << 24), v));
+            let px = self.ppu_cyc + self.acc;
+            self.watch_px.push(px);
         }
         match region {
             2 => wr16(&mut self.ewram, (addr as usize) & 0x3FFFF, v),
@@ -745,6 +749,8 @@ impl Gba {
             let pc = self.cpu.cur_pc;
             let vc = self.ppu.vcount as u32;
             self.watch_log.push((c, (pc & 0xFF_FFFF) | (vc << 24), v as u16));
+            let px = self.ppu_cyc + self.acc;
+            self.watch_px.push(px);
         }
         match region {
             2 => wr32(&mut self.ewram, (addr as usize) & 0x3FFFF, v),

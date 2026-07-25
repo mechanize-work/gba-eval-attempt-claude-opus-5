@@ -141,6 +141,13 @@ impl Gba {
             if self.frame_ctr >= FRAME_CYCLES {
                 self.frame_ctr -= FRAME_CYCLES;
                 self.frame_done = true;
+                // The host reads the frame slightly before the beam reaches the
+                // end of the last visible line; finish that line first.
+                let vc = self.ppu.vcount;
+                if vc < 160 && self.ppu_line_x < 240 {
+                    self.ppu.render_span(vc, self.ppu_line_x, 240);
+                    self.ppu_line_x = 240;
+                }
                 self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
             }
             rem -= chunk;

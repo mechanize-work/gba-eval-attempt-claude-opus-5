@@ -9,6 +9,8 @@ pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
 pub const TIMER_START_DELAY: u32 = 2;
+/// Cycles between a timer overflow and its IF bit becoming visible.
+pub const TIMER_IRQ_DELAY: u64 = 8;
 /// Frame boundary offset: chosen so the host-visible frame ends at the same
 /// point the reference emulator uses (start of vblank, minus a small lead).
 pub const FRAME_BOUNDARY_LEAD: u32 = 1024;
@@ -87,6 +89,9 @@ pub struct Gba {
     pub pf_countdown: u32,
     pub pf_active: bool,
     pub pending_cycles: u32,
+    /// IRQs whose IF bit is raised a few cycles after the triggering event
+    pub delayed_if: u16,
+    pub delayed_at: u64,
     pub prerun_frames: u32,
     pub watch_addr: u32,
     pub watch_log: Vec<(u64, u32, u16)>,
@@ -135,6 +140,8 @@ impl Gba {
             pf_countdown: 0,
             pf_active: false,
             pending_cycles: 0,
+            delayed_if: 0,
+            delayed_at: 0,
             prerun_frames: PRERUN_FRAMES,
             watch_addr: 0,
             watch_log: Vec::new(),
@@ -166,6 +173,8 @@ impl Gba {
         }
         self.dma = [Dma::default(); 4];
         self.dma_active = false;
+        self.delayed_if = 0;
+        self.delayed_at = 0;
         self.open_bus = 0;
         self.hblank_flagged = false;
         // The reference emulator powers on with the PPU near the end of the

@@ -1,0 +1,13 @@
+=== trogdor
+=== xniq
+  checkpoint   430:    369 bad pixels (0.96%)
+TOTAL 369
+=== meteorain
+  checkpoint   430:    585 bad pixels (1.52%)
+TOTAL 585
+=== another-world
+  checkpoint   430:  33683 bad pixels (87.72%)
+TOTAL 33683
+=== anguna
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0

@@ -1,0 +1,18 @@
+== xniq
+oracle: 220950 pairs @32768  mine: 220950 pairs @32768
+exact matching samples: 441900 / 441900 (100.00%)
+rms(oracle)=0.0 rms(mine)=0.0 rms(diff)=0.0
+max|oracle|=0 max|mine|=0 max|diff|=0
+IDENTICAL
+== meteorain
+oracle: 220950 pairs @32768  mine: 220950 pairs @32768
+exact matching samples: 441900 / 441900 (100.00%)
+rms(oracle)=0.0 rms(mine)=0.0 rms(diff)=0.0
+max|oracle|=0 max|mine|=0 max|diff|=0
+IDENTICAL
+== another-world
+oracle: 220950 pairs @32768  mine: 220950 pairs @32768
+exact matching samples: 441900 / 441900 (100.00%)
+rms(oracle)=0.0 rms(mine)=0.0 rms(diff)=0.0
+max|oracle|=0 max|mine|=0 max|diff|=0
+IDENTICAL

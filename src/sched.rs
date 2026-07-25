@@ -23,6 +23,7 @@ impl Gba {
         if self.dma_active {
             self.run_dma();
         } else {
+            self.flush_delayed_irq();
             if self.cpu.halted {
                 if self.ie & self.iff != 0 {
                     self.cpu.halted = false;
@@ -90,6 +91,22 @@ impl Gba {
     #[inline]
     pub fn raise_irq(&mut self, bit: u16) {
         self.iff |= 1 << bit;
+    }
+
+    #[inline]
+    pub fn raise_irq_delayed(&mut self, bit: u16) {
+        if self.delayed_if == 0 {
+            self.delayed_at = self.cycles + crate::gba::TIMER_IRQ_DELAY;
+        }
+        self.delayed_if |= 1 << bit;
+    }
+
+    #[inline]
+    fn flush_delayed_irq(&mut self) {
+        if self.delayed_if != 0 && self.cycles >= self.delayed_at {
+            self.iff |= self.delayed_if;
+            self.delayed_if = 0;
+        }
     }
 
     pub fn check_irq(&mut self) {
@@ -233,7 +250,7 @@ impl Gba {
             }
             if overflows > 0 {
                 if self.timers[i].control & 0x40 != 0 {
-                    self.raise_irq(3 + i as u16);
+                    self.raise_irq_delayed(3 + i as u16);
                 }
                 self.fifo_timer_overflow(i, overflows);
             }

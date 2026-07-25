@@ -2,31 +2,36 @@
 """Generate a VRAM-contention probe.
 
 The PPU reads VRAM while it draws, and a CPU access that collides with one of
-those reads is held for a cycle. The probe measures the cost of a single access
-at 32 consecutive positions in the scanline (one nop apart, running from IWRAM
-so the step really is one cycle), which shows the pattern of the PPU's reads.
+those reads is held for a cycle. A free-running timer is started at the top of a
+scanline and 32 accesses are made one after another, each one nop further along
+than the last; every measurement records the timer value it started at and how
+long the access took, so the pattern of the PPU's reads can be read off directly.
+The code runs from IWRAM so that a nop really is one cycle.
 
-usage: genvram.py <mode> <op> [dispcnt_extra] [fixed_delay] [offset]
+usage: genvram.py <mode> <op> [dispcnt_extra] [line] [offset] [pad]
+  pad: nops inserted before every measurement (default cycles through 0..3 so
+       the step is coprime with neither 4 nor 32; pass 0 for a step of 19)
   op: str | strh | strb | ldr | ldrh | ldrb, optionally suffixed with the
-      region: _vr (VRAM, default), _pr (palette), _oam
+      region: _vr (BG VRAM, default), _ov (OBJ VRAM), _pr, _oam, _ew, _iw
 """
 import sys
 
 mode = int(sys.argv[1], 0)
 op = sys.argv[2] if len(sys.argv) > 2 else 'str'
 extra = int(sys.argv[3], 0) if len(sys.argv) > 3 else 0
-fixed = int(sys.argv[4], 0) if len(sys.argv) > 4 else None
-if fixed is not None and fixed < 0:
-    fixed = None
+line = int(sys.argv[4], 0) if len(sys.argv) > 4 else 60
 offset = int(sys.argv[5], 0) if len(sys.argv) > 5 else 0
+pad = int(sys.argv[6], 0) if len(sys.argv) > 6 else None
 
 region = 'vr'
 if '_' in op:
     op, region = op.split('_')
-base = {'vr': '#0x06000000', 'pr': '#0x05000000', 'oam': '#0x07000000',
-        'iw': '#0x03004000', 'ew': '#0x02000000'}[region]
+BASES = {'vr': 0x06000000, 'pr': 0x05000000, 'oam': 0x07000000,
+         'iw': 0x03004000, 'ew': 0x02000000, 'ov': 0x06010000,
+         'vr2': 0x06008000, 'vr3': 0x06014000}
+b = BASES[region]
 
-N = 32
+N = int(sys.argv[7]) if len(sys.argv) > 7 else 32
 
 HDR = r'''
 .arm
@@ -57,35 +62,31 @@ test_start:
     strh    r1, [r12]
     mov     r4, #0x04000000
     orr     r4, r4, #0x100        @ timer 0
-    mov     r10, %(base)s
+    mov     r10, #%(base_hi)d
+    orr     r10, r10, #%(base_lo)d
     mov     r11, #0x02000000
     orr     r11, r11, #0x8000     @ results
-'''
-
-BLOCK = r'''
-    @ ---- measurement %(k)d
+    @ sync to the top of the scanline, then start a free-running timer
     mov     r5, #0x04000000
     orr     r5, r5, #6
-2%(k)d: ldrh    r1, [r5]
+2:  ldrh    r1, [r5]
     cmp     r1, #%(line)d
-    bne     2%(k)db
-3%(k)d: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     3%(k)db
-%(nops)s
+    bne     2b
     mov     r1, #0
     strh    r1, [r4, #2]
     strh    r1, [r4]
     mov     r1, #0x80
     strh    r1, [r4, #2]
-    %(op)s
+'''
+
+BLOCK = r'''
+%(nops)s
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+    %(op)s
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 '''
 
 FOOTER = r'''
@@ -130,9 +131,16 @@ OPS = {
 }
 
 dispcnt = 0x0400 | mode | extra
-src = HDR % dict(dispcnt=dispcnt & 0xFF, dispcnt_hi=dispcnt & 0xFF00, base=base)
+src = HDR % dict(dispcnt=dispcnt & 0xFF, dispcnt_hi=dispcnt & 0xFF00,
+                 base_hi=b & 0xFF000000, base_lo=b & 0x00FFFFFF, line=line)
 for k in range(N):
-    d = offset + (k if fixed is None else fixed)
-    src += BLOCK % dict(k=k, line=60 + k, nops='\n'.join(['    mov     r0, r0'] * d), op=OPS[op])
+    if pad is None:
+        d = k % 4
+    elif pad < 0:
+        d = k          # growing gaps: sweeps the phase within the tile period
+    else:
+        d = pad
+    d += offset if k == 0 else 0
+    src += BLOCK % dict(nops='\n'.join(['    mov     r0, r0'] * d), op=OPS[op])
 src += FOOTER % dict(n=N)
 open('/task/probe/vram_cfg.s', 'w').write(src)

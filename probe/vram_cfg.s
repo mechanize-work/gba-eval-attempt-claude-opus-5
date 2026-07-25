@@ -22,268 +22,98 @@ main:
 
 test_start:
     mov     r12, #0x04000000
-    mov     r1, #3
-    orr     r1, r1, #1024
+    mov     r1, #0
+    orr     r1, r1, #3328
     strh    r1, [r12]
     mov     r4, #0x04000000
     orr     r4, r4, #0x100        @ timer 0
-    mov     r10, #0x07000000
+    mov     r10, #100663296
+    orr     r10, r10, #0
     mov     r11, #0x02000000
     orr     r11, r11, #0x8000     @ results
-
-    @ ---- measurement 0
+    @ sync to the top of the scanline, then start a free-running timer
     mov     r5, #0x04000000
     orr     r5, r5, #6
-20: ldrh    r1, [r5]
+2:  ldrh    r1, [r5]
     cmp     r1, #60
-    bne     20b
-30: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     30b
-
+    bne     2b
     mov     r1, #0
     strh    r1, [r4, #2]
     strh    r1, [r4]
     mov     r1, #0x80
     strh    r1, [r4, #2]
-        str     r0, [r10]
-    ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 1
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-21: ldrh    r1, [r5]
-    cmp     r1, #61
-    bne     21b
-31: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     31b
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
-    ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 2
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-22: ldrh    r1, [r5]
-    cmp     r1, #62
-    bne     22b
-32: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     32b
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 3
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-23: ldrh    r1, [r5]
-    cmp     r1, #63
-    bne     23b
-33: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     33b
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 4
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-24: ldrh    r1, [r5]
-    cmp     r1, #64
-    bne     24b
-34: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     34b
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 5
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-25: ldrh    r1, [r5]
-    cmp     r1, #65
-    bne     25b
-35: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     35b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 6
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-26: ldrh    r1, [r5]
-    cmp     r1, #66
-    bne     26b
-36: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     36b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 7
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-27: ldrh    r1, [r5]
-    cmp     r1, #67
-    bne     27b
-37: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     37b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 8
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-28: ldrh    r1, [r5]
-    cmp     r1, #68
-    bne     28b
-38: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     38b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 9
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-29: ldrh    r1, [r5]
-    cmp     r1, #69
-    bne     29b
-39: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     39b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -291,31 +121,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 10
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-210: ldrh    r1, [r5]
-    cmp     r1, #70
-    bne     210b
-310: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     310b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -324,31 +136,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 11
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-211: ldrh    r1, [r5]
-    cmp     r1, #71
-    bne     211b
-311: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     311b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -358,31 +152,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 12
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-212: ldrh    r1, [r5]
-    cmp     r1, #72
-    bne     212b
-312: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     312b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -393,31 +169,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 13
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-213: ldrh    r1, [r5]
-    cmp     r1, #73
-    bne     213b
-313: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     313b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -429,31 +187,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 14
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-214: ldrh    r1, [r5]
-    cmp     r1, #74
-    bne     214b
-314: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     314b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -466,31 +206,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 15
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-215: ldrh    r1, [r5]
-    cmp     r1, #75
-    bne     215b
-315: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     315b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -504,31 +226,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 16
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-216: ldrh    r1, [r5]
-    cmp     r1, #76
-    bne     216b
-316: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     316b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -543,31 +247,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 17
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-217: ldrh    r1, [r5]
-    cmp     r1, #77
-    bne     217b
-317: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     317b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -583,31 +269,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 18
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-218: ldrh    r1, [r5]
-    cmp     r1, #78
-    bne     218b
-318: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     318b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -624,31 +292,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 19
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-219: ldrh    r1, [r5]
-    cmp     r1, #79
-    bne     219b
-319: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     319b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -666,31 +316,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 20
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-220: ldrh    r1, [r5]
-    cmp     r1, #80
-    bne     220b
-320: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     320b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -709,31 +341,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 21
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-221: ldrh    r1, [r5]
-    cmp     r1, #81
-    bne     221b
-321: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     321b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -753,31 +367,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 22
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-222: ldrh    r1, [r5]
-    cmp     r1, #82
-    bne     222b
-322: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     322b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -798,31 +394,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 23
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-223: ldrh    r1, [r5]
-    cmp     r1, #83
-    bne     223b
-323: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     323b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -844,31 +422,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 24
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-224: ldrh    r1, [r5]
-    cmp     r1, #84
-    bne     224b
-324: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     324b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -891,31 +451,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 25
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-225: ldrh    r1, [r5]
-    cmp     r1, #85
-    bne     225b
-325: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     325b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -939,31 +481,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 26
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-226: ldrh    r1, [r5]
-    cmp     r1, #86
-    bne     226b
-326: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     326b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -988,31 +512,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 27
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-227: ldrh    r1, [r5]
-    cmp     r1, #87
-    bne     227b
-327: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     327b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -1038,31 +544,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 28
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-228: ldrh    r1, [r5]
-    cmp     r1, #88
-    bne     228b
-328: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     328b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -1089,31 +577,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 29
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-229: ldrh    r1, [r5]
-    cmp     r1, #89
-    bne     229b
-329: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     329b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -1141,31 +611,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 30
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-230: ldrh    r1, [r5]
-    cmp     r1, #90
-    bne     230b
-330: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     330b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -1194,31 +646,13 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
 
-    @ ---- measurement 31
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
-231: ldrh    r1, [r5]
-    cmp     r1, #91
-    bne     231b
-331: ldrh    r1, [r12, #4]
-    tst     r1, #2                @ wait for H-Blank to clear
-    bne     331b
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
@@ -1248,21 +682,87 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #0
-    strh    r1, [r4, #2]
-    strh    r1, [r4]
-    mov     r1, #0x80
-    strh    r1, [r4, #2]
-        str     r0, [r10]
     ldrh    r5, [r4]
-    mov     r1, #0
-    strh    r1, [r4, #2]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
-    @ let the beam leave this line so the next measurement re-syncs
-    mov     r5, #0x04000000
-    orr     r5, r5, #6
+
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    ldrh    r5, [r4]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
+    str     r5, [r11], #4
+
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    ldrh    r5, [r4]
+        strh    r0, [r10]
+    ldrh    r6, [r4]
+    sub     r6, r6, r5
+    orr     r5, r5, r6, lsl #16
+    str     r5, [r11], #4
 
     @ render: 32 rows of 32 bits, white = 1
     mov     r1, #0x0400

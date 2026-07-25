@@ -427,7 +427,7 @@ impl Gba {
                     && self.apu.sample_index >= self.apu.dbg_aud
                     && self.apu.sample_index <= self.apu.dbg_aud + 24
                 {
-                    eprintln!("  pop at cyc={} (sample_idx {})", self.cycles, self.apu.sample_index);
+                    eprintln!("  pop at cyc={} (sample_idx {}) fifo{} count={} cur={}", self.cycles, self.apu.sample_index, fifo, self.apu.fifo[fifo].count, self.apu.fifo[fifo].cur);
                 }
                 self.apu.fifo[fifo].pop();
                 self.apu.dbg_pops += 1;

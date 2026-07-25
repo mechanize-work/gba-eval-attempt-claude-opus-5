@@ -895,6 +895,16 @@ impl Ppu {
         }
     }
 
+    /// A transparent pixel of an object still raises the priority the object
+    /// layer reports for that pixel, so a later object with a worse priority
+    /// cannot replace what is already there.
+    #[inline]
+    fn claim_obj_prio(&mut self, sx: usize, prio: u8, mode: u16) {
+        if mode != 2 && self.obj[sx].prio > prio {
+            self.obj[sx].prio = prio;
+        }
+    }
+
     #[allow(clippy::too_many_arguments)]
     #[inline]
     #[allow(dead_code)]
@@ -942,6 +952,7 @@ impl Ppu {
             }
             idx = self.vram[off] as usize;
             if idx == 0 {
+                self.claim_obj_prio(sx, prio, mode);
                 return;
             }
         } else {
@@ -960,6 +971,7 @@ impl Ppu {
             let b = self.vram[off];
             let v = if in_x & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
             if v == 0 {
+                self.claim_obj_prio(sx, prio, mode);
                 return;
             }
             idx = pal * 16 + v;
@@ -969,7 +981,7 @@ impl Ppu {
             self.obj_win[sx] = true;
             return;
         }
-        if self.dbg && (self.dbg_x..self.dbg_x + 8).contains(&sx) {
+        if self.dbg && (self.dbg_x..self.dbg_x + 24).contains(&sx) {
             println!(
                 "  objpix sx={} tx={} ty={} tile={} prio={} mode={} idx={}",
                 sx, tx, ty, tile_num, prio, mode, idx

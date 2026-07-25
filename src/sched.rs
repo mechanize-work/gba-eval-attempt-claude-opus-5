@@ -190,6 +190,7 @@ impl Gba {
             self.ppu.dispstat &= !0x0001;
         }
 
+        self.ppu.update_window_v(vc);
         // The reference latches the scanline's register state at the start of
         // the line, so render there rather than at hblank.
         if vc < 160 {

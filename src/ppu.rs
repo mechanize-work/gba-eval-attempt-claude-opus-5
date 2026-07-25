@@ -70,6 +70,9 @@ pub struct Ppu {
     win_mask: [u8; WIDTH],
     // mosaic bg vertical counters
     pub mos_bg_y: [u32; 4],
+    /// window vertical range latches: set at Y1, cleared at Y2, and they keep
+    /// their state across frames when Y2 is never reached
+    pub win_v_active: [bool; 2],
     pub dbg: bool,
 }
 
@@ -109,6 +112,7 @@ impl Ppu {
             obj_win: [false; WIDTH],
             win_mask: [0x3F; WIDTH],
             mos_bg_y: [0; 4],
+            win_v_active: [false; 2],
             dbg: false,
         }
     }
@@ -147,6 +151,7 @@ impl Ppu {
         self.bldalpha = 0;
         self.bldy = 0;
         self.mos_bg_y = [0; 4];
+        self.win_v_active = [false; 2];
         for p in self.framebuffer.iter_mut() {
             *p = 0xFF00_0000;
         }
@@ -155,11 +160,32 @@ impl Ppu {
         }
     }
 
-    /// Background fetches only drive 16 address bits, so BG map and character
-    /// reads wrap within the first 64 KiB of VRAM.
+    /// Character data fetches wrap inside the first 64 KiB of VRAM.
     #[inline(always)]
     fn vwrap(off: usize) -> usize {
         off & 0xFFFF
+    }
+
+    /// Screen-map fetches can reach past the 64 KiB background area.
+    #[inline(always)]
+    fn vwrap_map(off: usize) -> usize {
+        let a = off & 0x1FFFF;
+        if a >= 0x18000 {
+            a - 0x8000
+        } else {
+            a
+        }
+    }
+
+    #[inline(always)]
+    fn vram8m(&self, off: usize) -> u8 {
+        self.vram[Self::vwrap_map(off)]
+    }
+
+    #[inline(always)]
+    fn vram16m(&self, off: usize) -> u16 {
+        let a = Self::vwrap_map(off & !1);
+        u16::from_le_bytes([self.vram[a], self.vram[a + 1]])
     }
 
     #[inline(always)]
@@ -190,6 +216,37 @@ impl Ppu {
     pub fn reload_ref(&mut self, i: usize) {
         self.bgx[i] = self.bgx_ref[i];
         self.bgy[i] = self.bgy_ref[i];
+    }
+
+    /// Number of scanlines to step the affine reference point back so that a
+    /// mosaic'd layer reuses the first line of each mosaic block.
+    #[inline]
+    fn mosaic_back(&self, enabled: bool) -> i32 {
+        if !enabled {
+            return 0;
+        }
+        let mv = ((self.mosaic >> 4) & 0xF) as i32 + 1;
+        if mv <= 1 {
+            0
+        } else {
+            (self.vcount as i32) % mv
+        }
+    }
+
+    /// Evaluate the window vertical comparators for the scanline about to be
+    /// drawn.
+    pub fn update_window_v(&mut self, vcount: u16) {
+        for w in 0..2 {
+            let v = self.win_v[w];
+            let y1 = (v >> 8) & 0xFF;
+            let y2 = v & 0xFF;
+            if vcount == y2 {
+                self.win_v_active[w] = false;
+            }
+            if vcount == y1 {
+                self.win_v_active[w] = true;
+            }
+        }
     }
 
     pub fn advance_affine(&mut self) {
@@ -319,42 +376,26 @@ impl Ppu {
             if !en {
                 continue;
             }
-            let h = self.win_h[w];
-            let v = self.win_v[w];
-            let mut x1 = (h >> 8) as usize;
-            let mut x2 = (h & 0xFF) as usize;
-            let y1 = (v >> 8) as usize;
-            let y2 = (v & 0xFF) as usize;
-            if x2 > WIDTH || x1 > x2 {
-                if x1 > WIDTH {
-                    x1 = WIDTH;
-                }
-                if x2 > WIDTH {
-                    x2 = WIDTH;
-                }
-            }
-            let in_v = if y1 <= y2 {
-                y >= y1 && y < y2
-            } else {
-                y >= y1 || y < y2
-            };
-            if !in_v {
+            if !self.win_v_active[w] {
                 continue;
             }
+            let h = self.win_h[w];
+            let x1 = (h >> 8) as usize;
+            let x2 = ((h & 0xFF) as usize).min(WIDTH);
             let bits = if w == 0 {
                 (self.winin & 0x3F) as u8
             } else {
                 ((self.winin >> 8) & 0x3F) as u8
             };
-            if x1 <= x2 {
-                for x in x1..x2 {
-                    self.win_mask[x] = bits;
-                }
-            } else {
-                for x in x1..WIDTH {
+            if x1 > x2 {
+                for x in x1.min(WIDTH)..WIDTH {
                     self.win_mask[x] = bits;
                 }
                 for x in 0..x2 {
+                    self.win_mask[x] = bits;
+                }
+            } else {
+                for x in x1..x2 {
                     self.win_mask[x] = bits;
                 }
             }
@@ -376,36 +417,29 @@ impl Ppu {
             _ => (64, 64),
         };
 
-        let mut yy = y as u32 + self.bgvofs[bg] as u32;
-        if mosaic_en {
-            let my = ((self.mosaic >> 4) & 0xF) as u32 + 1;
-            let base_y = y as u32;
-            yy = (base_y - (base_y % my)) + self.bgvofs[bg] as u32;
-        }
-        let hofs = self.bghofs[bg] as u32;
-        let mos_x = if mosaic_en {
-            ((self.mosaic) & 0xF) as u32 + 1
+        let mos_y = if mosaic_en {
+            ((self.mosaic >> 4) & 0xF) as u32 + 1
         } else {
             1
         };
+        let mos_x = if mosaic_en {
+            (self.mosaic & 0xF) as u32 + 1
+        } else {
+            1
+        };
+        let hofs = self.bghofs[bg] as u32;
+        let vofs = self.bgvofs[bg] as u32;
+        // The reference fetches the map entry using the un-mosaiced coordinate
+        // and only applies the mosaic snap to the offset inside the tile.
+        let yy = y as u32 + vofs;
+        let syy = (y as u32 - (y as u32 % mos_y)) + vofs;
+        let map_y = ((syy / 8) as usize) % h_tiles;
+        let tile_y = (syy % 8) as usize;
 
-        let map_y = ((yy / 8) as usize) % h_tiles;
-        let tile_y = (yy % 8) as usize;
-
-        let mut last_color: u16 = 0;
         for x in 0..WIDTH {
-            let sx = if mos_x > 1 {
-                (x as u32) - ((x as u32) % mos_x)
-            } else {
-                x as u32
-            };
-            if mos_x > 1 && (x as u32) % mos_x != 0 {
-                self.bg_line[bg][x] = last_color;
-                continue;
-            }
-            let xx = sx + hofs;
-            let map_x = ((xx / 8) as usize) % w_tiles;
-            // screen block selection
+            let xx = x as u32 + hofs;
+            let sxx = (x as u32 - (x as u32 % mos_x)) + hofs;
+            let map_x = ((sxx / 8) as usize) % w_tiles;
             let mut sb = screen_base;
             if w_tiles == 64 && map_x >= 32 {
                 sb += 0x800;
@@ -414,14 +448,14 @@ impl Ppu {
                 sb += if w_tiles == 64 { 0x1000 } else { 0x800 };
             }
             let entry_off = sb + ((map_y % 32) * 32 + (map_x % 32)) * 2;
-            let entry = self.vram16w(entry_off);
+            let entry = self.vram16m(entry_off);
             let tile = (entry & 0x3FF) as usize;
             let hflip = entry & 0x400 != 0;
             let vflip = entry & 0x800 != 0;
             let pal = ((entry >> 12) & 0xF) as usize;
 
             let ty = if vflip { 7 - tile_y } else { tile_y };
-            let tx0 = (xx % 8) as usize;
+            let tx0 = (sxx % 8) as usize;
             let tx = if hflip { 7 - tx0 } else { tx0 };
 
             let color;
@@ -449,7 +483,6 @@ impl Ppu {
                     bg, x, xx, yy, map_x, map_y, entry_off, color, char_base, screen_base, color256, size
                 );
             }
-            last_color = color;
             self.bg_line[bg][x] = color;
         }
     }
@@ -470,14 +503,9 @@ impl Ppu {
         let mut cx = self.bgx[i];
         let mut cy = self.bgy[i];
 
-        if mosaic_en {
-            let my = ((self.mosaic >> 4) & 0xF) as i32 + 1;
-            // approximate vertical mosaic for affine: step back
-            let cur = self.mos_bg_y[bg] as i32;
-            let back = cur % my;
-            cx -= pa * 0 + (self.bgpb[i] as i32) * back;
-            cy -= (self.bgpd[i] as i32) * back;
-        }
+        let back = self.mosaic_back(mosaic_en);
+        cx -= (self.bgpb[i] as i32) * back;
+        cy -= (self.bgpd[i] as i32) * back;
         let mos_x = if mosaic_en {
             (self.mosaic & 0xF) as u32 + 1
         } else {
@@ -507,7 +535,7 @@ impl Ppu {
             }
             if inside {
                 let map_off = screen_base + (ty as usize / 8) * n_tiles + (tx as usize / 8);
-                let tile = self.vram8w(map_off) as usize;
+                let tile = self.vram8m(map_off) as usize;
                 let off = char_base + tile * 64 + (ty as usize % 8) * 8 + (tx as usize % 8);
                 let idx = self.vram8w(off) as usize;
                 if idx != 0 {
@@ -529,8 +557,9 @@ impl Ppu {
         };
         let pa = self.bgpa[0] as i32;
         let pc = self.bgpc[0] as i32;
-        let mut cx = self.bgx[0];
-        let mut cy = self.bgy[0];
+        let back = self.mosaic_back(mosaic_en);
+        let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
+        let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
         let _ = y;
         let mut last = 0u16;
         for x in 0..WIDTH {
@@ -564,8 +593,9 @@ impl Ppu {
         };
         let pa = self.bgpa[0] as i32;
         let pc = self.bgpc[0] as i32;
-        let mut cx = self.bgx[0];
-        let mut cy = self.bgy[0];
+        let back = self.mosaic_back(mosaic_en);
+        let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
+        let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
         let mut last = 0u16;
         for x in 0..WIDTH {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
@@ -600,8 +630,9 @@ impl Ppu {
         };
         let pa = self.bgpa[0] as i32;
         let pc = self.bgpc[0] as i32;
-        let mut cx = self.bgx[0];
-        let mut cy = self.bgy[0];
+        let back = self.mosaic_back(mosaic_en);
+        let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
+        let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
         let mut last = 0u16;
         for x in 0..WIDTH {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
@@ -838,8 +869,8 @@ impl Ppu {
                 active, self.bgcnt, self.bghofs, self.bgvofs
             );
             println!(
-                "compose: dispcnt={:04X} bldcnt={:04X} bldalpha={:04X} bldy={:04X} mosaic={:04X} winin={:04X} winout={:04X} bd={:04X}",
-                self.dispcnt, self.bldcnt, self.bldalpha, self.bldy, self.mosaic, self.winin, self.winout, backdrop
+                "compose: dispcnt={:04X} bldcnt={:04X} bldalpha={:04X} bldy={:04X} mosaic={:04X} winin={:04X} winout={:04X} w0h={:04X} w1h={:04X} w0v={:04X} w1v={:04X} bd={:04X}",
+                self.dispcnt, self.bldcnt, self.bldalpha, self.bldy, self.mosaic, self.winin, self.winout, self.win_h[0], self.win_h[1], self.win_v[0], self.win_v[1], backdrop
             );
         }
         let bldcnt = self.bldcnt;

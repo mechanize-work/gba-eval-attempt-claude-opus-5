@@ -12,6 +12,7 @@ delayed writes on their frame, and idles. Audio is compared sample-exact.
 import sys
 
 spec = sys.argv[1]
+delay = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 writes = []
 for part in spec.split(','):
     if not part:
@@ -50,6 +51,7 @@ main:
     blo     1b
     mov     r4, #0x04000000
     orr     r4, r4, #0x60
+    @ optional fine delay: DELAY nop pairs
 '''
 
 FOOTER = r'''
@@ -81,7 +83,8 @@ def wait_frames(n):
     ]
 
 
-body = []
+body = ['    mov     r0, r0'] * delay
+
 frames = sorted(set(f for _, f, _ in writes))
 prev = 0
 for f in frames:

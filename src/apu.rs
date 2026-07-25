@@ -1,6 +1,8 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
 pub const MAX_PAIRS: usize = 2048;
+/// frame-sequencer phase offset at power-on, in CPU cycles
+pub const SEQ_PHASE: u32 = 14336;
 /// cycles of silence before the first audio sample is emitted after reset
 pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
@@ -57,9 +59,10 @@ pub struct Square {
     /// the reference emulator outputs silence for the duty step in which the
     /// channel is triggered
     pub first_step: bool,
-    /// output level, latched when the duty position advances: an envelope step
-    /// mid-phase does not change the current level
+    /// output level, latched when the duty output bit toggles: an envelope step
+    /// part-way through a high or low phase does not change the level
     pub level: u8,
+    pub last_bit: bool,
 }
 
 impl Square {
@@ -67,6 +70,7 @@ impl Square {
         self.enabled = true;
         self.first_step = true;
         self.level = 0;
+        self.last_bit = false;
         if self.length == 0 {
             self.length = 64;
         }
@@ -111,16 +115,18 @@ impl Square {
             self.timer += ((2048 - self.freq as i32) * 16).max(1);
             self.duty_pos = (self.duty_pos + 1) & 7;
             self.first_step = false;
-            self.level = if DUTY[self.duty as usize][self.duty_pos as usize] != 0 {
-                self.env_vol
-            } else {
-                0
-            };
+            let bit = DUTY[self.duty as usize][self.duty_pos as usize] != 0;
+            if bit != self.last_bit {
+                self.last_bit = bit;
+                self.level = if bit { self.env_vol } else { 0 };
+            }
         }
     }
 
     fn output(&self) -> u8 {
-        if !self.enabled || !self.dac_on || self.first_step {
+        // An envelope step to zero silences the channel straight away, while any
+        // other volume change waits for the next duty edge.
+        if !self.enabled || !self.dac_on || self.first_step || self.env_vol == 0 {
             return 0;
         }
         self.level
@@ -439,7 +445,9 @@ pub struct Apu {
     pub master_en: bool,
     pub soundbias: u16,
 
-    pub seq_counter: u32,
+    /// frame-sequencer phase; starts behind zero so the sequencer lines up with
+    /// the reference (measured 14336 cycles)
+    pub seq_counter: i64,
     pub seq_step: u8,
     pub sample_counter: i64,
 
@@ -469,7 +477,7 @@ impl Apu {
             soundcnt_h: 0,
             master_en: false,
             soundbias: 0x200,
-            seq_counter: 0,
+            seq_counter: -(SEQ_PHASE as i64),
             seq_step: 0,
             sample_counter: -(AUDIO_START_DELAY as i64),
             buffer: Vec::with_capacity(4096),
@@ -507,26 +515,34 @@ impl Apu {
     }
 
     /// Advance APU by `cycles` CPU cycles, generating samples.
+    ///
+    /// The window is split at frame-sequencer ticks so that an envelope step
+    /// lands after the waveform advance that precedes it: a channel latches its
+    /// output level when its position advances, so the order is audible.
     pub fn step(&mut self, cycles: u32) {
-        // frame sequencer
-        self.seq_counter += cycles;
-        while self.seq_counter >= 32768 {
-            self.seq_counter -= 32768;
-            self.seq_tick();
-        }
-        let c = cycles as i32;
-        if self.master_en {
-            self.ch1.tick(c);
-            self.ch2.tick(c);
-            self.ch3.tick(c);
-            self.ch4.tick(c);
-        }
-
-        let period = self.sample_period() as i64;
-        self.sample_counter += cycles as i64;
-        while self.sample_counter >= period {
-            self.sample_counter -= period;
-            self.gen_sample();
+        let mut rem = cycles;
+        while rem > 0 {
+            let to_seq = (32768 - self.seq_counter).max(1) as u32;
+            let n = rem.min(to_seq);
+            self.seq_counter += n as i64;
+            let c = n as i32;
+            if self.master_en {
+                self.ch1.tick(c);
+                self.ch2.tick(c);
+                self.ch3.tick(c);
+                self.ch4.tick(c);
+            }
+            let period = self.sample_period() as i64;
+            self.sample_counter += n as i64;
+            while self.sample_counter >= period {
+                self.sample_counter -= period;
+                self.gen_sample();
+            }
+            if self.seq_counter >= 32768 {
+                self.seq_counter -= 32768;
+                self.seq_tick();
+            }
+            rem -= n;
         }
     }
 
@@ -545,7 +561,7 @@ impl Apu {
                 self.ch4.length_tick();
                 self.ch1.sweep_tick();
             }
-            7 => {
+            3 => {
                 self.ch1.env_tick();
                 self.ch2.env_tick();
                 self.ch4.env_tick();

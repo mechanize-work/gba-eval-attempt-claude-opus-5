@@ -99,10 +99,9 @@ pub extern "C" fn emu_run_frame() {
         }
     }
     g.run_frame();
-    let pending = unsafe { PENDING_KEYS };
-    if pending != g.keys as u32 {
-        g.set_keys(pending);
-    }
+    // The keys the host sets for this frame are latched by the PPU at the next
+    // V-Blank, which is a little way into the following frame's run.
+    g.next_keys = unsafe { PENDING_KEYS } as u16 & 0x3FF;
 }
 
 #[no_mangle]

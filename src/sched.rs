@@ -286,6 +286,11 @@ impl Gba {
         }
 
         if vc == 160 {
+            // The reference latches the host's keys as V-Blank starts.
+            if self.next_keys != self.keys {
+                let k = self.next_keys as u32;
+                self.set_keys(k);
+            }
             self.ppu.dispstat |= 0x0001;
             if self.ppu.dispstat & 0x0008 != 0 {
                 self.raise_irq(0);

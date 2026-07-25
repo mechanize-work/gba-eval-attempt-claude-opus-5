@@ -63,11 +63,8 @@ fn main() {
             let mut it = line.split_whitespace();
             let f: u32 = it.next().unwrap().parse().unwrap();
             let k = it.next().unwrap();
-            let k = if let Some(h) = k.strip_prefix("0x") {
-                u32::from_str_radix(h, 16).unwrap()
-            } else {
-                k.parse().unwrap()
-            };
+            // the replay format spells the key mask in hex, with or without 0x
+            let k = u32::from_str_radix(k.trim_start_matches("0x"), 16).unwrap();
             events.push((f, k));
         }
     }

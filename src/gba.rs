@@ -6,7 +6,7 @@ use crate::save::Save;
 pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 1006;
 /// Cycles from the start of a scanline to the first visible pixel.
-pub const PIXEL_OFFSET: u32 = 22;
+pub const PIXEL_OFFSET: u32 = 20;
 /// Cycles between the start of a data access and the bus cycle it uses, used to
 /// line CPU accesses up with the PPU's own reads.
 pub const VRAM_ACCESS_LEAD: u32 = 1;
@@ -69,6 +69,8 @@ pub struct Gba {
     pub cycles: u64,
     pub keys: u16, // active-high from ABI
     pub keycnt: u16,
+    /// keys the host has set, applied when the PPU reaches V-Blank
+    pub next_keys: u16,
     pub ie: u16,
     pub iff: u16,
     pub ime: bool,
@@ -143,6 +145,7 @@ impl Gba {
             cycles: 0,
             keys: 0,
             keycnt: 0,
+            next_keys: 0,
             ie: 0,
             iff: 0,
             ime: false,

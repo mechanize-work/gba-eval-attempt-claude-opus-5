@@ -5,11 +5,12 @@ Each frame the probe waits for a given scanline and stores KEYINPUT, so a replay
 that presses a key on a known frame shows exactly which frame -- and where
 inside it -- the reference makes the press visible.
 
-usage: genkeys.py [line]
+usage: genkeys.py [line] [delay]
 """
 import sys
 
 line = int(sys.argv[1], 0) if len(sys.argv) > 1 else 0
+delay = int(sys.argv[2], 0) if len(sys.argv) > 2 else 0
 
 TMPL = r'''
 .arm
@@ -32,6 +33,7 @@ loop:
 1:  ldrh    r1, [r5]
     cmp     r1, #%(line)d
     bne     1b
+%(delay)s
     mov     r6, #0x04000000
     orr     r6, r6, #0x130
     ldrh    r1, [r6]               @ KEYINPUT
@@ -74,4 +76,6 @@ bloop:
 9:  b       9b
 '''
 
-open('/task/probe/keys_cfg.s', 'w').write(TMPL % dict(line=line))
+# each delay step is a 4-cycle ROM nop pair
+dl = '\n'.join(['    mov     r0, r0'] * delay)
+open('/task/probe/keys_cfg.s', 'w').write(TMPL % dict(line=line, delay=dl))

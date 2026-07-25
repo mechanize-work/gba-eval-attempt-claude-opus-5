@@ -1,1 +1,5 @@
-anguna           
+anguna           total mismatched pixels: 0 avg per frame: 0.0
+another-world    total mismatched pixels: 0 avg per frame: 0.0
+meteorain        total mismatched pixels: 57104 avg per frame: 28.6
+trogdor          total mismatched pixels: 0 avg per frame: 0.0
+xniq             total mismatched pixels: 0 avg per frame: 0.0

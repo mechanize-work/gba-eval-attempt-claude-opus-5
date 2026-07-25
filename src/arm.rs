@@ -75,14 +75,14 @@ impl Gba {
                     self.arm_swp(op);
                 } else if (op & 0x0000_0090) == 0x0000_0090 && (op & 0x60) != 0 {
                     self.arm_halfword(op);
-                } else if (op & 0x0F90_0000) == 0x0100_0000 {
+                } else if (op & 0x0D90_0000) == 0x0100_0000 {
                     self.arm_psr(op);
                 } else {
                     self.arm_dataproc(op);
                 }
             }
             1 => {
-                if (op & 0x0F90_0000) == 0x0100_0000 {
+                if (op & 0x0D90_0000) == 0x0100_0000 {
                     self.arm_psr(op);
                 } else {
                     self.arm_dataproc(op);

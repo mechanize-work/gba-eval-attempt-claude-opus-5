@@ -98,6 +98,7 @@ pub struct Gba {
     pub watch_addr: u32,
     pub watch_log: Vec<(u64, u32, u16)>,
     pub swi_hist: Vec<u32>,
+    pub io_read_hist: Vec<u32>,
 }
 
 const REGION_CYCLES_16: [u32; 16] = [1, 1, 3, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1];
@@ -151,6 +152,7 @@ impl Gba {
             watch_addr: 0,
             watch_log: Vec::new(),
             swi_hist: vec![0; 256],
+            io_read_hist: Vec::new(),
         };
         g.update_waitstates();
         g

@@ -4990,7 +4990,723 @@ main:
     str     r0, [r3]
     str     r0, [r3]
     TEND
-    @ ---- dma32_ew_iw
+    @ ---- p_nop_io.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_nop_io.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    mov     r0, r0
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_ldr_io.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_ldr_io.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    ldr     r0, [r7]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_io_io.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_io_io.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_ldr_vc.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r3, #0x04000000
+    orr     r3, r3, #6
+    SYNC    162
+    TSTART
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    TEND
+    @ ---- p_ldr_vc.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r3, #0x04000000
+    orr     r3, r3, #6
+    SYNC    162
+    TSTART
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    ldr     r0, [r7]
+    ldrh    r2, [r3]
+    TEND
+    @ ---- p_nop_vc.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r3, #0x04000000
+    orr     r3, r3, #6
+    SYNC    162
+    TSTART
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    TEND
+    @ ---- p_nop_vc.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r3, #0x04000000
+    orr     r3, r3, #6
+    SYNC    162
+    TSTART
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    mov     r0, r0
+    ldrh    r2, [r3]
+    TEND
+    @ ---- p_str_io.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- p_str_io.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    str     r0, [r7]
+    ldrh    r2, [r4]
+    TEND
+    @ ---- d32_ew_iw.32
     mov     r7, #0x03000000
     orr     r7, r7, #0x1000
     mov     r6, #0x02000000
@@ -5001,15 +5717,17 @@ main:
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
     mov     r1, #0x80000000
-    orr     r1, r1, #0x04000000
+    orr     r1, r1, #67108864
     orr     r1, r1, #32
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r7, [r0, #4]
     str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
     TEND
-    @ ---- dma32_rom_iw
+    @ ---- d32_ew_iw.160
     mov     r7, #0x03000000
     orr     r7, r7, #0x1000
     mov     r6, #0x02000000
@@ -5020,15 +5738,181 @@ main:
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
     mov     r1, #0x80000000
-    orr     r1, r1, #0x04000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #160
+    SYNC    162
+    TSTART
+    str     r6, [r0]
+    str     r7, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_iw.32
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #32
+    SYNC    162
+    TSTART
+    str     r6, [r0]
+    str     r7, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_iw.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #160
+    SYNC    162
+    TSTART
+    str     r6, [r0]
+    str     r7, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d32_rom_iw.32
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
     orr     r1, r1, #32
     SYNC    162
     TSTART
     str     r9, [r0]
     str     r7, [r0, #4]
     str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
     TEND
-    @ ---- dma16_vr_vis
+    @ ---- d32_rom_iw.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #160
+    SYNC    162
+    TSTART
+    str     r9, [r0]
+    str     r7, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d32_iw_ew.32
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #32
+    SYNC    162
+    TSTART
+    str     r7, [r0]
+    str     r6, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d32_iw_ew.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #160
+    SYNC    162
+    TSTART
+    str     r7, [r0]
+    str     r6, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_vr.32
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #32
+    SYNC    162
+    TSTART
+    str     r6, [r0]
+    str     r10, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_vr.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #160
+    SYNC    162
+    TSTART
+    str     r6, [r0]
+    str     r10, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_vr_vis.32
     mov     r7, #0x03000000
     orr     r7, r7, #0x1000
     mov     r6, #0x02000000
@@ -5045,6 +5929,70 @@ main:
     str     r6, [r0]
     str     r10, [r0, #4]
     str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d16_ew_vr_vis.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #160
+    SYNC    60
+    TSTART
+    str     r6, [r0]
+    str     r10, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d32_ew_vr_vis.32
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #32
+    SYNC    60
+    TSTART
+    str     r6, [r0]
+    str     r10, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
+    TEND
+    @ ---- d32_ew_vr_vis.160
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xD4
+    mov     r1, #0x80000000
+    orr     r1, r1, #67108864
+    orr     r1, r1, #160
+    SYNC    60
+    TSTART
+    str     r6, [r0]
+    str     r10, [r0, #4]
+    str     r1, [r0, #8]
+    mov     r0, r0
+    mov     r0, r0
     TEND
     b       9995f
 9995:

@@ -30,7 +30,8 @@ for n in names:
     if base in seen:
         continue
     seen.add(base)
-    lo, hi = (8, 40) if (base + '.8') in vals else (1, 2)
+    cands = sorted(int(k.rsplit('.', 1)[1]) for k in vals if k.rsplit('.', 1)[0] == base)
+    lo, hi = cands[0], cands[-1]
     o8, m8 = vals['%s.%d' % (base, lo)]
     o40, m40 = vals['%s.%d' % (base, hi)]
     so, sm = (o40 - o8) / float(hi - lo), (m40 - m8) / float(hi - lo)

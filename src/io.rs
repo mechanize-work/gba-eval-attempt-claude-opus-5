@@ -3,6 +3,9 @@ use crate::gba::Gba;
 impl Gba {
     pub fn io_read8(&mut self, addr: u32) -> u8 {
         let r = addr & 0xFFFF;
+        if self.io_read_hist.len() == 0x400 {
+            self.io_read_hist[(r as usize) & 0x3FF] += 1;
+        }
         let reg = if r >= 0x800 { 0x800 | (r & 3) } else { r };
         match reg {
             0x000 => self.ppu.dispcnt as u8,

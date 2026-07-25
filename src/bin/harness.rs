@@ -78,6 +78,9 @@ fn main() {
     if let Some(d) = &dump_frames {
         std::fs::create_dir_all(d).ok();
     }
+    if std::env::var("IOHIST").is_ok() {
+        state().io_read_hist = vec![0; 0x400];
+    }
     if let Ok(w) = std::env::var("WATCH") {
         let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
         state().watch_addr = a;
@@ -91,6 +94,15 @@ fn main() {
             ev += 1;
         }
         run_frame();
+        if let Ok(r) = std::env::var("REGDUMP") {
+            if r.split(',').any(|x| x.parse::<u32>() == Ok(f)) {
+                let p = &state().ppu;
+                eprintln!(
+                    "f{} dispcnt={:04X} bgcnt={:04X?} hofs={:?} vofs={:?} mosaic={:04X} bldcnt={:04X} bldalpha={:04X} bldy={:04X} winin={:04X} winout={:04X}",
+                    f, p.dispcnt, p.bgcnt, p.bghofs, p.bgvofs, p.mosaic, p.bldcnt, p.bldalpha, p.bldy, p.winin, p.winout
+                );
+            }
+        }
         if std::env::var("CYCLOG").is_ok() {
             eprintln!("frame {} end cyc={}", f, state().cycles);
         }
@@ -120,6 +132,20 @@ fn main() {
     if std::env::var("PCEND").is_ok() {
         let g = state();
         eprintln!("pc={:08X} cpsr={:08X} r12={} r11={:08X}", g.cpu.r[15], g.cpu.cpsr, g.cpu.r[12], g.cpu.r[11]);
+    }
+    if std::env::var("IOHIST").is_ok() {
+        let mut v: Vec<(u32, usize)> = state()
+            .io_read_hist
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (*c, i))
+            .filter(|(c, _)| *c > 0)
+            .collect();
+        v.sort();
+        v.reverse();
+        for (c, i) in v.iter().take(20) {
+            eprintln!("io read {:03X}: {}", i, c);
+        }
     }
     if std::env::var("SWIHIST").is_ok() {
         for (i, c) in state().swi_hist.iter().enumerate() {

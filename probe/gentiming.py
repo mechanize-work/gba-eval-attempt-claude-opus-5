@@ -212,41 +212,46 @@ arm('w_strh_pr', ['    strh    r0, [r3]'], setup=['    mov     r3, #0x05000000']
 arm('w_strh_oam', ['    strh    r0, [r3]'], setup=['    mov     r3, #0x07000000'], sync=60)
 arm('w_str_oam', ['    str     r0, [r3]'], setup=['    mov     r3, #0x07000000'], sync=60)
 
+# --------------------------------------------------- IO read after data access
+arm('p_nop_io', ['    mov     r0, r0', '    ldrh    r2, [r4]'])
+arm('p_ldr_io', ['    ldr     r0, [r7]', '    ldrh    r2, [r4]'])
+arm('p_io_io', ['    ldrh    r2, [r4]', '    ldrh    r2, [r4]'])
+arm('p_ldr_vc', ['    ldr     r0, [r7]', '    ldrh    r2, [r3]'],
+    setup=['    mov     r3, #0x04000000', '    orr     r3, r3, #6'])
+arm('p_nop_vc', ['    mov     r0, r0', '    ldrh    r2, [r3]'],
+    setup=['    mov     r3, #0x04000000', '    orr     r3, r3, #6'])
+arm('p_str_io', ['    str     r0, [r7]', '    ldrh    r2, [r4]'])
+
 # ------------------------------------------------------------------------ DMA
-tests.append(('dma32_ew_iw', PTRS + [
-    '    mov     r0, #0x04000000',
-    '    orr     r0, r0, #0xD4',
-    '    mov     r1, #0x80000000',
-    '    orr     r1, r1, #0x04000000',
-    '    orr     r1, r1, #32',
-], [
-    '    str     r6, [r0]',
-    '    str     r7, [r0, #4]',
-    '    str     r1, [r0, #8]',
-], 162))
-tests.append(('dma32_rom_iw', PTRS + [
-    '    mov     r0, #0x04000000',
-    '    orr     r0, r0, #0xD4',
-    '    mov     r1, #0x80000000',
-    '    orr     r1, r1, #0x04000000',
-    '    orr     r1, r1, #32',
-], [
-    '    str     r9, [r0]',
-    '    str     r7, [r0, #4]',
-    '    str     r1, [r0, #8]',
-], 162))
-tests.append(('dma16_vr_vis', PTRS + [
-    '    mov     r0, #0x04000000',
-    '    orr     r0, r0, #0xD4',
-    '    mov     r1, #0x80000000',
-    '    orr     r1, r1, #32',
-], [
-    '    str     r6, [r0]',
-    '    str     r10, [r0, #4]',
-    '    str     r1, [r0, #8]',
-], 60))
 
 
+def dma(name, src, dst, ctrl_extra, counts=(32, 160), sync=162):
+    for n in counts:
+        setup = list(PTRS) + [
+            '    mov     r0, #0x04000000',
+            '    orr     r0, r0, #0xD4',
+            '    mov     r2, #0x80000000',
+        ]
+        for bit in ctrl_extra:
+            setup.append('    orr     r2, r2, #%d' % bit)
+        setup.append('    orr     r2, r2, #%d' % n)
+        body = [
+            '    str     %s, [r0]' % src,
+            '    str     %s, [r0, #4]' % dst,
+            '    str     r2, [r0, #8]',
+            '    mov     r0, r0',
+            '    mov     r0, r0',
+        ]
+        tests.append(('%s.%d' % (name, n), setup, body, sync))
+
+
+dma('d32_ew_iw', 'r6', 'r7', [0x04000000])
+dma('d16_ew_iw', 'r6', 'r7', [])
+dma('d32_rom_iw', 'r9', 'r7', [0x04000000])
+dma('d32_iw_ew', 'r7', 'r6', [0x04000000])
+dma('d16_ew_vr', 'r6', 'r10', [])
+dma('d16_ew_vr_vis', 'r6', 'r10', [], sync=60)
+dma('d32_ew_vr_vis', 'r6', 'r10', [0x04000000], sync=60)
 def build():
     out = [HDR]
     for name, setup, body, sync in tests:

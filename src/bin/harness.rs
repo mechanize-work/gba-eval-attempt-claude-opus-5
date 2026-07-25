@@ -1,0 +1,131 @@
+// Native test harness: run a ROM and dump frames / audio for comparison
+// with the oracle. Not part of the wasm artifact.
+
+use gba_emu::harness_api::*;
+use std::io::Write;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 {
+        eprintln!("usage: harness <rom> <frames> [--replay f] [--dump-frames dir] [--dump-audio f] [--frame-list 1,2,3]");
+        std::process::exit(1);
+    }
+    let rom_path = &args[1];
+    let frames: u32 = args[2].parse().unwrap();
+    let mut replay: Option<String> = None;
+    let mut dump_frames: Option<String> = None;
+    let mut dump_audio: Option<String> = None;
+    let mut frame_list: Option<Vec<u32>> = None;
+    let mut i = 3;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--replay" => {
+                replay = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--dump-frames" => {
+                dump_frames = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--dump-audio" => {
+                dump_audio = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--frame-list" => {
+                frame_list = Some(
+                    args[i + 1]
+                        .split(',')
+                        .map(|s| s.parse().unwrap())
+                        .collect(),
+                );
+                i += 2;
+            }
+            _ => {
+                i += 1;
+            }
+        }
+    }
+
+    let rom = std::fs::read(rom_path).expect("rom");
+    let mut events: Vec<(u32, u32)> = Vec::new();
+    if let Some(rp) = &replay {
+        let txt = std::fs::read_to_string(rp).expect("replay");
+        for line in txt.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let mut it = line.split_whitespace();
+            let f: u32 = it.next().unwrap().parse().unwrap();
+            let k = it.next().unwrap();
+            let k = if let Some(h) = k.strip_prefix("0x") {
+                u32::from_str_radix(h, 16).unwrap()
+            } else {
+                k.parse().unwrap()
+            };
+            events.push((f, k));
+        }
+    }
+
+    init();
+    let buf = rom_buffer();
+    buf[..rom.len()].copy_from_slice(&rom);
+    load_rom(rom.len() as i32);
+
+    if let Some(d) = &dump_frames {
+        std::fs::create_dir_all(d).ok();
+    }
+
+    let mut audio: Vec<i16> = Vec::new();
+    let mut ev = 0;
+    for f in 0..frames {
+        while ev < events.len() && events[ev].0 == f {
+            set_keys(events[ev].1);
+            ev += 1;
+        }
+        run_frame();
+        let n = audio_samples();
+        let ab = audio_buffer();
+        audio.extend_from_slice(&ab[..(n as usize) * 2]);
+        let want = match &frame_list {
+            Some(l) => l.contains(&f),
+            None => true,
+        };
+        if want {
+            if let Some(d) = &dump_frames {
+                let fb = framebuffer();
+                let mut out = Vec::with_capacity(240 * 160 * 3 + 32);
+                out.extend_from_slice(b"P6\n240 160\n255\n");
+                for p in fb.iter() {
+                    out.push((*p & 0xFF) as u8);
+                    out.push(((*p >> 8) & 0xFF) as u8);
+                    out.push(((*p >> 16) & 0xFF) as u8);
+                }
+                let path = format!("{}/frame_{:05}.ppm", d, f);
+                std::fs::write(path, out).unwrap();
+            }
+        }
+    }
+
+    if let Some(a) = &dump_audio {
+        let rate = audio_rate() as u32;
+        let mut f = std::fs::File::create(a).unwrap();
+        let data_len = (audio.len() * 2) as u32;
+        f.write_all(b"RIFF").unwrap();
+        f.write_all(&(36 + data_len).to_le_bytes()).unwrap();
+        f.write_all(b"WAVEfmt ").unwrap();
+        f.write_all(&16u32.to_le_bytes()).unwrap();
+        f.write_all(&1u16.to_le_bytes()).unwrap();
+        f.write_all(&2u16.to_le_bytes()).unwrap();
+        f.write_all(&rate.to_le_bytes()).unwrap();
+        f.write_all(&(rate * 4).to_le_bytes()).unwrap();
+        f.write_all(&4u16.to_le_bytes()).unwrap();
+        f.write_all(&16u16.to_le_bytes()).unwrap();
+        f.write_all(b"data").unwrap();
+        f.write_all(&data_len.to_le_bytes()).unwrap();
+        for s in &audio {
+            f.write_all(&s.to_le_bytes()).unwrap();
+        }
+    }
+    println!("{{\"frames\": {}, \"audio_samples\": {}}}", frames, audio.len() / 2);
+}

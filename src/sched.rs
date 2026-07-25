@@ -92,6 +92,7 @@ impl Gba {
         self.cpu.cpsr &= !FLAG_T;
         self.cpu.r[15] = vector;
         self.cpu.next_seq = false;
+        self.cpu.branched = true;
     }
 
     // ---------------- PPU timing ----------------

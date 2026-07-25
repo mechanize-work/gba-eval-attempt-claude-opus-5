@@ -13,6 +13,7 @@ bpp = int(sys.argv[1])
 mos = int(sys.argv[2], 16)
 hofs = int(sys.argv[3])
 bg = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+flip = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 
 cnt_off = 8 + bg * 2
 hofs_off = 0x10 + bg * 4
@@ -52,20 +53,16 @@ main:
 '''
 
 TILES4 = r'''
-    @ 4bpp tiles: nibble(px) = px
+    @ 4bpp tiles: nibble(px) = px (halfword writes; VRAM ignores byte writes)
     mov     r0, #0x06000000
     mov     r3, #0
 2:  mov     r4, #0
-3:  mov     r5, #0
-4:  mov     r6, r5, lsl #1
-    add     r7, r6, #1
-    and     r6, r6, #0xF
-    and     r7, r7, #0xF
-    orr     r6, r6, r7, lsl #4
-    strb    r6, [r0], #1
-    add     r5, r5, #1
-    cmp     r5, #4
-    blo     4b
+3:  mov     r6, #0x3200
+    orr     r6, r6, #0x10
+    strh    r6, [r0], #2
+    mov     r6, #0x7600
+    orr     r6, r6, #0x54
+    strh    r6, [r0], #2
     add     r4, r4, #1
     cmp     r4, #8
     blo     3b
@@ -75,7 +72,7 @@ TILES4 = r'''
 '''
 
 TILES8 = r'''
-    @ 8bpp tiles: tile t byte(px) = (t*8 + px) & 0xFF
+    @ 8bpp tiles: tile t byte(px) = (t*8 + px) & 0xFF, written as halfwords
     mov     r0, #0x06000000
     mov     r3, #0
 2:  mov     r4, #0
@@ -83,8 +80,11 @@ TILES8 = r'''
 4:  mov     r6, r3, lsl #3
     add     r6, r6, r5
     and     r6, r6, #0xFF
-    strb    r6, [r0], #1
-    add     r5, r5, #1
+    add     r7, r6, #1
+    and     r7, r7, #0xFF
+    orr     r6, r6, r7, lsl #8
+    strh    r6, [r0], #2
+    add     r5, r5, #2
     cmp     r5, #8
     blo     4b
     add     r4, r4, #1
@@ -103,6 +103,7 @@ MAP4 = r'''
 5:  mov     r5, #0
 6:  and     r7, r5, #15
     mov     r7, r7, lsl #12
+    orr     r7, r7, #FLIPBIT
     strh    r7, [r0], #2
     add     r5, r5, #1
     cmp     r5, #32
@@ -118,7 +119,9 @@ MAP8 = r'''
     orr     r0, r0, #0x4000
     mov     r4, #0
 5:  mov     r5, #0
-6:  strh    r5, [r0], #2
+6:  mov     r7, r5
+    orr     r7, r7, #FLIPBIT
+    strh    r7, [r0], #2
     add     r5, r5, #1
     cmp     r5, #32
     blo     6b
@@ -127,7 +130,7 @@ MAP8 = r'''
     blo     5b
 '''
 
-src = TMPL % dict(
+src = (TMPL % dict(
     tiles=TILES4 if bpp == 4 else TILES8,
     map=MAP4 if bpp == 4 else MAP8,
     bppbit='' if bpp == 4 else '    orr     r1, r1, #0x80',
@@ -137,5 +140,5 @@ src = TMPL % dict(
     hofs_lo=hofs & 0xFF,
     hofs_hi=hofs & 0xFF00,
     hofs_off=hofs_off,
-)
+)).replace('FLIPBIT', str(0x400 if flip else 0))
 open('/task/probe/mos_cfg.s', 'w').write(src)

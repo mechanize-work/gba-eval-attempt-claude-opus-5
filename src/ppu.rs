@@ -442,16 +442,18 @@ impl Ppu {
         };
         let hofs = self.bghofs[bg] as u32;
         let vofs = self.bgvofs[bg] as u32;
-        // The reference fetches the map entry using the un-mosaiced coordinate
-        // and only applies the mosaic snap to the offset inside the tile.
         let syy = (y as u32 - (y as u32 % mos_y)) + vofs;
         let map_y = ((syy / 8) as usize) % h_tiles;
         let tile_y = (syy % 8) as usize;
 
         for x in 0..WIDTH {
-            let xx = x as u32 + hofs;
             let sxx = (x as u32 - (x as u32 % mos_x)) + hofs;
-            let map_x = ((sxx / 8) as usize) % w_tiles;
+            // A 4bpp tile row is fetched as a single word, so horizontal mosaic
+            // reuses the pixel offset within whichever tile the unmosaiced
+            // coordinate currently addresses. 8bpp fetches in narrower chunks
+            // and snaps the tile lookup as well.
+            let map_src = if color256 { sxx } else { x as u32 + hofs };
+            let map_x = ((map_src / 8) as usize) % w_tiles;
             let mut sb = screen_base;
             if w_tiles == 64 && map_x >= 32 {
                 sb += 0x800;

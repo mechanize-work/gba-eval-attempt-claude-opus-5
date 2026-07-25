@@ -5716,14 +5716,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #32
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5737,14 +5737,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #160
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5758,13 +5758,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #32
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5778,13 +5778,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #160
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5798,14 +5798,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #32
     SYNC    162
     TSTART
     str     r9, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5819,14 +5819,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #160
     SYNC    162
     TSTART
     str     r9, [r0]
     str     r7, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5840,14 +5840,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #32
     SYNC    162
     TSTART
     str     r7, [r0]
     str     r6, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5861,14 +5861,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #160
     SYNC    162
     TSTART
     str     r7, [r0]
     str     r6, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5882,13 +5882,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #32
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5902,13 +5902,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #160
     SYNC    162
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5922,13 +5922,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #32
     SYNC    60
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5942,13 +5942,13 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #160
     SYNC    60
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5962,14 +5962,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #32
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #32
     SYNC    60
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND
@@ -5983,14 +5983,14 @@ main:
     mov     r10, #0x06000000
     mov     r0, #0x04000000
     orr     r0, r0, #0xD4
-    mov     r1, #0x80000000
-    orr     r1, r1, #67108864
-    orr     r1, r1, #160
+    mov     r2, #0x80000000
+    orr     r2, r2, #67108864
+    orr     r2, r2, #160
     SYNC    60
     TSTART
     str     r6, [r0]
     str     r10, [r0, #4]
-    str     r1, [r0, #8]
+    str     r2, [r0, #8]
     mov     r0, r0
     mov     r0, r0
     TEND

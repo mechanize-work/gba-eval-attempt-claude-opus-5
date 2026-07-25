@@ -11,7 +11,7 @@ pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 336;
+pub const PSG_LEAD: i32 = 976;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848;
 /// The reference's noise LFSR is this many cycles further along at trigger
@@ -33,8 +33,10 @@ const DUTY: [[u8; 8]; 4] = [
     [0, 1, 1, 1, 1, 1, 1, 0],
 ];
 
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct Square {
+    /// cycles the trigger behaves as if it had happened earlier
+    pub lead: i32,
     pub has_sweep: bool,
     // registers
     pub sweep_shift: u8,
@@ -68,8 +70,46 @@ pub struct Square {
     pub last_bit: bool,
 }
 
+impl Default for Square {
+    fn default() -> Self {
+        Square { lead: PSG_LEAD, ..Square::blank() }
+    }
+}
+
 impl Square {
-    fn trigger(&mut self) {
+    fn blank() -> Self {
+        // every field zero; `lead` is filled in by Default
+        Square {
+            lead: 0,
+            has_sweep: false,
+            sweep_shift: 0,
+            sweep_neg: false,
+            sweep_period: 0,
+            duty: 0,
+            length_load: 0,
+            env_init: 0,
+            env_add: false,
+            env_period: 0,
+            freq: 0,
+            length_en: false,
+            enabled: false,
+            dac_on: false,
+            timer: 0,
+            duty_pos: 0,
+            length: 0,
+            env_vol: 0,
+            env_timer: 0,
+            sweep_timer: 0,
+            sweep_enable: false,
+            sweep_shadow: 0,
+            sweep_neg_used: false,
+            first_step: false,
+            level: 0,
+            last_bit: false,
+        }
+    }
+
+    fn trigger(&mut self, now: u64) {
         self.enabled = true;
         self.first_step = true;
         self.level = 0;
@@ -82,8 +122,10 @@ impl Square {
         let p = ((2048 - self.freq as i32) * 16).max(1);
         // The trigger's effect is delayed by half a channel period plus a fixed
         // offset (measured against the reference).
-        let lead = (p / 32 + PSG_LEAD) % p;
-        self.timer = p - lead;
+        // The channels run off a shared divider, so where a trigger lands in
+        // the period depends on the absolute time, not on the trigger itself.
+        let phase = ((now.wrapping_add(self.lead as u64)) % p as u64) as i32;
+        self.timer = p - phase;
 
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -468,6 +510,9 @@ pub struct Apu {
     pub seq_counter: i64,
     pub seq_step: u8,
     pub sample_counter: i64,
+    /// cycles since power-on, so a channel trigger can see where the shared
+    /// frequency divider is
+    pub now: u64,
 
     pub buffer: Vec<i16>,
     pub resolution: u32,
@@ -500,6 +545,7 @@ impl Apu {
             seq_counter: -(SEQ_PHASE as i64),
             seq_step: 0,
             sample_counter: -(AUDIO_START_DELAY as i64),
+            now: 0,
             buffer: Vec::with_capacity(4096),
             resolution: 0,
             hp_prev_in: [0.0; 2],
@@ -540,6 +586,7 @@ impl Apu {
     /// lands after the waveform advance that precedes it: a channel latches its
     /// output level when its position advances, so the order is audible.
     pub fn step(&mut self, cycles: u32) {
+        self.now += cycles as u64;
         let mut rem = cycles;
         while rem > 0 {
             let to_seq = (SEQ_PERIOD - self.seq_counter).max(1) as u32;
@@ -773,7 +820,8 @@ impl Apu {
                 self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch1.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    self.ch1.trigger();
+                    let now = self.now;
+                    self.ch1.trigger(now);
                 }
             }
             0x68 => {
@@ -797,7 +845,8 @@ impl Apu {
                 self.ch2.freq = (self.ch2.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch2.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    self.ch2.trigger();
+                    let now = self.now;
+                    self.ch2.trigger(now);
                 }
             }
             0x70 => {

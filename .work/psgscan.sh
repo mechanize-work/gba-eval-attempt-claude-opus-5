@@ -4,7 +4,7 @@ cd /task
 for f in "$@"; do
   T=/task/.work/tmp/ps$$; rm -rf $T; mkdir -p $T
   x=$(python3 -c "print(hex(0x8000 | $f))")
-  python3 probe/genaud.py "0x20=0x1177,0x22=2,0x24=0x80,2=0xF080,4=$x" || exit 1
+  python3 probe/genaud.py "0x24=0x80,0x20=0x1177,0x22=2,2=0xF080,4=$x" || exit 1
   cp probe/aud_cfg.s $T/cfg.s
   (cd $T && /task/probe/build.sh cfg.s 2>&1 | grep -i error)
   oracle run $T/cfg.gba 60 --dump-audio $T/o.wav >/dev/null 2>&1

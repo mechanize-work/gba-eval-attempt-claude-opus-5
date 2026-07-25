@@ -61,48 +61,80 @@ scripts live in `.work/`.
 * Horizontal BG mosaic latches the raw pixel value, but the palette bank comes
   from the map entry the fetcher has *currently* reached, not from the latched
   block. This is only observable in 4bpp (8bpp has no per-tile bank).
-* OBJ mosaic snaps the screen coordinate and holds the sprite's first pixel/line
-  until the first block boundary inside the sprite.
-* Per-scanline OBJ cycle budget: 1232 cycles (960 with H-Blank Interval Free),
-  not the 1210/954 in GBATEK.
-  - normal object: `2 * ceil(n / 2)` cycles, rotated: `10 + 2 * n`
-  - `n` counts the pixels from the left screen edge, so a left overhang is
-    clipped (`x + width - 512` for `x > 256`) while a right overhang is not
-  - an object placed past the right edge (`240 <= x <= 256`) still costs
-    `x + width - 256`
-  - a prohibited shape (3) draws nothing but costs 8 cycles
-  - any object that is disabled, off this line or fully off screen still costs 2
-* Remaining gap: with 128 randomly-configured objects the reference has ~124
-  more cycles left on some lines than this model predicts; every isolated cost
-  measured so far matches, so something about the combination is still missing.
-  Real games (`dev-roms/*`) are unaffected.
+* Forced blank whites out the whole scanline it appears on, whether it was set
+  or cleared part-way through the line.
+
+### Objects
+
+Probed with `probe/genobj2.py` (fully specified objects over patterned object
+VRAM, so every texel is opaque and its colour identifies the byte it came from)
+and shrunk to minimal object sets with `tools/objddmin.py`.
+
+* Priority: an object that covers a pixel keeps that pixel even when the texel
+  it samples is transparent or unreadable, i.e. a later object with a worse
+  priority cannot replace what is underneath. A pixel another object has
+  already won is not fetched at all.
+* Character mapping: with 2D mapping the tiles are a 32-tile-wide grid and a
+  sprite's columns wrap back to the left of that grid; with 1D mapping the
+  tiles are a plain run. The address wraps into the 32K of object VRAM.
+* In a bitmap mode the first 16K of object VRAM belongs to the frame buffer:
+  the test is `address < 0x4000` on the address the object asks for *before*
+  it wraps, so a tile that straddles the boundary is half drawn.
+* Shape 3 (prohibited) is drawn as an 8x8 object whatever the size field says.
+* Mosaic: the source position sampled at the start of each screen-aligned block
+  is held for the rest of the block, but only what an actual fetch found is
+  held -- a block whose first pixel is hidden behind another object holds
+  nothing and the pixels after it fetch for themselves, while a block that
+  starts on a transparent texel is transparent throughout. For a rotated
+  object, whether a pixel is drawn is decided by its own position, and mosaic
+  only changes where it reads from.
+* A semi-transparent object blends with the layer below even where the window
+  in force has colour effects disabled.
+
+### Per-scanline OBJ cycle budget
+
+1232 cycles (960 with H-Blank Interval Free), not the 1210/954 in GBATEK.
+
+* normal object: `2 * ceil(n / 2)` cycles, rotated: `10 + 2 * n`
+* `n` counts the pixels from the left screen edge, so a left overhang is
+  clipped (`x + width - 512` for `x > 256`) while a right overhang is not
+* an object placed past the right edge (`240 <= x <= 256`) still costs
+  `x + width - 256`
+* any object that is disabled, off this line or fully off screen still costs 2
+* the object the budget runs out on is *not* dropped: it draws the pixels the
+  engine reached, which is the budget left when it started minus a fixed setup
+  (6 cycles for a normal object, 16 for a rotated one, which then draws one
+  pixel per two cycles). `.work/budcut.sh` measures this directly.
 
 ## Mid-scanline register writes
 
-`probe/rasterw.s` writes BG0HOFS a few pixels into line 50. The reference applies
-the new scroll from that pixel onwards (pixels 0..7 keep the old value, 8..239
-use the new one), i.e. it renders backgrounds as the beam advances rather than a
-whole line at a time. This emulator renders each line once at its end, so any
-mid-line write only takes effect on the following line.
+`probe/rasterw.s` writes BG0HOFS a few pixels into line 50 and
+`probe/genraster.py` sweeps the delay. The reference renders as the beam
+advances, in 8-pixel blocks: a write that lands inside a line takes effect from
+the start of the next block. This emulator now does the same -- `ppu_catch_up()`
+draws the part of the line the beam has passed before any write the PPU reads
+(IO register, palette, VRAM or OAM) is applied, and the rest is drawn at
+H-Blank. `PIXEL_OFFSET` (12 cycles) places the first block boundary.
 
-Fixing this means turning the per-line renderers into catch-up renderers: keep a
-"rendered up to x" pointer per line, render the pending span whenever an IO write
-that the PPU reads lands mid-line (the batched sync already flushes before every
-IO write, so `ppu_cyc` is exact at that point), and render the rest at hblank.
-None of the dev-roms need it, which is why they are pixel-exact today.
+The residual on that probe (~3 pixels/frame) is the couple of cycles of jitter
+in polled IO reads, not the renderer.
+
+The frame the host sees ends 1024 cycles before V-Blank (`FRAME_BOUNDARY_LEAD`,
+fixed by where the reference cuts its 2048-pair audio ring), which is inside
+line 159, so that line is finished early when the frame is handed over.
 
 ## Current status (probe suite)
 
 * CPU conformance (`probe/gentiming.py`, `probe/gencpu.py`) and all BG/window/
-  blend PPU sweeps: exact.
-* OBJ sweeps with randomised OAM still differ (50-650 px/frame). Every isolated
-  OBJ cost measured matches, but with ~66 randomly-configured objects the
-  reference has >=138 more cycles of budget left on some lines, so something
-  about the combination is still missing.
+  blend PPU sweeps: exact. Object sweeps: `objonly`, `objsafe`, `objsafe2`,
+  `objblend` exact; `obj1d_s0m0` 37, `obj2d_s0m0` 34, `objwin` 39, `objmos` 375
+  and `all` 186 differing pixels per frame remain (128 randomly configured
+  objects per frame, so a few rules are still missing).
 * dev-roms video: anguna, another-world, trogdor, xniq exact for 900 frames;
-  meteorain differs on 3 transient frames out of 900 (a mid-frame palette write
-  lands about half a frame late, so the game's loading screen fades one frame
-  behind).
+  meteorain differs on 3 transient frames out of 900. The game's main loop
+  reaches a backdrop write about 50 scanlines later than the reference does,
+  which is roughly what the unmodelled fractional VRAM-store contention during
+  H-Draw would account for.
 * dev-roms audio: another-world, trogdor, meteorain, xniq sample-exact for 600
   frames; anguna diverges after a sound-DMA restart (see the FIFO notes above).
 * Every audio probe (PSG duty/volume/panning, wave, noise, DirectSound at seven

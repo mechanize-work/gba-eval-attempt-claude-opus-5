@@ -25,7 +25,7 @@ main:
     blo     1b
     @ bg palette entry 0 (backdrop)
     mov     r0, #0x05000000
-    mov     r4, #31
+    mov     r4, #0
     orr     r4, r4, #0
     strh    r4, [r0]
     @ obj vram: byte at offset k = (k mod 251) + 1, written as halfwords
@@ -88,11 +88,11 @@ main:
     blo     7b
 
     add     r3, r0, #0
-    mov     r4, #40
-    orr     r4, r4, #9216
+    mov     r4, #45
+    orr     r4, r4, #12288
     strh    r4, [r3, #0]
     mov     r4, #100
-    orr     r4, r4, #49152
+    orr     r4, r4, #32768
     strh    r4, [r3, #2]
     mov     r4, #0
     strh    r4, [r3, #4]
@@ -102,14 +102,32 @@ main:
     orr     r1, r1, #0
     strh    r1, [r12]
     mov     r1, #0
-    orr     r1, r1, #0
+    orr     r1, r1, #61440
     strh    r1, [r12, #0x4C]       @ MOSAIC
-    mov     r1, #208
-    orr     r1, r1, #8192
+    mov     r1, #0
+    orr     r1, r1, #0
     strh    r1, [r12, #0x50]       @ BLDCNT
-    mov     r1, #16
-    orr     r1, r1, #2048
+    mov     r1, #0
+    orr     r1, r1, #0
     strh    r1, [r12, #0x52]       @ BLDALPHA
-    mov     r1, #8
+    mov     r1, #0
     strh    r1, [r12, #0x54]       @ BLDY
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x48]       @ WININ
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x4A]       @ WINOUT
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x40]       @ WIN0H
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x42]       @ WIN1H
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x44]       @ WIN0V
+    mov     r1, #0
+    orr     r1, r1, #0
+    strh    r1, [r12, #0x46]       @ WIN1V
 99: b       99b

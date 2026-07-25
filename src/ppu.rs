@@ -433,8 +433,10 @@ impl Ppu {
         for x in sx0..sx1 {
             self.win_mask[x] = outside;
         }
-        // obj window
-        if wo {
+        // The object window applies whenever windowing is on at all, whether or
+        // not its own enable bit is set.
+        let _ = wo;
+        {
             for x in sx0..sx1 {
                 if self.obj_win[x] {
                     self.win_mask[x] = objwin;
@@ -1009,6 +1011,9 @@ impl Ppu {
         if mode != 2 {
             let e = self.obj[sx];
             if e.color & 0x8000 != 0 && e.prio <= prio {
+                if self.dbg && (self.dbg_x..self.dbg_x + 24).contains(&sx) {
+                    println!("  blocked sx={} tile={} prio={} by prio={} colour={:04X}", sx, tile_num, prio, e.prio, e.color);
+                }
                 return ObjFetch::Blocked;
             }
         }
@@ -1056,6 +1061,9 @@ impl Ppu {
         }
 
         if mode == 2 {
+            if self.dbg && (self.dbg_x..self.dbg_x + 24).contains(&sx) {
+                println!("  objwin sx={} tx={} ty={} tile={} idx={}", sx, tx, ty, tile_num, idx);
+            }
             self.obj_win[sx] = true;
             return ObjFetch::Drew;
         }

@@ -51,9 +51,11 @@ main:
     @ attr0: y = rand, mode/shape from rand
     and     r6, r0, #0xFF          @ y
     mov     r7, r0, lsr #8
-    and     r7, r7, #0x3F00        @ affine/dblsize/mode/mosaic/256col bits
+    and     r7, r7, #2048
+    and     r8, r0, #0x3300
+    orr     r7, r7, r8
     orr     r6, r6, r7
-    and     r7, r0, #0xC000        @ shape
+    and     r7, r0, #16384        @ shape
     orr     r6, r6, r7
     strh    r6, [r2], #2
     RAND
@@ -452,11 +454,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #104
-    orr     r7, r7, #512
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #112
     orr     r7, r7, #512
     strh    r6, [r2, r7]
@@ -528,6 +525,11 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #224
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #232
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -700,19 +702,19 @@ main:
     mov     r7, #248
     orr     r7, r7, #768
     strh    r6, [r2, r7]
-    mov     r6, #144
-    orr     r6, r6, #42752
-    mov     r7, #232
+    mov     r6, #80
+    orr     r6, r6, #4352
+    mov     r7, #104
     orr     r7, r7, #512
     strh    r6, [r2, r7]
-    mov     r6, #175
-    orr     r6, r6, #2048
-    mov     r7, #234
+    mov     r6, #111
+    orr     r6, r6, #60416
+    mov     r7, #106
     orr     r7, r7, #512
     strh    r6, [r2, r7]
-    mov     r6, #27
-    orr     r6, r6, #12544
-    mov     r7, #236
+    mov     r6, #22
+    orr     r6, r6, #61184
+    mov     r7, #108
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r2, #0x07000000
@@ -746,8 +748,8 @@ loop:
     orr     r1, r1, r2
     orr     r1, r1, #0x40          @ 1D obj mapping sometimes
     bic     r1, r1, #0x80
-    mov     r2, #65280
-    orr     r2, r2, #255
+    mov     r2, #61440
+    orr     r2, r2, #71
     and     r1, r1, r2
     strh    r1, [r12]
 
@@ -852,7 +854,8 @@ loop:
     mov     r0, r9
     RAND
     mov     r9, r0
-    strh    r9, [r12, #0x4C]      @ MOSAIC
+    mov     r1, #0
+    strh    r1, [r12, #0x4C]      @ MOSAIC
     mov     r0, r9
     RAND
     mov     r9, r0

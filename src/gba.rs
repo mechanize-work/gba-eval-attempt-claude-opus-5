@@ -76,6 +76,12 @@ pub struct Gba {
     pub bios_last: u32,
     pub was_in_bios: bool,
     pub booted: bool,
+    /// any timer enabled: lets the per-instruction timer step be skipped
+    pub timers_on: bool,
+    /// cycles executed but not yet applied to the PPU/timers/APU
+    pub acc: u32,
+    /// how many accumulated cycles may pass before a sync is required
+    pub deadline: u32,
 
     pub ppu_cyc: u32,
     /// cycles elapsed in the current output frame (independent of PPU lines)
@@ -139,6 +145,9 @@ impl Gba {
             bios_last: 0xE129F000,
             was_in_bios: true,
             booted: false,
+            timers_on: false,
+            acc: 0,
+            deadline: 1,
             ppu_cyc: 0,
             frame_ctr: 0,
             hblank_flagged: false,

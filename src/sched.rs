@@ -39,10 +39,56 @@ impl Gba {
                 self.cpu_step();
             }
         }
-        let c = self.pending_cycles;
+        self.acc += self.pending_cycles;
+        if self.acc >= self.deadline {
+            self.flush();
+        }
+    }
+
+    /// Apply the accumulated cycles to the PPU, timers and APU.
+    pub fn flush(&mut self) {
+        let c = self.acc;
+        self.acc = 0;
         if c > 0 {
             self.sync(c);
         }
+        self.deadline = self.next_deadline();
+    }
+
+    /// Cycles the CPU may run before some observable event is due.
+    fn next_deadline(&self) -> u32 {
+        let mut n = if !self.hblank_flagged {
+            HDRAW_CYCLES.saturating_sub(self.ppu_cyc)
+        } else {
+            CYCLES_PER_LINE.saturating_sub(self.ppu_cyc)
+        };
+        let frame_left = FRAME_CYCLES.saturating_sub(self.frame_ctr);
+        if frame_left < n {
+            n = frame_left;
+        }
+        let aud = self.apu.cycles_to_next_sample();
+        if aud < n {
+            n = aud;
+        }
+        if self.timers_on {
+            for i in 0..4 {
+                let t = &self.timers[i];
+                if !t.enabled || (i > 0 && t.control & 4 != 0) {
+                    continue;
+                }
+                let period = (0x10000u32 - t.counter as u32) * t.prescaler;
+                let remaining = period.saturating_sub(t.sub) + t.start_delay;
+                if remaining < n {
+                    n = remaining;
+                }
+                let fperiod = (0x10000u32 - t.fcounter as u32) * t.prescaler;
+                let fremaining = fperiod.saturating_sub(t.fsub);
+                if fremaining < n {
+                    n = fremaining;
+                }
+            }
+        }
+        n.max(1)
     }
 
     fn cycles_to_next_event(&self) -> u32 {
@@ -239,6 +285,9 @@ impl Gba {
     // ---------------- timers ----------------
 
     fn step_timers(&mut self, c: u32) {
+        if !self.timers_on {
+            return;
+        }
         let mut cascade_overflows = 0u32;
         let mut fcascade_overflows = 0u32;
         for i in 0..4 {

@@ -417,6 +417,11 @@ impl Gba {
         self.cpu.r[rd] = res;
         if s {
             self.cpu.set_nz(res);
+            // ARM7TDMI leaves a "meaningless" carry after a multiply: it is the
+            // carry out of the final Booth iteration, which for the 32-bit forms
+            // depends only on the top two bits of Rs.
+            self.cpu.cpsr = (self.cpu.cpsr & !FLAG_C)
+                | if b >> 30 == 2 { FLAG_C } else { 0 };
         }
     }
 
@@ -444,7 +449,7 @@ impl Gba {
         self.cpu.r[rdlo] = res as u32;
         self.cpu.r[rdhi] = (res >> 32) as u32;
         if s {
-            self.cpu.cpsr = (self.cpu.cpsr & !(FLAG_N | FLAG_Z))
+            self.cpu.cpsr = (self.cpu.cpsr & !(FLAG_N | FLAG_Z | FLAG_C))
                 | if res >> 63 != 0 { FLAG_N } else { 0 }
                 | if res == 0 { FLAG_Z } else { 0 };
         }
@@ -510,7 +515,8 @@ impl Gba {
                 2 => self.read8(addr, false) as i8 as i32 as u32,
                 _ => {
                     if addr & 1 != 0 {
-                        self.read16(addr, false) as i8 as i32 as u32
+                        // LDRSH from an odd address behaves as LDRSB at that address.
+                        (self.read16(addr, false) >> 8) as i8 as i32 as u32
                     } else {
                         self.read16(addr, false) as i16 as i32 as u32
                     }

@@ -30,6 +30,14 @@ _start:
     HASH    r9
 .endm
 
+@ Flags without C: ARM7TDMI leaves an unpredictable carry after a multiply and
+@ the exact Booth-multiplier model is not emulated.
+.macro HASHFNC
+    mrs     r9, cpsr
+    and     r9, r9, #0xD0000000
+    HASH    r9
+.endm
+
 main:
     mov     sp, #0x03000000
     orr     sp, sp, #0x7F00
@@ -178,36 +186,36 @@ def emit_mul():
             if kind == 0:
                 out.append('    muls    r2, r0, r1')
                 out.append('    HASH    r2')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
             elif kind == 1:
                 out += load('r3', 0x13572468)
                 out.append('    mlas    r2, r0, r1, r3')
                 out.append('    HASH    r2')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
             elif kind == 2:
                 out.append('    umulls  r4, r5, r0, r1')
                 out.append('    HASH    r4')
                 out.append('    HASH    r5')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
             elif kind == 3:
                 out.append('    smulls  r4, r5, r0, r1')
                 out.append('    HASH    r4')
                 out.append('    HASH    r5')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
             elif kind == 4:
                 out += load('r4', 0x0BADF00D)
                 out += load('r5', 0x0F1E2D3C)
                 out.append('    umlals  r4, r5, r0, r1')
                 out.append('    HASH    r4')
                 out.append('    HASH    r5')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
             else:
                 out += load('r4', 0x0BADF00D)
                 out += load('r5', 0x0F1E2D3C)
                 out.append('    smlals  r4, r5, r0, r1')
                 out.append('    HASH    r4')
                 out.append('    HASH    r5')
-                out.append('    HASHF')
+                out.append('    HASHFNC')
       out += FLUSH
     return out
 

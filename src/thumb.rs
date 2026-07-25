@@ -136,7 +136,7 @@ impl Gba {
                             }
                             _ => {
                                 let v = if addr & 1 != 0 {
-                                    self.read16(addr, false) as i8 as i32 as u32
+                                    (self.read16(addr, false) >> 8) as i8 as i32 as u32
                                 } else {
                                     self.read16(addr, false) as i16 as i32 as u32
                                 };

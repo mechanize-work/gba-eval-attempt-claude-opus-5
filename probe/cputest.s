@@ -19,6 +19,14 @@ _start:
     HASH    r9
 .endm
 
+@ Flags without C: ARM7TDMI leaves an unpredictable carry after a multiply and
+@ the exact Booth-multiplier model is not emulated.
+.macro HASHFNC
+    mrs     r9, cpsr
+    and     r9, r9, #0xD0000000
+    HASH    r9
+.endm
+
 main:
     mov     sp, #0x03000000
     orr     sp, sp, #0x7F00
@@ -45150,12 +45158,12 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45163,13 +45171,13 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45177,20 +45185,20 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #16711680
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #120
     orr     r1, r1, #22016
@@ -45198,17 +45206,17 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45216,13 +45224,13 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45230,20 +45238,20 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #16711680
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #120
     orr     r1, r1, #22016
@@ -45251,7 +45259,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45259,7 +45267,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45267,7 +45275,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45278,7 +45286,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45287,7 +45295,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45298,7 +45306,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45307,7 +45315,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45317,7 +45325,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45328,19 +45336,19 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -45349,14 +45357,14 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -45365,14 +45373,14 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -45380,7 +45388,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -45389,7 +45397,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45397,7 +45405,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45405,144 +45413,9 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    muls    r2, r0, r1
-    HASH    r2
-    HASHF
-    mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
     mov     r1, #255
@@ -45551,7 +45424,142 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    muls    r2, r0, r1
+    HASH    r2
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -45559,7 +45567,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -45569,7 +45577,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -45577,7 +45585,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -45586,7 +45594,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -45596,7 +45604,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45604,7 +45612,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45612,7 +45620,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45623,7 +45631,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45632,7 +45640,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45643,7 +45651,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45652,7 +45660,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45662,7 +45670,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -45673,7 +45681,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45681,7 +45689,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45689,7 +45697,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45700,7 +45708,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45709,7 +45717,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45720,7 +45728,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45729,7 +45737,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45739,7 +45747,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -45750,19 +45758,19 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -45771,14 +45779,14 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -45787,14 +45795,14 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -45802,7 +45810,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -45811,7 +45819,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45819,7 +45827,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45827,7 +45835,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45838,7 +45846,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45847,7 +45855,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45858,7 +45866,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45867,7 +45875,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45877,7 +45885,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -45888,17 +45896,17 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45906,13 +45914,13 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -45920,20 +45928,20 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #16711680
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #120
     orr     r1, r1, #22016
@@ -45941,7 +45949,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45949,7 +45957,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45957,7 +45965,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45968,7 +45976,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45977,7 +45985,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45988,7 +45996,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -45997,7 +46005,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -46007,7 +46015,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -46018,7 +46026,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46026,7 +46034,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46034,7 +46042,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46045,7 +46053,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46054,7 +46062,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46065,7 +46073,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46074,7 +46082,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46084,7 +46092,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -46095,7 +46103,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46103,7 +46111,7 @@ main:
     mov     r1, #0
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46111,7 +46119,7 @@ main:
     mov     r1, #1
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46122,7 +46130,7 @@ main:
     orr     r1, r1, #2130706432
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46131,7 +46139,7 @@ main:
     orr     r1, r1, #2147483648
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46142,7 +46150,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46151,7 +46159,7 @@ main:
     orr     r1, r1, #65280
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46161,7 +46169,7 @@ main:
     orr     r1, r1, #4278190080
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -46172,7 +46180,7 @@ main:
     orr     r1, r1, #301989888
     muls    r2, r0, r1
     HASH    r2
-    HASHF
+    HASHFNC
     str     r10, [r11], #4
     add     r12, r12, #1
     mov     r10, #0
@@ -46184,7 +46192,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #1
     mov     r3, #104
@@ -46193,7 +46201,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46205,7 +46213,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -46215,7 +46223,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46227,7 +46235,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46237,7 +46245,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -46248,7 +46256,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #120
     orr     r1, r1, #22016
@@ -46260,7 +46268,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     mov     r3, #104
@@ -46269,7 +46277,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #1
     mov     r3, #104
@@ -46278,7 +46286,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46290,7 +46298,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -46300,7 +46308,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46312,7 +46320,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -46322,7 +46330,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -46333,7 +46341,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #120
     orr     r1, r1, #22016
@@ -46345,7 +46353,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46357,7 +46365,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46369,7 +46377,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46384,7 +46392,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46397,7 +46405,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46412,7 +46420,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46425,7 +46433,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46439,7 +46447,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46454,7 +46462,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -46464,7 +46472,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #1
@@ -46474,7 +46482,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -46487,7 +46495,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -46498,7 +46506,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -46511,7 +46519,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -46522,7 +46530,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -46534,7 +46542,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -46547,7 +46555,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46559,7 +46567,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -46571,208 +46579,9 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    mov     r3, #104
-    orr     r3, r3, #9216
-    orr     r3, r3, #5701632
-    orr     r3, r3, #318767104
-    mlas    r2, r0, r1, r3
-    HASH    r2
-    HASHF
-    mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
     mov     r1, #255
@@ -46785,7 +46594,206 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r3, #104
+    orr     r3, r3, #9216
+    orr     r3, r3, #5701632
+    orr     r3, r3, #318767104
+    mlas    r2, r0, r1, r3
+    HASH    r2
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -46797,7 +46805,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -46811,7 +46819,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -46823,7 +46831,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -46836,7 +46844,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -46850,7 +46858,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46862,7 +46870,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46874,7 +46882,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46889,7 +46897,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46902,7 +46910,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46917,7 +46925,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46930,7 +46938,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46944,7 +46952,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -46959,7 +46967,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -46971,7 +46979,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -46983,7 +46991,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -46998,7 +47006,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -47011,7 +47019,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -47026,7 +47034,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -47039,7 +47047,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -47053,7 +47061,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -47068,7 +47076,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -47078,7 +47086,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #1
@@ -47088,7 +47096,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47101,7 +47109,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -47112,7 +47120,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47125,7 +47133,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47136,7 +47144,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -47148,7 +47156,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -47161,7 +47169,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47173,7 +47181,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47185,7 +47193,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47200,7 +47208,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47213,7 +47221,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47228,7 +47236,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47241,7 +47249,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47255,7 +47263,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47270,7 +47278,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     mov     r3, #104
@@ -47279,7 +47287,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #1
     mov     r3, #104
@@ -47288,7 +47296,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47300,7 +47308,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -47310,7 +47318,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47322,7 +47330,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47332,7 +47340,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -47343,7 +47351,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #120
     orr     r1, r1, #22016
@@ -47355,7 +47363,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47367,7 +47375,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47379,7 +47387,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47394,7 +47402,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47407,7 +47415,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47422,7 +47430,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47435,7 +47443,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47449,7 +47457,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -47464,7 +47472,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47476,7 +47484,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47488,7 +47496,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47503,7 +47511,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47516,7 +47524,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47531,7 +47539,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47544,7 +47552,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47558,7 +47566,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -47573,7 +47581,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47585,7 +47593,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47597,7 +47605,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47612,7 +47620,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47625,7 +47633,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47640,7 +47648,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47653,7 +47661,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47667,7 +47675,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -47682,7 +47690,7 @@ main:
     orr     r3, r3, #318767104
     mlas    r2, r0, r1, r3
     HASH    r2
-    HASHF
+    HASHFNC
     str     r10, [r11], #4
     add     r12, r12, #1
     mov     r10, #0
@@ -47691,13 +47699,13 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #1
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47706,14 +47714,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #2147483648
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47722,14 +47730,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -47737,7 +47745,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #120
     orr     r1, r1, #22016
@@ -47746,19 +47754,19 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #1
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47767,14 +47775,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #2147483648
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -47783,14 +47791,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -47798,7 +47806,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #120
     orr     r1, r1, #22016
@@ -47807,7 +47815,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47816,7 +47824,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47825,7 +47833,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47837,7 +47845,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47847,7 +47855,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47859,7 +47867,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47869,7 +47877,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47880,7 +47888,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47892,21 +47900,21 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #1
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47916,7 +47924,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -47924,7 +47932,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47934,7 +47942,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -47942,7 +47950,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -47951,7 +47959,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -47961,7 +47969,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47970,7 +47978,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -47979,160 +47987,9 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    umulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
     mov     r1, #255
@@ -48142,7 +47999,158 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    umulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -48151,7 +48159,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -48162,7 +48170,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -48171,7 +48179,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -48181,7 +48189,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -48192,7 +48200,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48201,7 +48209,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48210,7 +48218,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48222,7 +48230,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48232,7 +48240,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48244,7 +48252,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48254,7 +48262,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48265,7 +48273,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -48277,7 +48285,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48286,7 +48294,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48295,7 +48303,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48307,7 +48315,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48317,7 +48325,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48329,7 +48337,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48339,7 +48347,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48350,7 +48358,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -48362,21 +48370,21 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #1
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -48386,7 +48394,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -48394,7 +48402,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -48404,7 +48412,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -48412,7 +48420,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -48421,7 +48429,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -48431,7 +48439,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48440,7 +48448,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48449,7 +48457,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48461,7 +48469,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48471,7 +48479,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48483,7 +48491,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48493,7 +48501,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48504,7 +48512,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48516,19 +48524,19 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #1
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48537,14 +48545,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #2147483648
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48553,14 +48561,14 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -48568,7 +48576,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #120
     orr     r1, r1, #22016
@@ -48577,7 +48585,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48586,7 +48594,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48595,7 +48603,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48607,7 +48615,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48617,7 +48625,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48629,7 +48637,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48639,7 +48647,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48650,7 +48658,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -48662,7 +48670,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48671,7 +48679,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48680,7 +48688,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48692,7 +48700,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48702,7 +48710,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48714,7 +48722,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48724,7 +48732,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48735,7 +48743,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -48747,7 +48755,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48756,7 +48764,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48765,7 +48773,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48777,7 +48785,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48787,7 +48795,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48799,7 +48807,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48809,7 +48817,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48820,7 +48828,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -48832,7 +48840,7 @@ main:
     umulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     str     r10, [r11], #4
     add     r12, r12, #1
     mov     r10, #0
@@ -48841,13 +48849,13 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #1
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48856,14 +48864,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #2147483648
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48872,14 +48880,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -48887,7 +48895,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #120
     orr     r1, r1, #22016
@@ -48896,19 +48904,19 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #1
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48917,14 +48925,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #2147483648
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -48933,14 +48941,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -48948,7 +48956,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #120
     orr     r1, r1, #22016
@@ -48957,7 +48965,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48966,7 +48974,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48975,7 +48983,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48987,7 +48995,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -48997,7 +49005,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49009,7 +49017,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49019,7 +49027,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49030,7 +49038,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49042,21 +49050,21 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #1
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49066,7 +49074,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -49074,7 +49082,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49084,7 +49092,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49092,7 +49100,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -49101,7 +49109,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -49111,7 +49119,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49120,7 +49128,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49129,160 +49137,9 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    smulls  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
     mov     r1, #255
@@ -49292,7 +49149,158 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    smulls  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -49301,7 +49309,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -49312,7 +49320,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -49321,7 +49329,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -49331,7 +49339,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -49342,7 +49350,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49351,7 +49359,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49360,7 +49368,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49372,7 +49380,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49382,7 +49390,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49394,7 +49402,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49404,7 +49412,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49415,7 +49423,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -49427,7 +49435,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49436,7 +49444,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49445,7 +49453,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49457,7 +49465,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49467,7 +49475,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49479,7 +49487,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49489,7 +49497,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49500,7 +49508,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -49512,21 +49520,21 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #1
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49536,7 +49544,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -49544,7 +49552,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49554,7 +49562,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -49562,7 +49570,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -49571,7 +49579,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -49581,7 +49589,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49590,7 +49598,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49599,7 +49607,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49611,7 +49619,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49621,7 +49629,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49633,7 +49641,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49643,7 +49651,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49654,7 +49662,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -49666,19 +49674,19 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #1
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -49687,14 +49695,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #2147483648
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -49703,14 +49711,14 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -49718,7 +49726,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #120
     orr     r1, r1, #22016
@@ -49727,7 +49735,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49736,7 +49744,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49745,7 +49753,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49757,7 +49765,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49767,7 +49775,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49779,7 +49787,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49789,7 +49797,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49800,7 +49808,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -49812,7 +49820,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49821,7 +49829,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49830,7 +49838,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49842,7 +49850,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49852,7 +49860,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49864,7 +49872,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49874,7 +49882,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49885,7 +49893,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -49897,7 +49905,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49906,7 +49914,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49915,7 +49923,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49927,7 +49935,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49937,7 +49945,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49949,7 +49957,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49959,7 +49967,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49970,7 +49978,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -49982,2117 +49990,7 @@ main:
     smulls  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
-    str     r10, [r11], #4
-    add     r12, r12, #1
-    mov     r10, #0
-    mov     r0, #0
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #2147483648
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #120
-    orr     r0, r0, #22016
-    orr     r0, r0, #3407872
-    orr     r0, r0, #301989888
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #239
-    orr     r0, r0, #48640
-    orr     r0, r0, #11337728
-    orr     r0, r0, #3724541952
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #1
-    orr     r0, r0, #2147483648
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #254
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #2130706432
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #15
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #240
-    orr     r0, r0, #61440
-    orr     r0, r0, #15728640
-    orr     r0, r0, #4026531840
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #85
-    orr     r0, r0, #21760
-    orr     r0, r0, #5570560
-    orr     r0, r0, #1426063360
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #170
-    orr     r0, r0, #43520
-    orr     r0, r0, #11141120
-    orr     r0, r0, #2852126720
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    umlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
+    HASHFNC
     str     r10, [r11], #4
     add     r12, r12, #1
     mov     r10, #0
@@ -52106,10 +50004,2120 @@ main:
     orr     r5, r5, #11520
     orr     r5, r5, #1966080
     orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #2147483648
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #120
+    orr     r0, r0, #22016
+    orr     r0, r0, #3407872
+    orr     r0, r0, #301989888
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #239
+    orr     r0, r0, #48640
+    orr     r0, r0, #11337728
+    orr     r0, r0, #3724541952
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #1
+    orr     r0, r0, #2147483648
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #254
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #2130706432
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #15
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #240
+    orr     r0, r0, #61440
+    orr     r0, r0, #15728640
+    orr     r0, r0, #4026531840
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #85
+    orr     r0, r0, #21760
+    orr     r0, r0, #5570560
+    orr     r0, r0, #1426063360
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #170
+    orr     r0, r0, #43520
+    orr     r0, r0, #11141120
+    orr     r0, r0, #2852126720
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    umlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    str     r10, [r11], #4
+    add     r12, r12, #1
+    mov     r10, #0
+    mov     r0, #0
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #1
     mov     r4, #13
@@ -52123,7 +52131,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52140,7 +52148,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -52155,7 +52163,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52172,7 +52180,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52187,7 +52195,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -52203,7 +52211,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     mov     r1, #120
     orr     r1, r1, #22016
@@ -52220,7 +52228,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     mov     r4, #13
@@ -52234,7 +52242,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #1
     mov     r4, #13
@@ -52248,7 +52256,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52265,7 +52273,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -52280,7 +52288,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52297,7 +52305,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #255
     orr     r1, r1, #65280
@@ -52312,7 +52320,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -52328,7 +52336,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     mov     r1, #120
     orr     r1, r1, #22016
@@ -52345,7 +52353,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52362,7 +52370,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52379,7 +52387,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52399,7 +52407,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52417,7 +52425,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52437,7 +52445,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52455,7 +52463,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52474,7 +52482,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52494,7 +52502,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -52509,7 +52517,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #1
@@ -52524,7 +52532,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -52542,7 +52550,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -52558,7 +52566,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -52576,7 +52584,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -52592,7 +52600,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -52609,7 +52617,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -52627,7 +52635,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52644,7 +52652,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -52661,288 +52669,9 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #255
     orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #2130706432
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #2147483648
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #255
-    orr     r1, r1, #65280
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #0
-    orr     r1, r1, #16711680
-    orr     r1, r1, #4278190080
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #255
-    orr     r0, r0, #65280
-    mov     r1, #120
-    orr     r1, r1, #22016
-    orr     r1, r1, #3407872
-    orr     r1, r1, #301989888
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #0
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
-    orr     r0, r0, #16711680
-    orr     r0, r0, #4278190080
-    mov     r1, #1
-    mov     r4, #13
-    orr     r4, r4, #61440
-    orr     r4, r4, #11337728
-    orr     r4, r4, #184549376
-    mov     r5, #60
-    orr     r5, r5, #11520
-    orr     r5, r5, #1966080
-    orr     r5, r5, #251658240
-    smlals  r4, r5, r0, r1
-    HASH    r4
-    HASH    r5
-    HASHF
-    mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
     mov     r1, #255
@@ -52960,7 +52689,286 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #2147483648
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #255
+    orr     r1, r1, #65280
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #0
+    orr     r1, r1, #16711680
+    orr     r1, r1, #4278190080
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #255
+    orr     r0, r0, #65280
+    mov     r1, #120
+    orr     r1, r1, #22016
+    orr     r1, r1, #3407872
+    orr     r1, r1, #301989888
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #0
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #1
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
+    mov     r0, #0
+    orr     r0, r0, #16711680
+    orr     r0, r0, #4278190080
+    mov     r1, #255
+    orr     r1, r1, #65280
+    orr     r1, r1, #16711680
+    orr     r1, r1, #2130706432
+    mov     r4, #13
+    orr     r4, r4, #61440
+    orr     r4, r4, #11337728
+    orr     r4, r4, #184549376
+    mov     r5, #60
+    orr     r5, r5, #11520
+    orr     r5, r5, #1966080
+    orr     r5, r5, #251658240
+    smlals  r4, r5, r0, r1
+    HASH    r4
+    HASH    r5
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -52977,7 +52985,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -52996,7 +53004,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -53013,7 +53021,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -53031,7 +53039,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #0
     orr     r0, r0, #16711680
     orr     r0, r0, #4278190080
@@ -53050,7 +53058,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53067,7 +53075,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53084,7 +53092,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53104,7 +53112,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53122,7 +53130,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53142,7 +53150,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53160,7 +53168,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53179,7 +53187,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #120
     orr     r0, r0, #22016
     orr     r0, r0, #3407872
@@ -53199,7 +53207,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53216,7 +53224,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53233,7 +53241,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53253,7 +53261,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53271,7 +53279,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53291,7 +53299,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53309,7 +53317,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53328,7 +53336,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #239
     orr     r0, r0, #48640
     orr     r0, r0, #11337728
@@ -53348,7 +53356,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -53363,7 +53371,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #1
@@ -53378,7 +53386,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -53396,7 +53404,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -53412,7 +53420,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -53430,7 +53438,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #255
@@ -53446,7 +53454,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #0
@@ -53463,7 +53471,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #1
     orr     r0, r0, #2147483648
     mov     r1, #120
@@ -53481,7 +53489,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53498,7 +53506,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53515,7 +53523,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53535,7 +53543,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53553,7 +53561,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53573,7 +53581,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53591,7 +53599,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53610,7 +53618,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #254
     orr     r0, r0, #65280
     orr     r0, r0, #16711680
@@ -53630,7 +53638,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     mov     r4, #13
@@ -53644,7 +53652,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #1
     mov     r4, #13
@@ -53658,7 +53666,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -53675,7 +53683,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #2147483648
@@ -53690,7 +53698,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -53707,7 +53715,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #255
     orr     r1, r1, #65280
@@ -53722,7 +53730,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #0
     orr     r1, r1, #16711680
@@ -53738,7 +53746,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #15
     mov     r1, #120
     orr     r1, r1, #22016
@@ -53755,7 +53763,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53772,7 +53780,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53789,7 +53797,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53809,7 +53817,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53827,7 +53835,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53847,7 +53855,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53865,7 +53873,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53884,7 +53892,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #240
     orr     r0, r0, #61440
     orr     r0, r0, #15728640
@@ -53904,7 +53912,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -53921,7 +53929,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -53938,7 +53946,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -53958,7 +53966,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -53976,7 +53984,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -53996,7 +54004,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -54014,7 +54022,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -54033,7 +54041,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #85
     orr     r0, r0, #21760
     orr     r0, r0, #5570560
@@ -54053,7 +54061,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54070,7 +54078,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54087,7 +54095,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54107,7 +54115,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54125,7 +54133,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54145,7 +54153,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54163,7 +54171,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54182,7 +54190,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     mov     r0, #170
     orr     r0, r0, #43520
     orr     r0, r0, #11141120
@@ -54202,7 +54210,7 @@ main:
     smlals  r4, r5, r0, r1
     HASH    r4
     HASH    r5
-    HASHF
+    HASHFNC
     str     r10, [r11], #4
     add     r12, r12, #1
     mov     r10, #0

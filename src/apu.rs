@@ -5,6 +5,11 @@ pub const MAX_PAIRS: usize = 2048;
 pub const AUDIO_START_DELAY: u32 = 160;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
+/// The reference's square channels start their first period this many cycles early.
+pub const PSG_LEAD: i32 = 848;
+/// Same idea for the wave and noise channels (measured separately).
+pub const WAVE_LEAD: i32 = 848;
+pub const NOISE_LEAD: i32 = 1550;
 /// The reference's PSG channels start their first period this many cycles
 /// ahead of a naive model.
 
@@ -59,7 +64,7 @@ impl Square {
             self.length = 64;
         }
         let p = (2048 - self.freq as i32) * 16;
-        self.timer = (p - p / 32).max(1);
+        self.timer = (p - PSG_LEAD).max(1);
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
         if self.has_sweep {
@@ -178,6 +183,7 @@ pub struct Wave {
     pub length: u16,
     pub ram: [u8; 32],
     pub sample: u8,
+    pub first_step: bool,
 }
 
 impl Default for Wave {
@@ -197,6 +203,7 @@ impl Default for Wave {
             length: 0,
             ram: [0; 32],
             sample: 0,
+            first_step: false,
         }
     }
 }
@@ -207,8 +214,9 @@ impl Wave {
         if self.length == 0 {
             self.length = 256;
         }
-        self.timer = ((2048 - self.freq as i32) * 8).max(1);
+        self.timer = ((2048 - self.freq as i32) * 8 - WAVE_LEAD).max(1);
         self.pos = 0;
+        self.first_step = true;
         if !self.dac_on {
             self.enabled = false;
         }
@@ -222,10 +230,11 @@ impl Wave {
             self.timer += ((2048 - self.freq as i32) * 8).max(1);
             let total = if self.dimension { 64 } else { 32 };
             self.pos = (self.pos + 1) % total;
+            self.first_step = false;
         }
     }
     fn output(&self) -> u8 {
-        if !self.enabled || !self.dac_on {
+        if !self.enabled || !self.dac_on || self.first_step {
             return 0;
         }
         let idx = if self.dimension {
@@ -273,6 +282,7 @@ pub struct Noise {
     pub length: u16,
     pub env_vol: u8,
     pub env_timer: u8,
+    pub first_step: bool,
 }
 
 impl Noise {
@@ -289,7 +299,7 @@ impl Noise {
         if self.length == 0 {
             self.length = 64;
         }
-        self.timer = self.period();
+        self.timer = self.period() - NOISE_LEAD;
         self.lfsr = 0x7FFF;
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };

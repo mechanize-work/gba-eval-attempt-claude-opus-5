@@ -377,6 +377,15 @@ impl Gba {
         let mut src = self.dma[ch].src;
         let mut dst = self.dma[ch].dst;
 
+        // EEPROM infers its address width from the size of the DMA burst.
+        if self.save.is_eeprom() {
+            if (dst >> 24) == 0x0D {
+                self.save.eeprom_set_dma_len(count, false);
+            } else if (src >> 24) == 0x0D {
+                self.save.eeprom_set_dma_len(count, true);
+            }
+        }
+
         self.tick(2);
         let mut seq = false;
         for _ in 0..count {

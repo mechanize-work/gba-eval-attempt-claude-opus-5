@@ -660,11 +660,16 @@ impl Gba {
     }
 
     fn eeprom_region(&self, addr: u32) -> bool {
-        // EEPROM is at 0x0D000000..0x0DFFFFFF (or the top 256 bytes for large ROMs)
         if addr >> 24 != 0x0D {
             return false;
         }
-        true
+        // Carts larger than 16 MiB only decode EEPROM in the last 256 bytes so
+        // that the ROM stays addressable.
+        if self.rom_len > 16 * 1024 * 1024 {
+            addr >= 0x0DFF_FF00
+        } else {
+            true
+        }
     }
 }
 

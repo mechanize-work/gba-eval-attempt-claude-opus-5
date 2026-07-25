@@ -21,6 +21,8 @@ pub fn rgb555_to_rgba(c: u16) -> u32 {
 // Layer ids for blending
 const OBJ_BUDGET: bool = true;
 const OBJ_COST_OFFSCREEN: bool = false;
+const OBJ_BUDGET_FULL: i32 = 1210;
+const OBJ_BUDGET_HB: i32 = 954;
 const LAYER_BG0: u8 = 0;
 const LAYER_OBJ: u8 = 4;
 const LAYER_BD: u8 = 5;
@@ -667,7 +669,7 @@ impl Ppu {
     }
 
     fn render_objects(&mut self, y: usize) {
-        let mut budget: i32 = if self.dispcnt & 0x20 != 0 { 954 } else { 1210 };
+        let mut budget: i32 = if self.dispcnt & 0x20 != 0 { OBJ_BUDGET_HB } else { OBJ_BUDGET_FULL };
         let one_d = self.dispcnt & 0x40 != 0;
         let bitmap_mode = (self.dispcnt & 7) >= 3;
         let mos_x = (self.mosaic >> 8) & 0xF;
@@ -714,16 +716,15 @@ impl Ppu {
                 }
             }
 
-            if OBJ_BUDGET {
+            // Per-scanline OBJ cycle budget: a sprite that only partly fits
+            // is drawn up to the point the budget runs out.
+            let draw_limit = bw as i32;
+            {
                 let on_screen = ox < WIDTH as i32 && ox + bw as i32 > 0;
-                if !OBJ_COST_OFFSCREEN && !on_screen {
-                    // no cost
-                } else {
-                    budget -= if affine {
-                        10 + 2 * bw as i32
-                    } else {
-                        bw as i32
-                    };
+                if on_screen {
+                    let n = bw as i32;
+                    let cost = if affine { 10 + 2 * n } else { n };
+                    budget -= cost;
                     if budget < 0 {
                         break;
                     }
@@ -759,6 +760,9 @@ impl Ppu {
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
                 for px in 0..bw as i32 {
+                    if px >= draw_limit {
+                        break;
+                    }
                     let sx = ox + px;
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
@@ -781,6 +785,9 @@ impl Ppu {
                 let vflip = a1 & 0x2000 != 0;
                 let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
                 for px in 0..w as i32 {
+                    if px >= draw_limit {
+                        break;
+                    }
                     let sx = ox + px;
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;

@@ -269,6 +269,15 @@ impl Ppu {
     // ---------------- rendering ----------------
 
     pub fn render_line(&mut self, line: u16) {
+        self.render_span(line, 0, WIDTH);
+    }
+
+    /// Render pixels [x0, x1) of `line`. Splitting a line lets a register write
+    /// that lands mid-scanline affect only the pixels after it.
+    pub fn render_span(&mut self, line: u16, x0: usize, x1: usize) {
+        if x0 >= x1 {
+            return;
+        }
         let y = line as usize;
         let dbg_save = self.dbg;
         if y != self.dbg_row {
@@ -280,7 +289,7 @@ impl Ppu {
         let forced_blank = self.dispcnt & 0x0080 != 0;
         if forced_blank {
             let base = y * WIDTH;
-            for x in 0..WIDTH {
+            for x in x0..x1 {
                 self.framebuffer[base + x] = 0xFFFF_FFFF;
             }
             return;
@@ -288,10 +297,12 @@ impl Ppu {
 
         let mode = (self.dispcnt & 7) as u32;
 
-        // reset scratch
-        for i in 0..WIDTH {
-            self.obj[i] = ObjPixel::default();
-            self.obj_win[i] = false;
+        // Objects are evaluated once per line, at the first span of that line.
+        if x0 == 0 {
+            for i in 0..WIDTH {
+                self.obj[i] = ObjPixel::default();
+                self.obj_win[i] = false;
+            }
         }
 
         let bg_enabled = [
@@ -307,7 +318,7 @@ impl Ppu {
             0 => {
                 for b in 0..4 {
                     if bg_enabled[b] {
-                        self.render_text_bg(b, y);
+                        self.render_text_bg(b, y, x0, x1);
                         active[b] = true;
                     }
                 }
@@ -315,71 +326,71 @@ impl Ppu {
             1 => {
                 for b in 0..2 {
                     if bg_enabled[b] {
-                        self.render_text_bg(b, y);
+                        self.render_text_bg(b, y, x0, x1);
                         active[b] = true;
                     }
                 }
                 if bg_enabled[2] {
-                    self.render_affine_bg(2);
+                    self.render_affine_bg(2, x0, x1);
                     active[2] = true;
                 }
             }
             2 => {
                 for b in 2..4 {
                     if bg_enabled[b] {
-                        self.render_affine_bg(b);
+                        self.render_affine_bg(b, x0, x1);
                         active[b] = true;
                     }
                 }
             }
             3 => {
                 if bg_enabled[2] {
-                    self.render_bitmap_mode3();
+                    self.render_bitmap_mode3(x0, x1);
                     active[2] = true;
                 }
             }
             4 => {
                 if bg_enabled[2] {
-                    self.render_bitmap_mode4();
+                    self.render_bitmap_mode4(x0, x1);
                     active[2] = true;
                 }
             }
             5 => {
                 if bg_enabled[2] {
-                    self.render_bitmap_mode5();
+                    self.render_bitmap_mode5(x0, x1);
                     active[2] = true;
                 }
             }
             _ => {}
         }
 
-        if obj_enabled {
+        if obj_enabled && x0 == 0 {
             self.render_objects(y);
         }
 
-        self.compute_window_mask(y);
-        self.compose(y, &active);
+        self.compute_window_mask(y, x0, x1);
+        self.compose(y, &active, x0, x1);
         self.dbg = dbg_save;
     }
 
-    fn compute_window_mask(&mut self, _y: usize) {
+    fn compute_window_mask(&mut self, _y: usize, sx0: usize, sx1: usize) {
         let w0 = self.dispcnt & 0x2000 != 0;
         let w1 = self.dispcnt & 0x4000 != 0;
         let wo = self.dispcnt & 0x8000 != 0;
         if !w0 && !w1 && !wo {
-            for x in 0..WIDTH {
+            for x in sx0..sx1 {
                 self.win_mask[x] = 0x3F;
             }
             return;
         }
         let outside = (self.winout & 0x3F) as u8;
         let objwin = ((self.winout >> 8) & 0x3F) as u8;
-        for x in 0..WIDTH {
+        for x in sx0..sx1 {
             self.win_mask[x] = outside;
         }
         // obj window
         if wo {
-            for x in 0..WIDTH {
+            for x in sx0..sx1 {
                 if self.obj_win[x] {
                     self.win_mask[x] = objwin;
                 }
@@ -436,7 +447,7 @@ impl Ppu {
         self.vram16m(sb + ((map_y % 32) * 32 + (map_x % 32)) * 2)
     }
 
-    fn render_text_bg(&mut self, bg: usize, y: usize) {
+    fn render_text_bg(&mut self, bg: usize, y: usize, x0: usize, x1: usize) {
         let cnt = self.bgcnt[bg];
         let char_base = (((cnt >> 2) & 3) as usize) * 0x4000;
         let screen_base = (((cnt >> 8) & 0x1F) as usize) * 0x800;
@@ -467,7 +478,7 @@ impl Ppu {
         let map_y = ((syy / 8) as usize) % h_tiles;
         let tile_y = (syy % 8) as usize;
 
-        for x in 0..WIDTH {
+        for x in x0..x1 {
             let sxx = (x as u32 - (x as u32 % mos_x)) + hofs;
             let map_x = ((sxx / 8) as usize) % w_tiles;
             let entry = self.text_entry(screen_base, w_tiles, h_tiles, map_x, map_y);
@@ -510,7 +521,7 @@ impl Ppu {
         }
     }
 
-    fn render_affine_bg(&mut self, bg: usize) {
+    fn render_affine_bg(&mut self, bg: usize, x0: usize, x1: usize) {
         let i = bg - 2;
         let cnt = self.bgcnt[bg];
         let char_base = (((cnt >> 2) & 3) as usize) * 0x4000;
@@ -535,8 +546,10 @@ impl Ppu {
             1
         };
 
-        let mut last: u16 = 0;
-        for x in 0..WIDTH {
+        cx = cx.wrapping_add(pa.wrapping_mul(x0 as i32));
+        cy = cy.wrapping_add(pc.wrapping_mul(x0 as i32));
+        let mut last: u16 = if x0 > 0 { self.bg_line[bg][x0 - 1] } else { 0 };
+        for x in x0..x1 {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
                 self.bg_line[bg][x] = last;
                 cx = cx.wrapping_add(pa);
@@ -570,7 +583,7 @@ impl Ppu {
         }
     }
 
-    fn render_bitmap_mode3(&mut self) {
+    fn render_bitmap_mode3(&mut self, x0: usize, x1: usize) {
         let y = self.vcount as usize;
         let mosaic_en = self.bgcnt[2] & 0x40 != 0;
         let mos_x = if mosaic_en {
@@ -584,8 +597,10 @@ impl Ppu {
         let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
         let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
         let _ = y;
-        let mut last = 0u16;
-        for x in 0..WIDTH {
+        cx = cx.wrapping_add((self.bgpa[0] as i32).wrapping_mul(x0 as i32));
+        cy = cy.wrapping_add((self.bgpc[0] as i32).wrapping_mul(x0 as i32));
+        let mut last = if x0 > 0 { self.bg_line[2][x0 - 1] } else { 0u16 };
+        for x in x0..x1 {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
                 self.bg_line[2][x] = last;
                 cx = cx.wrapping_add(pa);
@@ -606,7 +621,7 @@ impl Ppu {
         }
     }
 
-    fn render_bitmap_mode4(&mut self) {
+    fn render_bitmap_mode4(&mut self, x0: usize, x1: usize) {
         let frame = if self.dispcnt & 0x10 != 0 { 0xA000 } else { 0 };
         let mosaic_en = self.bgcnt[2] & 0x40 != 0;
         let mos_x = if mosaic_en {
@@ -619,8 +634,10 @@ impl Ppu {
         let back = self.mosaic_back(mosaic_en);
         let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
         let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
-        let mut last = 0u16;
-        for x in 0..WIDTH {
+        cx = cx.wrapping_add((self.bgpa[0] as i32).wrapping_mul(x0 as i32));
+        cy = cy.wrapping_add((self.bgpc[0] as i32).wrapping_mul(x0 as i32));
+        let mut last = if x0 > 0 { self.bg_line[2][x0 - 1] } else { 0u16 };
+        for x in x0..x1 {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
                 self.bg_line[2][x] = last;
                 cx = cx.wrapping_add(pa);
@@ -643,7 +660,7 @@ impl Ppu {
         }
     }
 
-    fn render_bitmap_mode5(&mut self) {
+    fn render_bitmap_mode5(&mut self, x0: usize, x1: usize) {
         let frame = if self.dispcnt & 0x10 != 0 { 0xA000 } else { 0 };
         let mosaic_en = self.bgcnt[2] & 0x40 != 0;
         let mos_x = if mosaic_en {
@@ -656,8 +673,10 @@ impl Ppu {
         let back = self.mosaic_back(mosaic_en);
         let mut cx = self.bgx[0] - (self.bgpb[0] as i32) * back;
         let mut cy = self.bgy[0] - (self.bgpd[0] as i32) * back;
-        let mut last = 0u16;
-        for x in 0..WIDTH {
+        cx = cx.wrapping_add((self.bgpa[0] as i32).wrapping_mul(x0 as i32));
+        cy = cy.wrapping_add((self.bgpc[0] as i32).wrapping_mul(x0 as i32));
+        let mut last = if x0 > 0 { self.bg_line[2][x0 - 1] } else { 0u16 };
+        for x in x0..x1 {
             if mos_x > 1 && (x as u32) % mos_x != 0 {
                 self.bg_line[2][x] = last;
                 cx = cx.wrapping_add(pa);
@@ -965,7 +984,7 @@ impl Ppu {
         };
     }
 
-    fn compose(&mut self, y: usize, active: &[bool; 4]) {
+    fn compose(&mut self, y: usize, active: &[bool; 4], x0: usize, x1: usize) {
         let backdrop = self.pram16(0);
         if self.dbg {
             for x in self.dbg_x..self.dbg_x + 8 {
@@ -991,7 +1010,7 @@ impl Ppu {
         let evy = (self.bldy & 0x1F).min(16) as u32;
 
         let base = y * WIDTH;
-        for x in 0..WIDTH {
+        for x in x0..x1 {
             let wm = self.win_mask[x];
             // find top two layers
             let mut top_color = backdrop;

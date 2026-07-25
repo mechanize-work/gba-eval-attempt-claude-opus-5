@@ -5,6 +5,8 @@ use crate::save::Save;
 
 pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 1006;
+/// Cycles from the start of a scanline to the first visible pixel.
+pub const PIXEL_OFFSET: u32 = 0;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
@@ -78,6 +80,9 @@ pub struct Gba {
     pub booted: bool,
     /// any timer enabled: lets the per-instruction timer step be skipped
     pub timers_on: bool,
+    /// how far into the current scanline the PPU has already rendered
+    pub ppu_line_x: usize,
+    pub dbg_iow: bool,
     /// cycles executed but not yet applied to the PPU/timers/APU
     pub acc: u32,
     /// how many accumulated cycles may pass before a sync is required
@@ -146,6 +151,8 @@ impl Gba {
             was_in_bios: true,
             booted: false,
             timers_on: false,
+            ppu_line_x: 0,
+            dbg_iow: false,
             acc: 0,
             deadline: 1,
             ppu_cyc: 0,
@@ -661,6 +668,9 @@ impl Gba {
 
     pub fn store8(&mut self, addr: u32, v: u8) {
         let region = (addr >> 24) & 0xF;
+        if (5..=7).contains(&region) {
+            self.ppu_write_sync();
+        }
         match region {
             2 => self.ewram[(addr as usize) & 0x3FFFF] = v,
             3 => self.iwram[(addr as usize) & 0x7FFF] = v,
@@ -696,6 +706,9 @@ impl Gba {
 
     pub fn store16(&mut self, addr: u32, v: u16) {
         let region = (addr >> 24) & 0xF;
+        if (5..=7).contains(&region) {
+            self.ppu_write_sync();
+        }
         if self.watch_addr != 0 && (addr & 0x0FFF_FFFE) == (self.watch_addr & 0x0FFF_FFFE) && region == (self.watch_addr >> 24) & 0xF {
             let c = self.cycles;
             let pc = self.cpu.cur_pc;
@@ -721,6 +734,9 @@ impl Gba {
 
     pub fn store32(&mut self, addr: u32, v: u32) {
         let region = (addr >> 24) & 0xF;
+        if (5..=7).contains(&region) {
+            self.ppu_write_sync();
+        }
         if self.watch_addr != 0
             && (addr & 0x0FFF_FFFC) == (self.watch_addr & 0x0FFF_FFFC)
             && region == (self.watch_addr >> 24) & 0xF

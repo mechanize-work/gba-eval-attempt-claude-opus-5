@@ -77,6 +77,20 @@ scripts live in `.work/`.
   measured so far matches, so something about the combination is still missing.
   Real games (`dev-roms/*`) are unaffected.
 
+## Mid-scanline register writes
+
+`probe/rasterw.s` writes BG0HOFS a few pixels into line 50. The reference applies
+the new scroll from that pixel onwards (pixels 0..7 keep the old value, 8..239
+use the new one), i.e. it renders backgrounds as the beam advances rather than a
+whole line at a time. This emulator renders each line once at its end, so any
+mid-line write only takes effect on the following line.
+
+Fixing this means turning the per-line renderers into catch-up renderers: keep a
+"rendered up to x" pointer per line, render the pending span whenever an IO write
+that the PPU reads lands mid-line (the batched sync already flushes before every
+IO write, so `ppu_cyc` is exact at that point), and render the rest at hblank.
+None of the dev-roms need it, which is why they are pixel-exact today.
+
 ## Current status (probe suite)
 
 * CPU conformance (`probe/gentiming.py`, `probe/gencpu.py`) and all BG/window/

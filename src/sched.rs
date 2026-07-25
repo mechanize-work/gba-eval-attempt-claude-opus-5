@@ -222,6 +222,10 @@ impl Gba {
 
     fn on_hblank(&mut self) {
         let vc = self.ppu.vcount;
+        if vc < 160 && self.ppu_line_x < 240 {
+            self.ppu.render_span(vc, self.ppu_line_x, 240);
+            self.ppu_line_x = 240;
+        }
         self.ppu.dispstat |= 0x0002;
         if self.ppu.dispstat & 0x0010 != 0 {
             self.raise_irq_delayed(1, HBLANK_IRQ_DELAY);
@@ -275,10 +279,33 @@ impl Gba {
         }
 
         self.ppu.update_window_v(vc);
-        // The reference latches the scanline's register state at the start of
-        // the line, so render there rather than at hblank.
-        if vc < 160 {
-            self.ppu.render_line(vc);
+        // Rendering follows the beam: the line is drawn in spans, so a register
+        // write part-way through it only affects the pixels after it.
+        self.ppu_line_x = 0;
+    }
+
+    /// A write to memory the PPU reads has to land at the right pixel, so the
+    /// part of the line the beam has already drawn is rendered first.
+    #[inline]
+    pub fn ppu_write_sync(&mut self) {
+        if self.ppu_line_x < 240 && self.ppu.vcount < 160 {
+            self.flush();
+            self.ppu_catch_up();
+        }
+    }
+
+    /// Draw the pixels of the current line that the beam has already passed.
+    pub fn ppu_catch_up(&mut self) {
+        if std::env::var("NOCATCH").is_ok() { return; }
+        let vc = self.ppu.vcount;
+        if vc >= 160 || self.ppu_line_x >= 240 {
+            return;
+        }
+        let x = ((self.ppu_cyc.saturating_sub(crate::gba::PIXEL_OFFSET)) / 4) as usize;
+        let x = x.min(240);
+        if x > self.ppu_line_x {
+            self.ppu.render_span(vc, self.ppu_line_x, x);
+            self.ppu_line_x = x;
         }
     }
 

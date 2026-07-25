@@ -104,6 +104,7 @@ fn main() {
             set_keys(events[ev].1);
             ev += 1;
         }
+        state().dbg_iow = std::env::var("IOWLOG").map(|x| x.parse::<usize>()==Ok(f as usize)).unwrap_or(false);
         run_frame();
         if let Ok(r) = std::env::var("REGDUMP") {
             if r.split(',').any(|x| x.parse::<u32>() == Ok(f)) {

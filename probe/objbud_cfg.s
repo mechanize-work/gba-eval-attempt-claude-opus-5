@@ -54,42 +54,42 @@ main:
     @ filler sprites 0..nfill-1: transparent, y=0
     mov     r0, #0x07000000
     mov     r2, #0
-    cmp     r2, #60
+    cmp     r2, #19
     bhs     5f
 4:  add     r3, r0, r2, lsl #3
-    mov     r4, #200
+    mov     r4, #0
     orr     r4, r4, #0
     strh    r4, [r3]
     mov     r4, #0
     orr     r4, r4, #0
-    orr     r4, r4, #0
+    orr     r4, r4, #49152
     strh    r4, [r3, #2]
     mov     r4, #0
     strh    r4, [r3, #4]
     add     r2, r2, #1
-    cmp     r2, #60
+    cmp     r2, #19
     blo     4b
 5:
     @ second filler group: 64-wide non-affine at x=0, y=0
-    mov     r2, #60
-    cmp     r2, #76
+    mov     r2, #19
+    cmp     r2, #19
     bhs     55f
 54: add     r3, r0, r2, lsl #3
-    mov     r4, #128
+    mov     r4, #0
     strh    r4, [r3]
     mov     r4, #0xC000
     strh    r4, [r3, #2]
     mov     r4, #0
     strh    r4, [r3, #4]
     add     r2, r2, #1
-    cmp     r2, #76
+    cmp     r2, #19
     blo     54b
 55:
     @ marker sprites: 8x8 opaque at x = 8*k, y = 0
     mov     r2, #0
-6:  add     r5, r2, #76
+6:  add     r5, r2, #19
     add     r3, r0, r5, lsl #3
-    mov     r4, #128
+    mov     r4, #0
     strh    r4, [r3]
     mov     r4, r2, lsl #3
     strh    r4, [r3, #2]
@@ -99,7 +99,7 @@ main:
     cmp     r2, #30
     blo     6b
     @ hide the rest
-    add     r2, r2, #76
+    add     r2, r2, #19
 7:  add     r3, r0, r2, lsl #3
     mov     r4, #0x200
     strh    r4, [r3]
@@ -110,6 +110,8 @@ main:
     blo     7b
     mov     r1, #0x1000
     orr     r1, r1, #0x40          @ 1D mapping
+    orr     r1, r1, #0
+    orr     r1, r1, #0
     orr     r1, r1, #0
     strh    r1, [r12]
     mov     r1, #0

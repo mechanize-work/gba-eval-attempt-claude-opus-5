@@ -57,12 +57,16 @@ pub struct Square {
     /// the reference emulator outputs silence for the duty step in which the
     /// channel is triggered
     pub first_step: bool,
+    /// output level, latched when the duty position advances: an envelope step
+    /// mid-phase does not change the current level
+    pub level: u8,
 }
 
 impl Square {
     fn trigger(&mut self) {
         self.enabled = true;
         self.first_step = true;
+        self.level = 0;
         if self.length == 0 {
             self.length = 64;
         }
@@ -107,6 +111,11 @@ impl Square {
             self.timer += ((2048 - self.freq as i32) * 16).max(1);
             self.duty_pos = (self.duty_pos + 1) & 7;
             self.first_step = false;
+            self.level = if DUTY[self.duty as usize][self.duty_pos as usize] != 0 {
+                self.env_vol
+            } else {
+                0
+            };
         }
     }
 
@@ -114,11 +123,7 @@ impl Square {
         if !self.enabled || !self.dac_on || self.first_step {
             return 0;
         }
-        if DUTY[self.duty as usize][self.duty_pos as usize] != 0 {
-            self.env_vol
-        } else {
-            0
-        }
+        self.level
     }
 
     fn length_tick(&mut self) {

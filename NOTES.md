@@ -1,0 +1,49 @@
+# Emulator accuracy notes
+
+Findings from black-box probing of the reference emulator (`oracle`, mesen). Each
+item was measured with a purpose-built probe ROM under `probe/`; the helper
+scripts live in `.work/`.
+
+## CPU
+
+* `MSR` with an immediate operand is encoded with bit 25 set, so the PSR-transfer
+  test must mask bit 25 out: `(op & 0x0D90_0000) == 0x0100_0000`. Testing
+  `0x0F90_0000` silently turned every `msr cpsr_f, #imm` into a no-op.
+* `LDRSH` from an odd address behaves as `LDRSB` at that address, i.e. it sign
+  extends the *high* byte of the aligned halfword.
+* `MUL`/`MLA` leave a "meaningless" carry: for the 32-bit forms it is
+  `(Rs >> 30) == 0b10`. The 64-bit forms depend on both operands through the
+  Booth multiplier's early termination and are not modelled (the conformance ROM
+  masks C out of the multiply section).
+* BIOS-region reads from outside the BIOS return the opcode the BIOS prefetched,
+  i.e. the word at `last_bios_pc + 8`. The provided stub's boot tail differs from
+  a real BIOS, so the post-boot value is forced to `0xE129F000`.
+* Unmapped reads return the CPU's prefetched opcode (`[$+8]` in ARM state,
+  `[$+4]` duplicated in THUMB) unless a DMA is running, in which case the DMA's
+  latched value is returned.
+* Instruction and DMA cycle counts all match (`probe/gentiming.py`, 100+
+  measurements). One known deviation: a read of a volatile IO register that
+  directly follows a data access samples 2 cycles earlier than the reference,
+  because the pipeline's next-instruction fetch is not reordered ahead of the
+  current instruction's data cycle.
+
+## PPU
+
+* Horizontal BG mosaic latches the raw pixel value, but the palette bank comes
+  from the map entry the fetcher has *currently* reached, not from the latched
+  block. This is only observable in 4bpp (8bpp has no per-tile bank).
+* OBJ mosaic snaps the screen coordinate and holds the sprite's first pixel/line
+  until the first block boundary inside the sprite.
+* Per-scanline OBJ cycle budget: 1232 cycles (960 with H-Blank Interval Free),
+  not the 1210/954 in GBATEK.
+  - normal object: `2 * ceil(n / 2)` cycles, rotated: `10 + 2 * n`
+  - `n` counts the pixels from the left screen edge, so a left overhang is
+    clipped (`x + width - 512` for `x > 256`) while a right overhang is not
+  - an object placed past the right edge (`240 <= x <= 256`) still costs
+    `x + width - 256`
+  - a prohibited shape (3) draws nothing but costs 8 cycles
+  - any object that is disabled, off this line or fully off screen still costs 2
+* Remaining gap: with 128 randomly-configured objects the reference has ~124
+  more cycles left on some lines than this model predicts; every isolated cost
+  measured so far matches, so something about the combination is still missing.
+  Real games (`dev-roms/*`) are unaffected.

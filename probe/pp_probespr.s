@@ -99,17 +99,36 @@ main:
     blo     4b
 
     mov     r2, #0x07000000
-    add     r2, r2, #520
-    mov     r6, #130
-    orr     r6, r6, #8448
-    strh    r6, [r2, #0]
+    mov     r6, #112
+    orr     r6, r6, #8960
+    mov     r7, #240
+    orr     r7, r7, #256
+    strh    r6, [r2, r7]
     mov     r6, #100
     orr     r6, r6, #49152
-    strh    r6, [r2, #2]
+    mov     r7, #242
+    orr     r7, r7, #256
+    strh    r6, [r2, r7]
     mov     r6, #0
-    strh    r6, [r2, #4]
+    mov     r7, #244
+    orr     r7, r7, #256
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #256
+    mov     r7, #6
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    mov     r7, #14
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    mov     r7, #22
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #256
+    mov     r7, #30
+    strh    r6, [r2, r7]
     mov     r2, #0x07000000
-    mov     r5, #66
+    mov     r5, #63
 h1: add     r3, r2, r5, lsl #3
     mov     r6, #0x200
     strh    r6, [r3]

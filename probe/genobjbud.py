@@ -20,6 +20,7 @@ fill_dbl = int(sys.argv[8]) if len(sys.argv) > 8 else 0
 nfill2 = int(sys.argv[9]) if len(sys.argv) > 9 else 0
 mark_y = int(sys.argv[10]) if len(sys.argv) > 10 else 0
 pa = int(sys.argv[11], 0) if len(sys.argv) > 11 else 0x100
+disp_extra = int(sys.argv[12], 0) if len(sys.argv) > 12 else 0
 
 NMARK = 30
 
@@ -136,6 +137,8 @@ main:
     mov     r1, #0x1000
     orr     r1, r1, #0x40          @ 1D mapping
     orr     r1, r1, #%(hbfree)d
+    orr     r1, r1, #%(dispextra_lo)d
+    orr     r1, r1, #%(dispextra_hi)d
     strh    r1, [r12]
     mov     r1, #0
     strh    r1, [r12, #0x4C]
@@ -155,5 +158,7 @@ src = TMPL % dict(
     fxlo=fill_x & 0xFF,
     fxhi=fill_x & 0x100,
     hbfree=0x20 if hbfree else 0,
+    dispextra_lo=disp_extra & 0xFF,
+    dispextra_hi=disp_extra & 0xFF00,
 )
 open('/task/probe/objbud_cfg.s', 'w').write(src)

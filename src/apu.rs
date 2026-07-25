@@ -82,8 +82,7 @@ impl Square {
         let p = ((2048 - self.freq as i32) * 16).max(1);
         let lead = PSG_LEAD % p;
         self.timer = p - lead;
-        let steps = ((PSG_LEAD / p) & 7) as u8;
-        self.duty_pos = (self.duty_pos + steps) & 7;
+
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
         if self.has_sweep {

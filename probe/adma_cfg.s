@@ -77,7 +77,7 @@ main:
     mov     r0, #0x04000000
     orr     r0, r0, #0x100
     mov     r1, #0
-    orr     r1, r1, #32768
+    orr     r1, r1, #65024
     strh    r1, [r0]
     mov     r1, #128
     strh    r1, [r0, #2]

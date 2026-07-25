@@ -25,7 +25,14 @@ pub struct Timer {
     pub prescaler: u32,
     pub sub: u32,
     pub start_delay: u32,
+    /// Sound FIFO pops run on their own copy of the counter, which the
+    /// reference drives a fixed lead ahead of the interrupt-visible one.
+    pub fcounter: u16,
+    pub fsub: u32,
 }
+
+/// How far ahead of the timer the reference pops the sound FIFOs, in cycles.
+pub const FIFO_LEAD: u32 = 896;
 
 #[derive(Clone, Copy, Default)]
 pub struct Dma {

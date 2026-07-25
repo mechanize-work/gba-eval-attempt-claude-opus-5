@@ -308,6 +308,9 @@ impl Gba {
                             t.counter = t.reload;
                             t.sub = 0;
                             t.start_delay = crate::gba::TIMER_START_DELAY;
+                            // the FIFO-side copy starts a fixed lead ahead
+                            t.fcounter = t.reload;
+                            t.fsub = crate::gba::FIFO_LEAD;
                         }
                         t.enabled = en;
                     }

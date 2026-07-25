@@ -44,6 +44,20 @@ main:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
     mov     r1, #240
     orr     r1, r1, #34560
     strh    r1, [r4, #4]

@@ -229,6 +229,7 @@ impl Gba {
 
     fn step_timers(&mut self, c: u32) {
         let mut cascade_overflows = 0u32;
+        let mut fcascade_overflows = 0u32;
         for i in 0..4 {
             let enabled = self.timers[i].enabled;
             if !enabled {
@@ -237,9 +238,13 @@ impl Gba {
             }
             let cascade = i > 0 && (self.timers[i].control & 4) != 0;
             let mut overflows = 0u32;
+            let mut foverflows = 0u32;
             if cascade {
                 if cascade_overflows > 0 {
                     overflows = self.timer_add(i, cascade_overflows);
+                }
+                if fcascade_overflows > 0 {
+                    foverflows = self.ftimer_add(i, fcascade_overflows);
                 }
             } else {
                 let t = &mut self.timers[i];
@@ -257,14 +262,22 @@ impl Gba {
                         overflows = self.timer_add(i, n);
                     }
                 }
-            }
-            if overflows > 0 {
-                if self.timers[i].control & 0x40 != 0 {
-                    self.raise_irq_delayed(3 + i as u16, crate::gba::TIMER_IRQ_DELAY);
+                let t = &mut self.timers[i];
+                t.fsub += c;
+                let fn_ = t.fsub / t.prescaler;
+                t.fsub %= t.prescaler;
+                if fn_ > 0 {
+                    foverflows = self.ftimer_add(i, fn_);
                 }
-                self.fifo_timer_overflow(i, overflows);
+            }
+            if overflows > 0 && self.timers[i].control & 0x40 != 0 {
+                self.raise_irq_delayed(3 + i as u16, crate::gba::TIMER_IRQ_DELAY);
+            }
+            if foverflows > 0 {
+                self.fifo_timer_overflow(i, foverflows);
             }
             cascade_overflows = overflows;
+            fcascade_overflows = foverflows;
         }
     }
 
@@ -279,6 +292,21 @@ impl Gba {
             let over = total - 0x10000;
             let count = 1 + over / period;
             t.counter = (t.reload as u32 + (over % period)) as u16;
+            count
+        }
+    }
+
+    fn ftimer_add(&mut self, i: usize, n: u32) -> u32 {
+        let t = &mut self.timers[i];
+        let total = t.fcounter as u32 + n;
+        if total <= 0xFFFF {
+            t.fcounter = total as u16;
+            0
+        } else {
+            let period = 0x10000u32 - t.reload as u32;
+            let over = total - 0x10000;
+            let count = 1 + over / period;
+            t.fcounter = (t.reload as u32 + (over % period)) as u16;
             count
         }
     }

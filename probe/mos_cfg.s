@@ -16,21 +16,16 @@ main:
     cmp     r2, #256
     blo     1b
 
-    @ 8bpp tiles: tile t byte(px) = (t*8 + px) & 0xFF, written as halfwords
+    @ 4bpp tiles: nibble(px) = px (halfword writes; VRAM ignores byte writes)
     mov     r0, #0x06000000
     mov     r3, #0
 2:  mov     r4, #0
-3:  mov     r5, #0
-4:  mov     r6, r3, lsl #3
-    add     r6, r6, r5
-    and     r6, r6, #0xFF
-    add     r7, r6, #1
-    and     r7, r7, #0xFF
-    orr     r6, r6, r7, lsl #8
+3:  mov     r6, #0x3200
+    orr     r6, r6, #0x10
     strh    r6, [r0], #2
-    add     r5, r5, #2
-    cmp     r5, #8
-    blo     4b
+    mov     r6, #0x7600
+    orr     r6, r6, #0x54
+    strh    r6, [r0], #2
     add     r4, r4, #1
     cmp     r4, #8
     blo     3b
@@ -43,7 +38,8 @@ main:
     orr     r0, r0, #0x4000
     mov     r4, #0
 5:  mov     r5, #0
-6:  mov     r7, r5
+6:  and     r7, r5, #15
+    mov     r7, r7, lsl #12
     orr     r7, r7, #0
     strh    r7, [r0], #2
     add     r5, r5, #1
@@ -55,13 +51,13 @@ main:
 
     mov     r1, #0x40              @ mosaic
     orr     r1, r1, #0x0800        @ map base block 8
-    orr     r1, r1, #0x80
+
     strh    r1, [r12, #8]
     mov     r1, #256
     strh    r1, [r12]
-    mov     r1, #3
+    mov     r1, #199
     strh    r1, [r12, #0x4C]
-    mov     r1, #8
-    orr     r1, r1, #0
+    mov     r1, #172
+    orr     r1, r1, #256
     strh    r1, [r12, #16]
 9:  b       9b

@@ -53,9 +53,9 @@ main:
     strh    r1, [r12, #8]
     mov     r1, #256
     strh    r1, [r12]
-    mov     r1, #32
+    mov     r1, #199
     strh    r1, [r12, #0x4C]
-    mov     r1, #5
-    orr     r1, r1, #0
+    mov     r1, #172
+    orr     r1, r1, #256
     strh    r1, [r12, #18]
 9:  b       9b

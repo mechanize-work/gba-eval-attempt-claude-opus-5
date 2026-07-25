@@ -133,6 +133,15 @@ fn main() {
         let g = state();
         eprintln!("pc={:08X} cpsr={:08X} r12={} r11={:08X}", g.cpu.r[15], g.cpu.cpsr, g.cpu.r[12], g.cpu.r[11]);
     }
+    if let Ok(a) = std::env::var("VRAMDUMP") {
+        let g = state();
+        let base = usize::from_str_radix(a.trim_start_matches("0x"), 16).unwrap();
+        let mut out = String::new();
+        for i in 0..32 {
+            out.push_str(&format!("{:02X} ", g.ppu.vram[base + i]));
+        }
+        eprintln!("vram[{:X}]: {}", base, out);
+    }
     if std::env::var("IOHIST").is_ok() {
         let mut v: Vec<(u32, usize)> = state()
             .io_read_hist

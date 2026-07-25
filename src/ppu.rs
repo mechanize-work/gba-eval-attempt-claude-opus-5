@@ -415,6 +415,25 @@ impl Ppu {
         }
     }
 
+    #[inline]
+    fn text_entry(
+        &self,
+        screen_base: usize,
+        w_tiles: usize,
+        h_tiles: usize,
+        map_x: usize,
+        map_y: usize,
+    ) -> u16 {
+        let mut sb = screen_base;
+        if w_tiles == 64 && map_x >= 32 {
+            sb += 0x800;
+        }
+        if h_tiles == 64 && map_y >= 32 {
+            sb += if w_tiles == 64 { 0x1000 } else { 0x800 };
+        }
+        self.vram16m(sb + ((map_y % 32) * 32 + (map_x % 32)) * 2)
+    }
+
     fn render_text_bg(&mut self, bg: usize, y: usize) {
         let cnt = self.bgcnt[bg];
         let char_base = (((cnt >> 2) & 3) as usize) * 0x4000;
@@ -448,25 +467,19 @@ impl Ppu {
 
         for x in 0..WIDTH {
             let sxx = (x as u32 - (x as u32 % mos_x)) + hofs;
-            // A 4bpp tile row is fetched as a single word, so horizontal mosaic
-            // reuses the pixel offset within whichever tile the unmosaiced
-            // coordinate currently addresses. 8bpp fetches in narrower chunks
-            // and snaps the tile lookup as well.
-            let map_src = if color256 { sxx } else { x as u32 + hofs };
-            let map_x = ((map_src / 8) as usize) % w_tiles;
-            let mut sb = screen_base;
-            if w_tiles == 64 && map_x >= 32 {
-                sb += 0x800;
-            }
-            if h_tiles == 64 && map_y >= 32 {
-                sb += if w_tiles == 64 { 0x1000 } else { 0x800 };
-            }
-            let entry_off = sb + ((map_y % 32) * 32 + (map_x % 32)) * 2;
-            let entry = self.vram16m(entry_off);
+            let map_x = ((sxx / 8) as usize) % w_tiles;
+            let entry = self.text_entry(screen_base, w_tiles, h_tiles, map_x, map_y);
             let tile = (entry & 0x3FF) as usize;
             let hflip = entry & 0x400 != 0;
             let vflip = entry & 0x800 != 0;
-            let pal = ((entry >> 12) & 0xF) as usize;
+            let mut pal = ((entry >> 12) & 0xF) as usize;
+            if mos_x > 1 && !color256 {
+                // Horizontal mosaic latches the raw pixel value, but the palette
+                // bank still comes from the map entry the fetcher has reached.
+                let ux = (x as u32 + hofs) / 8;
+                let e = self.text_entry(screen_base, w_tiles, h_tiles, (ux as usize) % w_tiles, map_y);
+                pal = ((e >> 12) & 0xF) as usize;
+            }
 
             let ty = if vflip { 7 - tile_y } else { tile_y };
             let tx0 = (sxx % 8) as usize;
@@ -732,15 +745,12 @@ impl Ppu {
 
             let mut yy = sy;
             if mosaic && mos_y > 0 {
+                // Vertical mosaic steps back to the block's first line, but never
+                // past the sprite's own first line.
                 let m = mos_y as i32 + 1;
-                let gy = y as i32;
-                let adj = gy - (gy % m);
-                yy = adj - oy;
+                yy = sy - (y as i32) % m;
                 if yy < 0 {
-                    yy += 256;
-                }
-                if yy < 0 || yy >= bh as i32 {
-                    yy = sy;
+                    yy = 0;
                 }
             }
 
@@ -754,6 +764,7 @@ impl Ppu {
                 let hw = (bw / 2) as i32;
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
+                let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..bw as i32 {
                     if px >= draw_limit {
                         break;
@@ -762,7 +773,15 @@ impl Ppu {
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
-                    let ix = px - hw;
+                    // Horizontal mosaic latches the pixel fetched at the start of
+                    // each screen-aligned block; before the first boundary the
+                    // sprite's own first pixel is held.
+                    let ix = if mh > 1 {
+                        let s = sx - sx % mh - ox;
+                        (if s < 0 { 0 } else { s }) - hw
+                    } else {
+                        px - hw
+                    };
                     let tx = (pa * ix + pb * iy) >> 8;
                     let ty = (pc * ix + pd * iy) >> 8;
                     let tx = tx + (w / 2) as i32;
@@ -779,6 +798,7 @@ impl Ppu {
                 let hflip = a1 & 0x1000 != 0;
                 let vflip = a1 & 0x2000 != 0;
                 let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
+                let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..w as i32 {
                     if px >= draw_limit {
                         break;
@@ -787,7 +807,17 @@ impl Ppu {
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
-                    let tx0 = if hflip { w as i32 - 1 - px } else { px };
+                    let spx = if mh > 1 {
+                        let s = sx - sx % mh - ox;
+                        if s < 0 {
+                            0
+                        } else {
+                            s
+                        }
+                    } else {
+                        px
+                    };
+                    let tx0 = if hflip { w as i32 - 1 - spx } else { spx };
                     self.plot_obj_pixel(
                         sx as usize, tx0 as usize, ty0 as usize, w, tile_num, color256, one_d,
                         pal, prio, mode, bitmap_mode, mosaic, mos_x,

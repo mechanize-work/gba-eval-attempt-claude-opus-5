@@ -13,6 +13,7 @@ bpp = int(sys.argv[1])
 mos = int(sys.argv[2], 16)
 hofs = int(sys.argv[3])
 bg = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+ydep = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 flip = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 
 cnt_off = 8 + bg * 2
@@ -101,7 +102,8 @@ MAP4 = r'''
     orr     r0, r0, #0x4000
     mov     r4, #0
 5:  mov     r5, #0
-6:  and     r7, r5, #15
+6:  add     r7, r5, r4, lsl #YDEP
+    and     r7, r7, #15
     mov     r7, r7, lsl #12
     orr     r7, r7, #FLIPBIT
     strh    r7, [r0], #2
@@ -140,5 +142,5 @@ src = (TMPL % dict(
     hofs_lo=hofs & 0xFF,
     hofs_hi=hofs & 0xFF00,
     hofs_off=hofs_off,
-)).replace('FLIPBIT', str(0x400 if flip else 0))
+)).replace('FLIPBIT', str(0x400 if flip else 0)).replace('YDEP', str(ydep))
 open('/task/probe/mos_cfg.s', 'w').write(src)

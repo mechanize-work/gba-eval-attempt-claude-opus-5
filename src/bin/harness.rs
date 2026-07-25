@@ -133,6 +133,24 @@ fn main() {
         let g = state();
         eprintln!("pc={:08X} cpsr={:08X} r12={} r11={:08X}", g.cpu.r[15], g.cpu.cpsr, g.cpu.r[12], g.cpu.r[11]);
     }
+    if std::env::var("OAMDUMP").is_ok() {
+        let g = state();
+        for i in 0..128 {
+            let a0 = (g.ppu.oam[i * 8] as u16) | ((g.ppu.oam[i * 8 + 1] as u16) << 8);
+            let a1 = (g.ppu.oam[i * 8 + 2] as u16) | ((g.ppu.oam[i * 8 + 3] as u16) << 8);
+            let a2 = (g.ppu.oam[i * 8 + 4] as u16) | ((g.ppu.oam[i * 8 + 5] as u16) << 8);
+            eprintln!("obj {:3}: {:04X} {:04X} {:04X}", i, a0, a1, a2);
+        }
+    }
+    if std::env::var("PRAMDUMP").is_ok() {
+        let g = state();
+        let mut out = String::new();
+        for i in 0..256 {
+            let v = (g.ppu.pram[i * 2] as u16) | ((g.ppu.pram[i * 2 + 1] as u16) << 8);
+            out.push_str(&format!("{:04X} ", v & 0x7FFF));
+        }
+        eprintln!("pram: {}", out);
+    }
     if let Ok(a) = std::env::var("VRAMDUMP") {
         let g = state();
         let base = usize::from_str_radix(a.trim_start_matches("0x"), 16).unwrap();

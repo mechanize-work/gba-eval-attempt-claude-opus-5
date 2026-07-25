@@ -38,7 +38,8 @@ main:
     orr     r0, r0, #0x4000
     mov     r4, #0
 5:  mov     r5, #0
-6:  and     r7, r5, #15
+6:  add     r7, r5, r4, lsl #2
+    and     r7, r7, #15
     mov     r7, r7, lsl #12
     orr     r7, r7, #0
     strh    r7, [r0], #2
@@ -57,7 +58,7 @@ main:
     strh    r1, [r12]
     mov     r1, #199
     strh    r1, [r12, #0x4C]
-    mov     r1, #172
+    mov     r1, #1
     orr     r1, r1, #256
     strh    r1, [r12, #16]
 9:  b       9b

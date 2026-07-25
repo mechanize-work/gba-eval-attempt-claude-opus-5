@@ -75,3 +75,20 @@ scripts live in `.work/`.
   more cycles left on some lines than this model predicts; every isolated cost
   measured so far matches, so something about the combination is still missing.
   Real games (`dev-roms/*`) are unaffected.
+
+## Current status (probe suite)
+
+* CPU conformance (`probe/gentiming.py`, `probe/gencpu.py`) and all BG/window/
+  blend PPU sweeps: exact.
+* OBJ sweeps with randomised OAM still differ (50-650 px/frame). Every isolated
+  OBJ cost measured matches, but with ~66 randomly-configured objects the
+  reference has >=138 more cycles of budget left on some lines, so something
+  about the combination is still missing.
+* dev-roms video: anguna, another-world, trogdor, xniq exact for 900 frames;
+  meteorain differs on 3 transient frames out of 900 (a mid-frame palette write
+  lands about half a frame late, so the game's loading screen fades one frame
+  behind).
+* dev-roms audio: another-world, trogdor, meteorain, xniq sample-exact for 600
+  frames; anguna diverges after a sound-DMA restart (see the FIFO notes above).
+* Every audio probe (PSG duty/volume/panning, wave, noise, DirectSound at seven
+  sample rates, envelopes, length counters) is sample-exact.

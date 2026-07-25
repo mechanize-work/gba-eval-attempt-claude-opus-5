@@ -10,6 +10,11 @@ fn main() {
         eprintln!("usage: harness <rom> <frames> [--replay f] [--dump-frames dir] [--dump-audio f] [--frame-list 1,2,3]");
         std::process::exit(1);
     }
+    if args[1] == "--selftest" {
+        let frames: i32 = args.get(2).map(|s| s.parse().unwrap()).unwrap_or(8);
+        println!("{}", gba_emu::emu_selftest(frames));
+        return;
+    }
     let rom_path = &args[1];
     let frames: u32 = args[2].parse().unwrap();
     let mut replay: Option<String> = None;

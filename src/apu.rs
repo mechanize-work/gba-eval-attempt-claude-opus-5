@@ -114,6 +114,9 @@ impl Square {
     }
 
     fn tick(&mut self, cycles: i32) {
+        if !self.enabled {
+            return;
+        }
         if self.timer <= 0 {
             self.timer = ((2048 - self.freq as i32) * 16).max(1);
         }

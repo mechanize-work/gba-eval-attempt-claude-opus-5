@@ -45,6 +45,16 @@ impl Gba {
         }
     }
 
+    /// Apply everything that has happened so far, including the cycles the
+    /// instruction being executed has already spent: an IO access has to see
+    /// the machine as it is at that point in the instruction, not as it was
+    /// when the instruction started.
+    pub fn flush_now(&mut self) {
+        self.acc += self.pending_cycles;
+        self.pending_cycles = 0;
+        self.flush();
+    }
+
     /// Apply the accumulated cycles to the PPU, timers and APU.
     pub fn flush(&mut self) {
         let c = self.acc;
@@ -485,6 +495,10 @@ impl Gba {
             // A sound DMA that is (re-)enabled leaves the queued FIFO samples
             // alone; the reference does not prime or flush it here.
             let _ = d;
+            if self.apu.dbg_aud != 0 {
+                eprintln!("dma{} restart cyc={} sample={} fifo0={} fifo1={}", ch, self.cycles,
+                    self.apu.sample_index, self.apu.fifo[0].count, self.apu.fifo[1].count);
+            }
         }
     }
 

@@ -3,7 +3,7 @@ use crate::gba::Gba;
 impl Gba {
     pub fn io_read8(&mut self, addr: u32) -> u8 {
         // IO registers expose the PPU/timer/APU state, so it has to be current.
-        self.flush();
+        self.flush_now();
         let r = addr & 0xFFFF;
         if self.io_read_hist.len() == 0x400 {
             self.io_read_hist[(r as usize) & 0x3FF] += 1;
@@ -96,7 +96,7 @@ impl Gba {
 
     pub fn io_write8(&mut self, addr: u32, v: u8) {
         // The write has to land at the right point in the PPU/timer/APU timeline.
-        self.flush();
+        self.flush_now();
         if addr & 0xFFFF < 0x60 {
             self.ppu_catch_up();
         }

@@ -113,10 +113,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #24
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #32
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -186,10 +182,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #168
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #176
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
@@ -314,11 +306,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #136
-    orr     r7, r7, #256
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #144
     orr     r7, r7, #256
     strh    r6, [r2, r7]
@@ -425,6 +412,46 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #56
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #64
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #72
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #80
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #88
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #96
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #104
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #112
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #120
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -564,11 +591,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #88
-    orr     r7, r7, #768
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #96
     orr     r7, r7, #768
     strh    r6, [r2, r7]
@@ -585,6 +607,81 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #120
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #128
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #136
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #144
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #152
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #160
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #168
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #176
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #184
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #192
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #200
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #216
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #224
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #232
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #240
+    orr     r7, r7, #768
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #248
     orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r2, #0x07000000

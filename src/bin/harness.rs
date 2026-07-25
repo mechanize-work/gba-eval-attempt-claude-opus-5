@@ -167,7 +167,7 @@ fn main() {
     if std::env::var("PRAMDUMP").is_ok() {
         let g = state();
         let mut out = String::new();
-        for i in 0..256 {
+        for i in 0..512 {
             let v = (g.ppu.pram[i * 2] as u16) | ((g.ppu.pram[i * 2 + 1] as u16) << 8);
             out.push_str(&format!("{:04X} ", v & 0x7FFF));
         }

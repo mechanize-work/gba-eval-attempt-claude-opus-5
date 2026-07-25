@@ -944,10 +944,10 @@ impl Ppu {
                 tn + tile_y * 32
             } + tile_x * 2;
             let off = base + (t & 0x3FF) * 32 + in_y * 8 + in_x;
-            if off >= 0x18000 {
-                return;
-            }
-            if bitmap_mode && off < 0x14000 {
+            // A tile the object cannot read (out of range, or the lower half of
+            // VRAM in a bitmap mode) still counts as a transparent pixel.
+            if off >= 0x18000 || (bitmap_mode && off < 0x14000) {
+                self.claim_obj_prio(sx, prio, mode);
                 return;
             }
             idx = self.vram[off] as usize;
@@ -962,10 +962,8 @@ impl Ppu {
                 tile_num + tile_y * 32
             } + tile_x;
             let off = base + (t & 0x3FF) * 32 + in_y * 4 + in_x / 2;
-            if off >= 0x18000 {
-                return;
-            }
-            if bitmap_mode && off < 0x14000 {
+            if off >= 0x18000 || (bitmap_mode && off < 0x14000) {
+                self.claim_obj_prio(sx, prio, mode);
                 return;
             }
             let b = self.vram[off];

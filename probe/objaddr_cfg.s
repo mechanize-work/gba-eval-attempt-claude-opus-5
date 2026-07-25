@@ -23,10 +23,9 @@ main:
     mov     r0, #0x06000000
     orr     r0, r0, #0x10000
     mov     r2, #0                 @ offset
-2:  and     r4, r2, #0x1F
-    add     r5, r4, #1
-    and     r5, r5, #0x1F
-    orr     r4, r4, r5, lsl #8
+2:  mov     r4, r2, lsr #5
+    and     r4, r4, #0xFF
+    orr     r4, r4, r4, lsl #8
     strh    r4, [r0], #2
     add     r2, r2, #2
     mov     r3, #0x8000
@@ -34,15 +33,15 @@ main:
     blo     2b
     @ OAM
     mov     r0, #0x07000000
-    mov     r1, #220
-    orr     r1, r1, #8192
+    mov     r1, #20
+    orr     r1, r1, #57344
     strh    r1, [r0]
-    mov     r1, #139
+    mov     r1, #100
     orr     r1, r1, #0
     orr     r1, r1, #49152
     strh    r1, [r0, #2]
-    mov     r1, #137
-    orr     r1, r1, #256
+    mov     r1, #0
+    orr     r1, r1, #0
     strh    r1, [r0, #4]
     mov     r2, #1
 9:  add     r1, r0, r2, lsl #3

@@ -724,15 +724,24 @@ impl Ppu {
                 }
             }
 
-            // Per-scanline OBJ cycle budget: a sprite that only partly fits
-            // is drawn up to the point the budget runs out.
+            // Per-scanline OBJ cycle budget. The engine only walks the pixels
+            // from the left screen edge onwards, so a sprite hanging off the
+            // left costs just its visible part; one placed past the right edge
+            // still costs the pixels beyond position 255.
             let draw_limit = bw as i32;
             {
-                let on_screen = ox < WIDTH as i32 && ox + bw as i32 > 0;
-                if on_screen {
-                    let n = bw as i32;
-                    let cost = if affine { 10 + 2 * n } else { n };
-                    budget -= cost;
+                let u = (a1 & 0x1FF) as i32;
+                let n = if u < WIDTH as i32 {
+                    bw as i32
+                } else if u <= 256 {
+                    (u + bw as i32 - 256).clamp(0, bw as i32)
+                } else {
+                    (u + bw as i32 - 512).max(0)
+                };
+                // Pixels are walked in pairs, so an odd count rounds up.
+                let n = (n + 1) & !1;
+                if n > 0 {
+                    budget -= if affine { 10 + 2 * n } else { n };
                     if budget < 0 {
                         break;
                     }

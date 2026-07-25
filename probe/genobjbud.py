@@ -17,6 +17,7 @@ hbfree = int(sys.argv[5])
 fill_shape = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 fill_y = int(sys.argv[7]) if len(sys.argv) > 7 else 0
 fill_dbl = int(sys.argv[8]) if len(sys.argv) > 8 else 0
+nfill2 = int(sys.argv[9]) if len(sys.argv) > 9 else 0
 
 NMARK = 30
 
@@ -91,9 +92,24 @@ main:
     cmp     r2, #%(nfill)d
     blo     4b
 5:
+    @ second filler group: 64-wide non-affine at x=0, y=0
+    mov     r2, #%(nfill)d
+    cmp     r2, #%(nend)d
+    bhs     55f
+54: add     r3, r0, r2, lsl #3
+    mov     r4, #0
+    strh    r4, [r3]
+    mov     r4, #0xC000
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    strh    r4, [r3, #4]
+    add     r2, r2, #1
+    cmp     r2, #%(nend)d
+    blo     54b
+55:
     @ marker sprites: 8x8 opaque at x = 8*k, y = 0
     mov     r2, #0
-6:  add     r5, r2, #%(nfill)d
+6:  add     r5, r2, #%(nend)d
     add     r3, r0, r5, lsl #3
     mov     r4, #0
     strh    r4, [r3]
@@ -105,7 +121,7 @@ main:
     cmp     r2, #%(nmark)d
     blo     6b
     @ hide the rest
-    add     r2, r2, #%(nfill)d
+    add     r2, r2, #%(nend)d
 7:  add     r3, r0, r2, lsl #3
     mov     r4, #0x200
     strh    r4, [r3]
@@ -125,6 +141,7 @@ main:
 
 src = TMPL % dict(
     nfill=nfill,
+    nend=nfill + nfill2,
     nmark=NMARK,
     fa0=(0x100 if fill_affine else 0) | (0x200 if fill_dbl else 0) | (fill_shape << 14),
     fy=fill_y & 0xFF,

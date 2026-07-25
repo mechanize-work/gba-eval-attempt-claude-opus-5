@@ -1,0 +1,15 @@
+=== another-world
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0
+=== xniq
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0
+=== meteorain
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0
+=== trogdor
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0
+=== anguna
+  checkpoint   430:      0 bad pixels (0.00%)
+TOTAL 0

@@ -155,7 +155,9 @@ impl Save {
                 return;
             }
             FlashState::BankSelect => {
-                self.bank = (v & 1) as usize;
+                if self.kind == SaveKind::Flash128 {
+                    self.bank = (v & 1) as usize;
+                }
                 self.fstate = FlashState::Ready;
                 return;
             }
@@ -191,7 +193,11 @@ impl Save {
                             }
                         }
                         0xA0 => self.fstate = FlashState::WriteByte,
-                        0xB0 => self.fstate = FlashState::BankSelect,
+                        0xB0 => {
+                            if self.kind == SaveKind::Flash128 {
+                                self.fstate = FlashState::BankSelect;
+                            }
+                        }
                         _ => {}
                     }
                 } else if v == 0x30 && self.erase_mode {

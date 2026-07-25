@@ -360,7 +360,7 @@ impl Ppu {
         self.dbg = dbg_save;
     }
 
-    fn compute_window_mask(&mut self, y: usize) {
+    fn compute_window_mask(&mut self, _y: usize) {
         let w0 = self.dispcnt & 0x2000 != 0;
         let w1 = self.dispcnt & 0x4000 != 0;
         let wo = self.dispcnt & 0x8000 != 0;
@@ -444,7 +444,6 @@ impl Ppu {
         let vofs = self.bgvofs[bg] as u32;
         // The reference fetches the map entry using the un-mosaiced coordinate
         // and only applies the mosaic snap to the offset inside the tile.
-        let yy = y as u32 + vofs;
         let syy = (y as u32 - (y as u32 % mos_y)) + vofs;
         let map_y = ((syy / 8) as usize) % h_tiles;
         let tile_y = (syy % 8) as usize;
@@ -489,12 +488,6 @@ impl Ppu {
                 } else {
                     self.pram16((pal * 16 + idx) * 2) | 0x8000
                 };
-            }
-            if self.dbg && x >= self.dbg_x && x < self.dbg_x + 6 {
-                println!(
-                    "bg{} x={} xx={} yy={} map_x={} map_y={} entry_off={:05X} color={:04X} cb={:05X} sb={:05X} c256={} sz={}",
-                    bg, x, xx, yy, map_x, map_y, entry_off, color, char_base, screen_base, color256, size
-                );
             }
             self.bg_line[bg][x] = color;
         }

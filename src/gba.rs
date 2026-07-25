@@ -470,7 +470,7 @@ impl Gba {
                 if self.save.is_eeprom() && self.eeprom_region(addr) {
                     return self.save.eeprom_read_bit();
                 }
-                let off = (addr as usize) & self.rom_mask;
+                let off = (addr as usize) & 0x01FF_FFFF;
                 if off < self.rom_len {
                     self.rom[off]
                 } else {
@@ -509,9 +509,10 @@ impl Gba {
             7 => rd16(&self.ppu.oam, (addr as usize) & 0x3FF),
             8..=13 => {
                 if self.save.is_eeprom() && self.eeprom_region(addr) {
-                    return self.save.eeprom_read_bit() as u16;
+                    // The reference drives the unused upper bits high.
+                    return 0xC000 | self.save.eeprom_read_bit() as u16;
                 }
-                let off = (addr as usize) & self.rom_mask;
+                let off = (addr as usize) & 0x01FF_FFFF;
                 if off + 1 < self.rom_len {
                     rd16(&self.rom, off)
                 } else {
@@ -554,9 +555,10 @@ impl Gba {
             7 => rd32(&self.ppu.oam, (addr as usize) & 0x3FF),
             8..=13 => {
                 if self.save.is_eeprom() && self.eeprom_region(addr) {
-                    return self.save.eeprom_read_bit() as u32;
+                    let v = 0xC000 | self.save.eeprom_read_bit() as u32;
+                    return v | (v << 16);
                 }
-                let off = (addr as usize) & self.rom_mask;
+                let off = (addr as usize) & 0x01FF_FFFF;
                 if off + 3 < self.rom_len {
                     rd32(&self.rom, off)
                 } else {
@@ -641,6 +643,15 @@ impl Gba {
 
     pub fn store32(&mut self, addr: u32, v: u32) {
         let region = (addr >> 24) & 0xF;
+        if self.watch_addr != 0
+            && (addr & 0x0FFF_FFFC) == (self.watch_addr & 0x0FFF_FFFC)
+            && region == (self.watch_addr >> 24) & 0xF
+        {
+            let c = self.cycles;
+            let pc = self.cpu.cur_pc;
+            let vc = self.ppu.vcount as u32;
+            self.watch_log.push((c, (pc & 0xFF_FFFF) | (vc << 24), v as u16));
+        }
         match region {
             2 => wr32(&mut self.ewram, (addr as usize) & 0x3FFFF, v),
             3 => wr32(&mut self.iwram, (addr as usize) & 0x7FFF, v),

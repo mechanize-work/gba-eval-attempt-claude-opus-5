@@ -31,6 +31,11 @@ fn main() {
         return;
     }
     if std::env::var("PROFILE").is_ok() {
+        if let Ok(sk) = std::env::var("SKIPF") {
+            for _ in 0..sk.parse::<u64>().unwrap() {
+                run_frame();
+            }
+        }
         let mut map = std::collections::HashMap::<u32, u64>::new();
         let mut order: Vec<u32> = Vec::new();
         for _ in 0..steps {

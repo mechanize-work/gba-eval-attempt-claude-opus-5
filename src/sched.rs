@@ -125,9 +125,6 @@ impl Gba {
 
     fn on_hblank(&mut self) {
         let vc = self.ppu.vcount;
-        if vc < 160 {
-            self.ppu.render_line(vc);
-        }
         self.ppu.dispstat |= 0x0002;
         if self.ppu.dispstat & 0x0010 != 0 {
             self.raise_irq(1);
@@ -148,6 +145,7 @@ impl Gba {
         if vc >= 228 {
             vc = 0;
             self.frame_done = true;
+            self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
         }
         self.ppu.vcount = vc;
         self.ppu.dispstat &= !0x0002;
@@ -178,6 +176,12 @@ impl Gba {
             self.dma_trigger(1);
         } else if vc == 227 {
             self.ppu.dispstat &= !0x0001;
+        }
+
+        // The reference latches the scanline's register state at the start of
+        // the line, so render there rather than at hblank.
+        if vc < 160 {
+            self.ppu.render_line(vc);
         }
     }
 
@@ -254,6 +258,8 @@ impl Gba {
             }
             for _ in 0..times.min(4) {
                 self.apu.fifo[fifo].pop();
+                self.apu.dbg_pops += 1;
+                if self.apu.fifo[fifo].cur != 0 { self.apu.dbg_nonzero += 1; }
             }
             if self.apu.fifo[fifo].count <= 16 {
                 self.fifo_dma_request(fifo);

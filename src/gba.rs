@@ -263,6 +263,20 @@ impl Gba {
     }
 
     #[inline(always)]
+    pub fn pf_flush(&mut self) {
+        self.pf_active = false;
+        self.pf_count = 0;
+        self.pf_head = 0xFFFF_FFFF;
+    }
+
+    /// Tick for an access at `addr`: the prefetcher only advances when the
+    /// cartridge bus is free.
+    #[inline(always)]
+    pub fn tick_bus(&mut self, addr: u32, n: u32) {
+        self.bus_tick(addr, n);
+    }
+
+    #[inline(always)]
     fn pf_restart(&mut self, addr: u32) {
         self.pf_head = addr;
         self.pf_count = 0;
@@ -287,7 +301,7 @@ impl Gba {
                 if self.pf_count == 0 {
                     self.pf_countdown = self.ws_s16[(self.pf_head >> 24) as usize & 0xF];
                 }
-                self.tick_rom(1);
+                self.tick(1);
                 return self.load16(addr);
             }
             if self.pf_active {

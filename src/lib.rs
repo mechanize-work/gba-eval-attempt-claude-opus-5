@@ -94,7 +94,7 @@ pub extern "C" fn emu_run_frame() {
 #[no_mangle]
 pub extern "C" fn emu_framebuffer() -> *mut u32 {
     let g = sys();
-    g.ppu.framebuffer.as_mut_ptr()
+    g.ppu.present.as_mut_ptr()
 }
 
 #[no_mangle]
@@ -143,7 +143,7 @@ pub mod harness_api {
     }
     pub fn framebuffer() -> &'static [u32] {
         let g = sys();
-        &g.ppu.framebuffer[..]
+        &g.ppu.present[..]
     }
     pub fn audio_buffer() -> &'static [i16] {
         let g = sys();

@@ -20,7 +20,10 @@ impl Gba {
         let sz = if thumb { 2 } else { 4 };
         let a = self.access_time(target, sz, false);
         let b = self.access_time(target.wrapping_add(sz), sz, true);
-        self.tick(a + b);
+        // A taken branch discards the gamepak prefetch buffer; the refill is a
+        // direct cartridge access.
+        self.pf_flush();
+        self.tick_bus(target, a + b);
         self.cpu.next_seq = true;
     }
 

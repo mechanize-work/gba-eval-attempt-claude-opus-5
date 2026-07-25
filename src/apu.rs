@@ -381,6 +381,9 @@ impl Fifo {
 }
 
 pub struct Apu {
+    pub dbg_pops: u64,
+    pub dbg_nonzero_out: u64,
+    pub dbg_nonzero: u64,
     pub ch1: Square,
     pub ch2: Square,
     pub ch3: Wave,
@@ -403,6 +406,9 @@ pub struct Apu {
 impl Apu {
     pub fn new() -> Self {
         Apu {
+            dbg_pops: 0,
+            dbg_nonzero_out: 0,
+            dbg_nonzero: 0,
             ch1: Square {
                 has_sweep: true,
                 ..Default::default()
@@ -559,6 +565,7 @@ impl Apu {
         }
         let lo = (lo - bias) << 5;
         let ro = (ro - bias) << 5;
+        if lo != 0 || ro != 0 { self.dbg_nonzero_out += 1; }
         self.buffer.push(lo.clamp(-32768, 32767) as i16);
         self.buffer.push(ro.clamp(-32768, 32767) as i16);
         // Reference emulator exposes a 2048-pair audio ring; older samples are lost.
@@ -625,8 +632,9 @@ impl Apu {
     }
 
     pub fn write_reg(&mut self, addr: u32, v: u8) {
-        if !self.master_en && addr < 0x84 {
-            // PSG regs are read-only zero while master disabled
+        // While the master enable is clear the PSG registers (60h-81h) ignore
+        // writes, but SOUNDCNT_H/X/BIAS stay writable.
+        if !self.master_en && addr < 0x82 {
             return;
         }
         match addr {

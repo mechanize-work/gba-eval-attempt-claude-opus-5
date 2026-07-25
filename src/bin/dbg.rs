@@ -89,6 +89,8 @@ fn main() {
             }
         }
         println!("WAITCNT={:04X} IE={:04X} IF={:04X} IME={} cyc={}", g.waitcnt, g.ie, g.iff, g.ime, g.cycles);
+        println!("APU master={} SOUNDCNT_L={:04X} SOUNDCNT_H={:04X} BIAS={:04X} fifoA={} fifoB={} curA={} curB={}", g.apu.master_en, g.apu.soundcnt_l, g.apu.soundcnt_h, g.apu.soundbias, g.apu.fifo[0].count, g.apu.fifo[1].count, g.apu.fifo[0].cur, g.apu.fifo[1].cur);
+        println!("APU pops={} nonzero={} nonzero_out={} buflen={}", g.apu.dbg_pops, g.apu.dbg_nonzero, g.apu.dbg_nonzero_out, g.apu.buffer.len());
         for i in 0..4 { let t=&g.timers[i]; println!("TM{} cnt={:04X} reload={:04X} ctrl={:04X}", i, t.counter, t.reload, t.control); }
         for i in 0..4 { let d=&g.dma[i]; println!("DMA{} sad={:08X} dad={:08X} cnt={:04X} ctrl={:04X}", i, d.sad, d.dad, d.cnt, d.ctrl); }
         let p = &g.ppu;

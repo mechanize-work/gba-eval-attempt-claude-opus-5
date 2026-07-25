@@ -60,6 +60,8 @@ pub struct Ppu {
     pub bldy: u16,
 
     pub framebuffer: Box<[u32]>,
+    /// snapshot handed to the host at end of frame
+    pub present: Box<[u32]>,
 
     // scratch line buffers
     bg_line: [[u16; WIDTH]; 4],
@@ -100,6 +102,7 @@ impl Ppu {
             bldalpha: 0,
             bldy: 0,
             framebuffer: vec![0xFF00_0000u32; WIDTH * HEIGHT].into_boxed_slice(),
+            present: vec![0xFF00_0000u32; WIDTH * HEIGHT].into_boxed_slice(),
             bg_line: [[0; WIDTH]; 4],
             obj: [ObjPixel::default(); WIDTH],
             obj_win: [false; WIDTH],
@@ -143,6 +146,9 @@ impl Ppu {
         self.bldy = 0;
         self.mos_bg_y = [0; 4];
         for p in self.framebuffer.iter_mut() {
+            *p = 0xFF00_0000;
+        }
+        for p in self.present.iter_mut() {
             *p = 0xFF00_0000;
         }
     }

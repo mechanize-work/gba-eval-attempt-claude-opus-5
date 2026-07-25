@@ -70,6 +70,7 @@ pub struct Ppu {
     win_mask: [u8; WIDTH],
     // mosaic bg vertical counters
     pub mos_bg_y: [u32; 4],
+    pub dbg: bool,
 }
 
 impl Ppu {
@@ -108,6 +109,7 @@ impl Ppu {
             obj_win: [false; WIDTH],
             win_mask: [0x3F; WIDTH],
             mos_bg_y: [0; 4],
+            dbg: false,
         }
     }
 
@@ -151,6 +153,24 @@ impl Ppu {
         for p in self.present.iter_mut() {
             *p = 0xFF00_0000;
         }
+    }
+
+    /// Background fetches only drive 16 address bits, so BG map and character
+    /// reads wrap within the first 64 KiB of VRAM.
+    #[inline(always)]
+    fn vwrap(off: usize) -> usize {
+        off & 0xFFFF
+    }
+
+    #[inline(always)]
+    fn vram8w(&self, off: usize) -> u8 {
+        self.vram[Self::vwrap(off)]
+    }
+
+    #[inline(always)]
+    fn vram16w(&self, off: usize) -> u16 {
+        let a = Self::vwrap(off & !1);
+        u16::from_le_bytes([self.vram[a], self.vram[a + 1]])
     }
 
     #[inline(always)]
@@ -394,11 +414,7 @@ impl Ppu {
                 sb += if w_tiles == 64 { 0x1000 } else { 0x800 };
             }
             let entry_off = sb + ((map_y % 32) * 32 + (map_x % 32)) * 2;
-            if entry_off + 1 >= 0x10000 {
-                self.bg_line[bg][x] = 0;
-                continue;
-            }
-            let entry = self.vram16(entry_off);
+            let entry = self.vram16w(entry_off);
             let tile = (entry & 0x3FF) as usize;
             let hflip = entry & 0x400 != 0;
             let vflip = entry & 0x800 != 0;
@@ -411,29 +427,27 @@ impl Ppu {
             let color;
             if color256 {
                 let off = char_base + tile * 64 + ty * 8 + tx;
-                if off >= 0x10000 {
-                    color = 0;
+                let idx = self.vram8w(off) as usize;
+                color = if idx == 0 {
+                    0
                 } else {
-                    let idx = self.vram[off] as usize;
-                    color = if idx == 0 {
-                        0
-                    } else {
-                        self.pram16(idx * 2) | 0x8000
-                    };
-                }
+                    self.pram16(idx * 2) | 0x8000
+                };
             } else {
                 let off = char_base + tile * 32 + ty * 4 + tx / 2;
-                if off >= 0x10000 {
-                    color = 0;
+                let b = self.vram8w(off);
+                let idx = if tx & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
+                color = if idx == 0 {
+                    0
                 } else {
-                    let b = self.vram[off];
-                    let idx = if tx & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
-                    color = if idx == 0 {
-                        0
-                    } else {
-                        self.pram16((pal * 16 + idx) * 2) | 0x8000
-                    };
-                }
+                    self.pram16((pal * 16 + idx) * 2) | 0x8000
+                };
+            }
+            if self.dbg && y == 0 && x < 6 {
+                println!(
+                    "bg{} x={} xx={} yy={} map_x={} map_y={} entry_off={:05X} color={:04X} cb={:05X} sb={:05X} c256={} sz={}",
+                    bg, x, xx, yy, map_x, map_y, entry_off, color, char_base, screen_base, color256, size
+                );
             }
             last_color = color;
             self.bg_line[bg][x] = color;
@@ -493,15 +507,11 @@ impl Ppu {
             }
             if inside {
                 let map_off = screen_base + (ty as usize / 8) * n_tiles + (tx as usize / 8);
-                if map_off < 0x10000 {
-                    let tile = self.vram[map_off] as usize;
-                    let off = char_base + tile * 64 + (ty as usize % 8) * 8 + (tx as usize % 8);
-                    if off < 0x10000 {
-                        let idx = self.vram[off] as usize;
-                        if idx != 0 {
-                            color = self.pram16(idx * 2) | 0x8000;
-                        }
-                    }
+                let tile = self.vram8w(map_off) as usize;
+                let off = char_base + tile * 64 + (ty as usize % 8) * 8 + (tx as usize % 8);
+                let idx = self.vram8w(off) as usize;
+                if idx != 0 {
+                    color = self.pram16(idx * 2) | 0x8000;
                 }
             }
             last = color;
@@ -815,6 +825,23 @@ impl Ppu {
 
     fn compose(&mut self, y: usize, active: &[bool; 4]) {
         let backdrop = self.pram16(0);
+        if self.dbg && y == 0 {
+            for x in 0..8 {
+                println!(
+                    "  x={} bg0={:04X} bg1={:04X} bg2={:04X} bg3={:04X} obj={:04X}/{} win={:02X}",
+                    x, self.bg_line[0][x], self.bg_line[1][x], self.bg_line[2][x],
+                    self.bg_line[3][x], self.obj[x].color, self.obj[x].prio, self.win_mask[x]
+                );
+            }
+            println!(
+                "  active={:?} bgcnt={:04X?} hofs={:?} vofs={:?}",
+                active, self.bgcnt, self.bghofs, self.bgvofs
+            );
+            println!(
+                "compose: dispcnt={:04X} bldcnt={:04X} bldalpha={:04X} bldy={:04X} mosaic={:04X} winin={:04X} winout={:04X} bd={:04X}",
+                self.dispcnt, self.bldcnt, self.bldalpha, self.bldy, self.mosaic, self.winin, self.winout, backdrop
+            );
+        }
         let bldcnt = self.bldcnt;
         let blend_mode = (bldcnt >> 6) & 3;
         let eva = (self.bldalpha & 0x1F).min(16) as u32;
@@ -948,12 +975,13 @@ fn brighten(a: u16, evy: u32) -> u16 {
 
 #[inline]
 fn darken(a: u16, evy: u32) -> u16 {
+    let k = 16 - evy;
     let ar = (a & 0x1F) as u32;
     let ag = ((a >> 5) & 0x1F) as u32;
     let ab = ((a >> 10) & 0x1F) as u32;
-    let r = ar - ((ar * evy) >> 4);
-    let g = ag - ((ag * evy) >> 4);
-    let b = ab - ((ab * evy) >> 4);
+    let r = (ar * k) >> 4;
+    let g = (ag * k) >> 4;
+    let b = (ab * k) >> 4;
     (r | (g << 5) | (b << 10)) as u16
 }
 

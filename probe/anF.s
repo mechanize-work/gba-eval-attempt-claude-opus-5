@@ -40,6 +40,6 @@ main:
     @ SOUND4CNT_H (0x7C): divisor 0, shift 4, 15-bit, trigger
     mov     r1, #0x80
     mov     r1, r1, lsl #8
-    orr     r1, r1, #115
+    orr     r1, r1, #52
     strh    r1, [r4, #0x1C]
 1:  b       1b

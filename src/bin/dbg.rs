@@ -62,6 +62,16 @@ fn main() {
         );
         return;
     }
+    if let Ok(n) = std::env::var("PPUDBG") {
+        let n: u64 = n.parse().unwrap();
+        for _ in 0..n {
+            run_frame();
+        }
+        g.ppu.dbg = true;
+        run_frame();
+        g.ppu.dbg = false;
+        return;
+    }
     if let Ok(d) = std::env::var("DUMP") {
         let mut it = d.split(',');
         let addr = u32::from_str_radix(it.next().unwrap().trim_start_matches("0x"), 16).unwrap();

@@ -2,14 +2,17 @@
 
 pub const MAX_PAIRS: usize = 2048;
 /// cycles of silence before the first audio sample is emitted after reset
-pub const AUDIO_START_DELAY: u32 = 160;
+pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
 pub const PSG_LEAD: i32 = 848;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848;
-pub const NOISE_LEAD: i32 = 1550;
+/// The reference's noise LFSR is this many cycles further along at trigger
+/// time (rounded up to a whole LFSR step).
+pub const NOISE_LEAD: i32 = 1280;
+pub const NOISE_CLK: i32 = 4;
 /// The reference's PSG channels start their first period this many cycles
 /// ahead of a naive model.
 
@@ -292,21 +295,35 @@ impl Noise {
         } else {
             self.divisor as i32 * 16
         };
-        (d << self.shift as i32) * 4
+        (d << self.shift as i32) * NOISE_CLK
     }
     fn trigger(&mut self) {
         self.enabled = true;
         if self.length == 0 {
             self.length = 64;
         }
-        self.timer = self.period() - NOISE_LEAD;
+        self.timer = self.period();
         self.lfsr = 0x7FFF;
+        let p = self.period().max(1);
+        let steps = (NOISE_LEAD + p - 1) / p;
+        for _ in 0..steps {
+            self.step_lfsr();
+        }
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
         if !self.dac_on {
             self.enabled = false;
         }
     }
+    fn step_lfsr(&mut self) {
+        let b = (self.lfsr ^ (self.lfsr >> 1)) & 1;
+        self.lfsr >>= 1;
+        self.lfsr |= b << 14;
+        if self.width7 {
+            self.lfsr = (self.lfsr & !0x40) | (b << 6);
+        }
+    }
+
     fn tick(&mut self, cycles: i32) {
         if !self.enabled {
             return;
@@ -318,12 +335,7 @@ impl Noise {
         let p = self.period().max(1);
         while self.timer <= 0 {
             self.timer += p;
-            let b = (self.lfsr ^ (self.lfsr >> 1)) & 1;
-            self.lfsr >>= 1;
-            self.lfsr |= b << 14;
-            if self.width7 {
-                self.lfsr = (self.lfsr & !0x40) | (b << 6);
-            }
+            self.step_lfsr();
         }
     }
     fn output(&self) -> u8 {

@@ -279,7 +279,7 @@ impl Gba {
         }
     }
 
-    fn fifo_dma_request(&mut self, fifo: usize) {
+    pub fn fifo_dma_request(&mut self, fifo: usize) {
         let target = if fifo == 0 { 0x0400_00A0 } else { 0x0400_00A4 };
         for ch in 1..3usize {
             let d = self.dma[ch];

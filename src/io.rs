@@ -220,7 +220,19 @@ impl Gba {
             0x053 => self.ppu.bldalpha = (self.ppu.bldalpha & 0x00FF) | ((v as u16) << 8),
             0x054 => self.ppu.bldy = (self.ppu.bldy & 0xFF00) | v as u16,
             0x055 => self.ppu.bldy = (self.ppu.bldy & 0x00FF) | ((v as u16) << 8),
-            0x060..=0x09F => self.apu.write_reg(reg, v),
+            0x060..=0x09F => {
+                self.apu.write_reg(reg, v);
+                if reg == 0x83 {
+                    // FIFO reset bits empty the queue, which immediately makes
+                    // the sound DMA request a refill.
+                    if v & 0x08 != 0 {
+                        self.fifo_dma_request(0);
+                    }
+                    if v & 0x80 != 0 {
+                        self.fifo_dma_request(1);
+                    }
+                }
+            }
             0x0A0..=0x0A7 => {
                 let ch = if reg < 0x0A4 { 0 } else { 1 };
                 self.apu.fifo[ch].push(v as i8);

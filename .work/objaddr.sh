@@ -3,10 +3,10 @@
 cd /task
 python3 probe/genobjaddr.py "$@" || exit 1
 (cd probe && ./build.sh objaddr_cfg.s 2>&1 | grep -i error)
-rm -rf /tmp/ao /tmp/am; mkdir -p /tmp/ao /tmp/am
-oracle run probe/objaddr_cfg.gba 4 --dump-frames /tmp/ao >/dev/null 2>&1
-./target/release/harness probe/objaddr_cfg.gba 4 --dump-frames /tmp/am >/dev/null
-python3 - "$@" <<'PY'
+T=/tmp/p$$; rm -rf $T; mkdir -p $T/o $T/m; cp probe/${CFG}.gba $T/r.gba
+oracle run $T/r.gba 4 --dump-frames $T/o >/dev/null 2>&1
+./target/release/harness $T/r.gba 4 --dump-frames $T/m >/dev/null
+T=$T python3 - "$@" <<'PY'
 import sys
 bpp=int(sys.argv[1]); mapping=sys.argv[2]; shape=int(sys.argv[3]); size=int(sys.argv[4])
 tile=int(sys.argv[5],0); xpos=int(sys.argv[6]); ypos=int(sys.argv[7])
@@ -20,7 +20,7 @@ def rd(p):
 def dec(px,x,y):
     o=((y*240)+x)*3
     return (px[o]>>3)|((px[o+1]>>3)<<5)|((px[o+2]>>3)<<10)
-o=rd('/tmp/ao/frame_00003.ppm'); m=rd('/tmp/am/frame_00003.ppm')
+o=rd('%s/o/frame_00003.ppm'%os.environ['T']+''); m=rd('%s/m/frame_00003.ppm'%os.environ['T']+'')
 print('bpp=%d %s shape=%d size=%d (%dx%d) tile=%d at (%d,%d) pat=%s'%(bpp,mapping,shape,size,w,h,tile,xpos,ypos,pat))
 bad=0
 for dy in range(0,min(h,20)):

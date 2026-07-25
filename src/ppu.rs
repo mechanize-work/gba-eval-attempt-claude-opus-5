@@ -21,8 +21,8 @@ pub fn rgb555_to_rgba(c: u16) -> u32 {
 // Layer ids for blending
 const OBJ_BUDGET: bool = true;
 const OBJ_COST_OFFSCREEN: bool = false;
-const OBJ_BUDGET_FULL: i32 = 1210;
-const OBJ_BUDGET_HB: i32 = 954;
+const OBJ_BUDGET_FULL: i32 = 1232;
+const OBJ_BUDGET_HB: i32 = 960;
 const LAYER_BG0: u8 = 0;
 const LAYER_OBJ: u8 = 4;
 const LAYER_BD: u8 = 5;

@@ -1,27 +1,29 @@
 #!/bin/bash
-# objbud.sh <nfill> <fill_size> <fill_affine> <fill_x> <hblank_free> [fill_shape]
+# objbud.sh <nfill> <fill_size> <fill_affine> <fill_x> <hblank_free> [shape] [y] [dbl]
 cd /task
-python3 probe/genobjbud.py "$@" || exit 1
-(cd probe && ./build.sh objbud_cfg.s 2>&1 | grep -i error)
-rm -rf /tmp/bo /tmp/bm; mkdir -p /tmp/bo /tmp/bm
-oracle run probe/objbud_cfg.gba 4 --dump-frames /tmp/bo >/dev/null 2>&1
-./target/release/harness probe/objbud_cfg.gba 4 --dump-frames /tmp/bm >/dev/null
-python3 - "$@" <<'PY'
-import sys
+T=/task/.work/tmp/pb$$
+rm -rf $T; mkdir -p $T/o $T/m
+python3 probe/genobjbud.py "$@" > /dev/null || exit 1
+cp probe/objbud_cfg.s $T/cfg.s
+(cd $T && /task/probe/build.sh cfg.s 2>&1 | grep -i error)
+oracle run $T/cfg.gba 4 --dump-frames $T/o >/dev/null 2>&1
+/task/target/release/harness $T/cfg.gba 4 --dump-frames $T/m >/dev/null
+T=$T python3 - "$@" <<'PY'
+import sys, os
+T=os.environ['T']
 def rd(p):
     d=open(p,'rb').read(); i=d.index(b'255\n')+4; return d[i:]
 def lit(px,x,y=2):
     o=((y*240)+x)*3
     return 1 if px[o]>0x40 else 0
-o=rd('/tmp/bo/frame_00003.ppm'); m=rd('/tmp/bm/frame_00003.ppm')
+o=rd(T+'/o/frame_00003.ppm'); m=rd(T+'/m/frame_00003.ppm')
 a=[lit(o,k*8) for k in range(30)]
 b=[lit(m,k*8) for k in range(30)]
-def count(v):
-    return sum(v)
-print('nfill=%3s size=%s affine=%s x=%4s hbfree=%s shape=%s | oracle markers=%2d mine=%2d %s'%(
-    sys.argv[1],sys.argv[2],sys.argv[3],sys.argv[4],sys.argv[5],sys.argv[6] if len(sys.argv)>6 else '0',
-    count(a),count(b),'ok' if a==b else 'DIFF'))
+args=(sys.argv+['0']*8)[1:9]
+print('nfill=%3s size=%s aff=%s x=%4s hb=%s shape=%s y=%3s dbl=%s | oracle=%2d mine=%2d %s'%(
+    args[0],args[1],args[2],args[3],args[4],args[5],args[6],args[7],sum(a),sum(b),'ok' if a==b else 'DIFF'))
 if a!=b:
     print('  oracle',''.join(map(str,a)))
     print('  mine  ',''.join(map(str,b)))
 PY
+rm -rf $T

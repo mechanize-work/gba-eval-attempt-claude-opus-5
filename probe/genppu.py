@@ -77,6 +77,17 @@ def gen(name, cfg):
                       "    and     r7, r0, #%d        @ shape" % cfg['shape_mask'])
         s = s.replace("    and     r7, r7, #0x3F00        @ affine/dblsize/mode/mosaic/256col bits",
                       "    and     r7, r7, #%d\n    and     r8, r0, #0x3300\n    orr     r7, r7, r8" % cfg['mode_mask'])
+    if 'nobj' in cfg:
+        s = s.replace("    mov     r10, #0                @ frame counter",
+                      "    mov     r2, #0x07000000\n"
+                      "    mov     r5, #%d\n"
+                      "h1: add     r3, r2, r5, lsl #3\n"
+                      "    mov     r6, #0x200\n"
+                      "    strh    r6, [r3]\n"
+                      "    add     r5, r5, #1\n"
+                      "    cmp     r5, #128\n"
+                      "    blo     h1\n"
+                      "    mov     r10, #0                @ frame counter" % cfg['nobj'])
     path = '/task/probe/pp_%s.s' % name
     open(path, 'w').write(s)
     subprocess.run(['/task/probe/build.sh', 'pp_%s.s' % name], cwd='/task/probe',

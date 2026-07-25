@@ -15,6 +15,8 @@ fill_affine = int(sys.argv[3])
 fill_x = int(sys.argv[4])
 hbfree = int(sys.argv[5])
 fill_shape = int(sys.argv[6]) if len(sys.argv) > 6 else 0
+fill_y = int(sys.argv[7]) if len(sys.argv) > 7 else 0
+fill_dbl = int(sys.argv[8]) if len(sys.argv) > 8 else 0
 
 NMARK = 30
 
@@ -76,7 +78,7 @@ main:
     cmp     r2, #%(nfill)d
     bhs     5f
 4:  add     r3, r0, r2, lsl #3
-    mov     r4, #0
+    mov     r4, #%(fy)d
     orr     r4, r4, #%(fa0)d
     strh    r4, [r3]
     mov     r4, #%(fxlo)d
@@ -124,7 +126,8 @@ main:
 src = TMPL % dict(
     nfill=nfill,
     nmark=NMARK,
-    fa0=(0x100 if fill_affine else 0) | (fill_shape << 14),
+    fa0=(0x100 if fill_affine else 0) | (0x200 if fill_dbl else 0) | (fill_shape << 14),
+    fy=fill_y & 0xFF,
     fa1=fill_size << 14,
     fxlo=fill_x & 0xFF,
     fxhi=fill_x & 0x100,

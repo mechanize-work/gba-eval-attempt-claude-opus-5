@@ -9,6 +9,7 @@ and the texel it came from. The palette is a ramp, so index i has colour
 usage: genobj2.py <dispcnt_extra> <a0,a1,a2> <a0,a1,a2> ...
   dispcnt_extra is OR-ed into DISPCNT (0x1000 | 0x40 1D mapping is always set)
   aff=<idx>,<pa>,<pb>,<pc>,<pd> overrides one affine slot (default identity)
+  mos=<value> sets MOSAIC (default 0)
 """
 import sys
 
@@ -19,7 +20,11 @@ one_d = disp_extra >= 0
 disp_extra = abs(disp_extra)
 objs = []
 affs = []
+mosaic = 0
 for a in argv[1:]:
+    if a.startswith('mos='):
+        mosaic = int(a[4:], 0)
+        continue
     if a.startswith('aff='):
         affs.append([int(v, 0) for v in a[4:].split(',')])
     else:
@@ -106,7 +111,8 @@ main:
     orr     r1, r1, #%(dlo)d
     orr     r1, r1, #%(dhi)d
     strh    r1, [r12]
-    mov     r1, #0
+    mov     r1, #%(moslo)d
+    orr     r1, r1, #%(moshi)d
     strh    r1, [r12, #0x4C]       @ MOSAIC
 99: b       99b
 '''
@@ -137,5 +143,5 @@ for i, o in enumerate(objs):
     a2 = o[2] if len(o) > 2 else 0
     code += setobj(i, o[0], o[1], a2)
 
-src = TMPL % dict(mapping=0x40 if one_d else 0,objs='\n'.join(code), affs='\n'.join(acode), dlo=disp_extra & 0xFF, dhi=disp_extra & 0xFF00)
+src = TMPL % dict(moslo=mosaic & 0xFF, moshi=mosaic & 0xFF00, mapping=0x40 if one_d else 0,objs='\n'.join(code), affs='\n'.join(acode), dlo=disp_extra & 0xFF, dhi=disp_extra & 0xFF00)
 open('/task/probe/obj2_cfg.s', 'w').write(src)

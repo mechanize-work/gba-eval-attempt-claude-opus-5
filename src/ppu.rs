@@ -30,6 +30,19 @@ const LAYER_BD: u8 = 5;
 /// Cycles an object needs before it writes its first pixel; when the per-line
 /// budget runs out mid-object this is what is left undrawn.
 const NORMAL_SETUP: i32 = 6;
+
+/// Tile number an object pixel reads. With 2D mapping the character data is a
+/// 32-tile-wide grid and a sprite wraps back to the left edge of that grid,
+/// while a 1D sprite is just a run of tiles. `step` is 1 for 16-colour tiles
+/// and 2 for 256-colour ones.
+fn obj_tile(base: usize, tile_x: usize, tile_y: usize, w: usize, one_d: bool, step: usize) -> usize {
+    if one_d {
+        base + (tile_y * (w / 8) + tile_x) * step
+    } else {
+        let col = (base % 32 + tile_x * step) % 32;
+        (base / 32 + tile_y) * 32 + col
+    }
+}
 const AFFINE_SETUP: i32 = 16;
 
 #[derive(Clone, Copy, Default)]
@@ -843,6 +856,7 @@ impl Ppu {
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
                 let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
+                let mut held: Option<(i32, i32)> = None;
                 for px in 0..bw as i32 {
                     let sx = ox + px;
                     if sx - walk0 >= draw_limit {
@@ -851,20 +865,27 @@ impl Ppu {
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
-                    // Horizontal mosaic latches the pixel fetched at the start of
-                    // each screen-aligned block; before the first boundary the
-                    // sprite's own first pixel is held.
-                    let ix = if mh > 1 {
-                        let s = sx - sx % mh - ox;
-                        (if s < 0 { 0 } else { s }) - hw
+                    // Where the pixel reads from is its own position in the
+                    // sprite, transformed; whether anything is drawn there is
+                    // decided by that same position. Horizontal mosaic only
+                    // changes the first: the position sampled at the start of
+                    // each screen-aligned block is held for the whole block,
+                    // and a block that starts outside the sprite holds nothing.
+                    let ix = sx - ox - hw;
+                    let otx = ((pa * ix + pb * iy) >> 8) + (w / 2) as i32;
+                    let oty = ((pc * ix + pd * iy) >> 8) + (h / 2) as i32;
+                    let inside = otx >= 0 && otx < w as i32 && oty >= 0 && oty < h as i32;
+                    let (tx, ty) = if mh > 1 {
+                        if sx % mh == 0 || held.is_none() {
+                            held = if inside { Some((otx, oty)) } else { None };
+                            (otx, oty)
+                        } else {
+                            held.unwrap()
+                        }
                     } else {
-                        px - hw
+                        (otx, oty)
                     };
-                    let tx = (pa * ix + pb * iy) >> 8;
-                    let ty = (pc * ix + pd * iy) >> 8;
-                    let tx = tx + (w / 2) as i32;
-                    let ty = ty + (h / 2) as i32;
-                    if tx < 0 || tx >= w as i32 || ty < 0 || ty >= h as i32 {
+                    if !inside {
                         continue;
                     }
                     self.plot_obj_pixel(
@@ -954,40 +975,30 @@ impl Ppu {
         if color256 {
             // 8bpp OBJ tiles are still addressed in 32-byte units; the tile
             // number is not rounded down.
-            let tn = tile_num;
-            let row = if one_d {
-                tn + tile_y * (w / 8) * 2
-            } else {
-                tn + tile_y * 32
-            };
-            let t = row + tile_x * 2;
-            // A tile the object cannot read -- in a bitmap mode the first 512
-            // tiles belong to the frame buffer -- still counts as a transparent
-            // pixel. The test is on the tile number the object asks for, before
-            // it wraps into the 32K of object VRAM; with 2D mapping it is the
-            // row's tile number, the column does not count towards it.
-            if bitmap_mode && (if one_d { t } else { row }) < 512 {
+            let t = obj_tile(tile_num, tile_x, tile_y, w, one_d, 2);
+            let raw = t * 32 + in_y * 8 + in_x;
+            // Data the object cannot read -- in a bitmap mode the first 16K of
+            // object VRAM belongs to the frame buffer -- still counts as a
+            // transparent pixel. The test is on the address the object asks
+            // for, before it wraps into the 32K that is actually there.
+            if bitmap_mode && raw < 0x4000 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
-            let off = base + ((t * 32 + in_y * 8 + in_x) & 0x7FFF);
+            let off = base + (raw & 0x7FFF);
             idx = self.vram[off] as usize;
             if idx == 0 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
         } else {
-            let row = if one_d {
-                tile_num + tile_y * (w / 8)
-            } else {
-                tile_num + tile_y * 32
-            };
-            let t = row + tile_x;
-            if bitmap_mode && (if one_d { t } else { row }) < 512 {
+            let t = obj_tile(tile_num, tile_x, tile_y, w, one_d, 1);
+            let raw = t * 32 + in_y * 4 + in_x / 2;
+            if bitmap_mode && raw < 0x4000 {
                 self.claim_obj_prio(sx, prio, mode);
                 return;
             }
-            let off = base + ((t * 32 + in_y * 4 + in_x / 2) & 0x7FFF);
+            let off = base + (raw & 0x7FFF);
             let b = self.vram[off];
             let v = if in_x & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
             if v == 0 {

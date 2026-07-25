@@ -72,22 +72,32 @@ main:
     add     r2, r2, #1
     cmp     r2, #128
     blo     7b
-
     add     r3, r0, #0
-    mov     r4, #40
-    orr     r4, r4, #8192
+    mov     r4, #225
+    strh    r4, [r3, #6]
+    mov     r4, #5
+    strh    r4, [r3, #14]
+    mov     r4, #5
+    strh    r4, [r3, #22]
+    mov     r4, #37
+    orr     r4, r4, #256
+    strh    r4, [r3, #30]
+    add     r3, r0, #0
+    mov     r4, #112
+    orr     r4, r4, #18176
     strh    r4, [r3, #0]
-    mov     r4, #100
+    mov     r4, #15
     orr     r4, r4, #49152
     strh    r4, [r3, #2]
-    mov     r4, #87
-    orr     r4, r4, #768
+    mov     r4, #10
+    orr     r4, r4, #36864
     strh    r4, [r3, #4]
     mov     r1, #0x1000
     orr     r1, r1, #64
-    orr     r1, r1, #5
+    orr     r1, r1, #0
     orr     r1, r1, #0
     strh    r1, [r12]
-    mov     r1, #0
+    mov     r1, #97
+    orr     r1, r1, #10240
     strh    r1, [r12, #0x4C]       @ MOSAIC
 99: b       99b

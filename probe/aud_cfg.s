@@ -33,32 +33,13 @@ main:
     mov     r1, #119
     orr     r1, r1, #4352
     strh    r1, [r4, #32]
+    mov     r1, #119
+    orr     r1, r1, #34816
+    strh    r1, [r4, #32]
     mov     r1, #0
-    strh    r1, [r4, #0]
-    mov     r1, #128
     orr     r1, r1, #61440
-    strh    r1, [r4, #2]
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r1, #240
-    orr     r1, r1, #34560
-    strh    r1, [r4, #4]
+    strh    r1, [r4, #24]
+    mov     r1, #63
+    orr     r1, r1, #49152
+    strh    r1, [r4, #28]
 99: b       99b

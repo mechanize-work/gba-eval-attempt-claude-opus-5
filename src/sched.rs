@@ -347,6 +347,9 @@ impl Gba {
                 self.apu.dbg_pops += 1;
                 if self.apu.fifo[fifo].cur != 0 { self.apu.dbg_nonzero += 1; }
             }
+            // Calibrated against the reference: refilling at a half-empty FIFO
+            // (<= 16) leaves one byte too many queued when a game restarts a
+            // sound DMA.
             if self.apu.fifo[fifo].count <= 12 {
                 self.fifo_dma_request(fifo);
             }

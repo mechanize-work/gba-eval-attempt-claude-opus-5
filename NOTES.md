@@ -27,6 +27,27 @@ scripts live in `.work/`.
   because the pipeline's next-instruction fetch is not reordered ahead of the
   current instruction's data cycle.
 
+## APU
+
+* The frame sequencer runs one eight-step cycle per video frame (35112 cycles per
+  step) rather than at 512 Hz, with the envelope on step 3 and a fixed power-on
+  phase offset (`SEQ_PHASE`).
+* Square and noise channels latch their output level when the waveform bit
+  toggles: an envelope step part-way through a phase is silent until the next
+  edge. The step that takes the envelope to 0 or 15 is applied immediately.
+* A sound FIFO is not primed when its DMA is enabled, so DirectSound audio
+  starts two timer periods after the timer is enabled.
+* FIFO pops run on their own copy of the timer counter, `FIFO_LEAD` = 871 cycles
+  ahead of the interrupt-visible one. This makes every sample rate probed
+  (periods 512..32768, including odd ones) sample-exact.
+* The FIFO refill DMA is requested when 12 or fewer bytes are queued; the
+  documented "half empty" (16) leaves one byte too many when a game restarts a
+  sound DMA mid-stream.
+* Still open: a rare phase coincidence (once per lcm(period, 512) cycles) puts a
+  FIFO pop in the wrong output sample for some periods, and the FIFO occupancy at
+  a DMA restart is still one byte off for some periods (anguna: one 0.25 s
+  window differs).
+
 ## PPU
 
 * Horizontal BG mosaic latches the raw pixel value, but the palette bank comes

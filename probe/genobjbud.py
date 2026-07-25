@@ -21,6 +21,7 @@ nfill2 = int(sys.argv[9]) if len(sys.argv) > 9 else 0
 mark_y = int(sys.argv[10]) if len(sys.argv) > 10 else 0
 pa = int(sys.argv[11], 0) if len(sys.argv) > 11 else 0x100
 disp_extra = int(sys.argv[12], 0) if len(sys.argv) > 12 else 0
+opaque = int(sys.argv[13]) if len(sys.argv) > 13 else 0
 
 NMARK = 30
 
@@ -90,7 +91,7 @@ main:
     orr     r4, r4, #%(fxhi)d
     orr     r4, r4, #%(fa1)d
     strh    r4, [r3, #2]
-    mov     r4, #0
+    mov     r4, #%(ftile)d
     strh    r4, [r3, #4]
     add     r2, r2, #1
     cmp     r2, #%(nfill)d
@@ -160,5 +161,6 @@ src = TMPL % dict(
     hbfree=0x20 if hbfree else 0,
     dispextra_lo=disp_extra & 0xFF,
     dispextra_hi=disp_extra & 0xFF00,
+    ftile=0x100 if opaque else 0,
 )
 open('/task/probe/objbud_cfg.s', 'w').write(src)

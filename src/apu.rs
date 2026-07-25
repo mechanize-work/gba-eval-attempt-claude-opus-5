@@ -66,9 +66,6 @@ pub struct Square {
     /// part-way through a high or low phase does not change the level
     pub level: u8,
     pub last_bit: bool,
-    /// set when the envelope has just reached its limit: the new volume is
-    /// applied at the next duty step rather than at the next bit transition
-    pub env_limit: bool,
 }
 
 impl Square {
@@ -126,9 +123,8 @@ impl Square {
             self.duty_pos = (self.duty_pos + 1) & 7;
             self.first_step = false;
             let bit = DUTY[self.duty as usize][self.duty_pos as usize] != 0;
-            if bit != self.last_bit || self.env_limit {
+            if bit != self.last_bit {
                 self.last_bit = bit;
-                self.env_limit = false;
                 self.level = if bit { self.env_vol } else { 0 };
             }
         }
@@ -167,9 +163,6 @@ impl Square {
                 }
             } else if self.env_vol > 0 {
                 self.env_vol -= 1;
-            }
-            if self.env_vol == 0 || self.env_vol == 15 {
-                self.env_limit = true;
             }
         }
     }

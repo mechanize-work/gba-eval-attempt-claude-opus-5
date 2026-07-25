@@ -29,12 +29,14 @@ scripts live in `.work/`.
 
 ## APU
 
-* The frame sequencer runs one eight-step cycle per video frame (35112 cycles per
-  step) rather than at 512 Hz, with the envelope on step 3 and a fixed power-on
-  phase offset (`SEQ_PHASE`).
+* The frame sequencer is the usual 512 Hz one (32768 cycles per step, phase 0 at
+  power-on) with length counters on steps 0/2/4/6 and the sweep on 2/6, but the
+  envelope steps on step 3 rather than the Game Boy's step 7.
 * Square and noise channels latch their output level when the waveform bit
-  toggles: an envelope step part-way through a phase is silent until the next
-  edge. The step that takes the envelope to 0 or 15 is applied immediately.
+  toggles, so an envelope step part-way through a phase is inaudible until the
+  next edge. Still open: the step that takes the envelope to zero shows up ~30
+  samples after the sequencer tick in the reference, which is neither the next
+  duty step nor the next edge (leaves ~4% of samples differing on a long decay).
 * A sound FIFO is not primed when its DMA is enabled, so DirectSound audio
   starts two timer periods after the timer is enabled.
 * FIFO pops run on their own copy of the timer counter, `FIFO_LEAD` = 871 cycles
@@ -43,6 +45,11 @@ scripts live in `.work/`.
 * The FIFO refill DMA is requested when 12 or fewer bytes are queued; the
   documented "half empty" (16) leaves one byte too many when a game restarts a
   sound DMA mid-stream.
+* Known gaps in the PSG: a trigger's phase is modelled with calibrated lead
+  constants (`PSG_LEAD`, `WAVE_LEAD`, `NOISE_LEAD`), which only match the
+  reference for the frequencies probed — very short square periods and noise
+  shift >= 7 start a few samples off. The frequency sweep's step timing is off by
+  one sample at one step of a sweep-down.
 * Still open: a rare phase coincidence (once per lcm(period, 512) cycles) puts a
   FIFO pop in the wrong output sample for some periods, and the FIFO occupancy at
   a DMA restart is still one byte off for some periods (anguna: one 0.25 s

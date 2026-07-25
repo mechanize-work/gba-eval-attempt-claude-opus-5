@@ -91,6 +91,9 @@ fn main() {
             ev += 1;
         }
         run_frame();
+        if std::env::var("CYCLOG").is_ok() {
+            eprintln!("frame {} end cyc={}", f, state().cycles);
+        }
         let n = audio_samples();
         let ab = audio_buffer();
         audio.extend_from_slice(&ab[..(n as usize) * 2]);
@@ -114,6 +117,17 @@ fn main() {
         }
     }
 
+    if std::env::var("PCEND").is_ok() {
+        let g = state();
+        eprintln!("pc={:08X} cpsr={:08X} r12={} r11={:08X}", g.cpu.r[15], g.cpu.cpsr, g.cpu.r[12], g.cpu.r[11]);
+    }
+    if std::env::var("SWIHIST").is_ok() {
+        for (i, c) in state().swi_hist.iter().enumerate() {
+            if *c > 0 {
+                eprintln!("swi {:02X}: {}", i, c);
+            }
+        }
+    }
     if std::env::var("WATCH").is_ok() {
         for (c, pcvc, v) in state().watch_log.iter() {
             eprintln!("cyc={} vcount={} pc={:06X} val={:04X}", c, pcvc >> 24, pcvc & 0xFF_FFFF, v);

@@ -124,6 +124,14 @@ impl Gba {
         let a = self.access_time(vector, 4, false);
         let b = self.access_time(vector + 4, 4, true);
         self.tick(a + b);
+        if vector == 0x08 {
+            let n = if self.cpu.cpsr & FLAG_T != 0 {
+                self.load8(lr.wrapping_sub(2)) as usize
+            } else {
+                self.load8(lr.wrapping_sub(4).wrapping_add(1)) as usize
+            };
+            self.swi_hist[n & 0xFF] += 1;
+        }
         let old = self.cpu.cpsr;
         self.cpu.set_mode(mode);
         self.cpu.spsr = old;

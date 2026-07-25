@@ -68,6 +68,9 @@ fn main() {
     }
 
     init();
+    if let Ok(p) = std::env::var("PRERUN") {
+        state().prerun_frames = p.parse().unwrap();
+    }
     let buf = rom_buffer();
     buf[..rom.len()].copy_from_slice(&rom);
     load_rom(rom.len() as i32);

@@ -4,8 +4,9 @@ use crate::ppu::Ppu;
 use crate::save::Save;
 
 pub const CYCLES_PER_LINE: u32 = 1232;
-pub const HDRAW_CYCLES: u32 = 960;
-pub const PRERUN_FRAMES: u32 = 5;
+pub const HDRAW_CYCLES: u32 = 1006;
+pub const PRERUN_FRAMES: u32 = 7;
+pub const RESET_PPU_PHASE: u32 = 277164;
 
 #[derive(Clone, Copy, Default)]
 pub struct Timer {
@@ -70,9 +71,13 @@ pub struct Gba {
     ws_s32: [u32; 16],
 
     pub prefetch_enabled: bool,
-    pub prefetch_count: u32,
-    pub prefetch_addr: u32,
-    pub last_code_region: u32,
+    /// address of the next halfword the CPU would take from the prefetch buffer
+    pub pf_head: u32,
+    /// halfwords currently sitting in the buffer (max 8)
+    pub pf_count: u32,
+    /// cycles remaining on the halfword currently being fetched
+    pub pf_countdown: u32,
+    pub pf_active: bool,
     pub pending_cycles: u32,
     pub prerun_frames: u32,
     pub watch_addr: u32,
@@ -116,9 +121,10 @@ impl Gba {
             ws_n32: [1; 16],
             ws_s32: [1; 16],
             prefetch_enabled: false,
-            prefetch_count: 0,
-            prefetch_addr: 0,
-            last_code_region: 0,
+            pf_head: 0,
+            pf_count: 0,
+            pf_countdown: 0,
+            pf_active: false,
             pending_cycles: 0,
             prerun_frames: PRERUN_FRAMES,
             watch_addr: 0,
@@ -152,10 +158,21 @@ impl Gba {
         self.dma = [Dma::default(); 4];
         self.dma_active = false;
         self.open_bus = 0;
-        self.ppu_cyc = 0;
         self.hblank_flagged = false;
+        // The reference emulator powers on with the PPU near the end of the
+        // frame rather than at scanline 0.
+        self.ppu.vcount = (RESET_PPU_PHASE / CYCLES_PER_LINE) as u16;
+        self.ppu_cyc = RESET_PPU_PHASE % CYCLES_PER_LINE;
+        if self.ppu.vcount >= 160 && self.ppu.vcount < 227 {
+            self.ppu.dispstat |= 0x0001;
+        }
+        if self.ppu_cyc >= HDRAW_CYCLES {
+            self.hblank_flagged = true;
+            self.ppu.dispstat |= 0x0002;
+        }
         self.frame_done = false;
-        self.prefetch_count = 0;
+        self.pf_count = 0;
+        self.pf_active = false;
         self.update_waitstates();
         self.save.reset();
 
@@ -214,6 +231,90 @@ impl Gba {
     pub fn tick(&mut self, n: u32) {
         self.cycles += n as u64;
         self.pending_cycles += n;
+        if self.pf_active {
+            self.prefetch_run(n);
+        }
+    }
+
+    /// Tick without letting the gamepak prefetch unit make progress: used for
+    /// accesses that occupy the cartridge bus.
+    #[inline(always)]
+    fn tick_rom(&mut self, n: u32) {
+        self.cycles += n as u64;
+        self.pending_cycles += n;
+    }
+
+    fn prefetch_run(&mut self, cycles: u32) {
+        let mut c = cycles;
+        while c > 0 {
+            if self.pf_count >= 8 {
+                self.pf_active = false;
+                return;
+            }
+            if self.pf_countdown > c {
+                self.pf_countdown -= c;
+                return;
+            }
+            c -= self.pf_countdown;
+            self.pf_count += 1;
+            let next = self.pf_head.wrapping_add(self.pf_count * 2);
+            self.pf_countdown = self.ws_s16[(next >> 24) as usize & 0xF];
+        }
+    }
+
+    #[inline(always)]
+    fn pf_restart(&mut self, addr: u32) {
+        self.pf_head = addr;
+        self.pf_count = 0;
+        self.pf_countdown = self.ws_s16[(addr >> 24) as usize & 0xF];
+        self.pf_active = true;
+    }
+
+    /// Instruction fetch of one halfword, honouring the prefetch buffer.
+    pub fn code_fetch16(&mut self, addr: u32, seq: bool) -> u16 {
+        let region = (addr >> 24) & 0xF;
+        if !self.prefetch_enabled || !(8..=13).contains(&region) {
+            self.pf_active = false;
+            let t = self.access_time(addr, 2, seq);
+            self.tick_rom(t);
+            return self.load16(addr);
+        }
+        if self.pf_head == addr {
+            if self.pf_count > 0 {
+                self.pf_count -= 1;
+                self.pf_head = addr.wrapping_add(2);
+                self.pf_active = true;
+                if self.pf_count == 0 {
+                    self.pf_countdown = self.ws_s16[(self.pf_head >> 24) as usize & 0xF];
+                }
+                self.tick_rom(1);
+                return self.load16(addr);
+            }
+            if self.pf_active {
+                let c = self.pf_countdown.max(1);
+                self.tick_rom(c);
+                self.pf_head = addr.wrapping_add(2);
+                self.pf_countdown = self.ws_s16[(self.pf_head >> 24) as usize & 0xF];
+                return self.load16(addr);
+            }
+        }
+        let t = self.access_time(addr, 2, seq);
+        self.tick_rom(t);
+        self.pf_restart(addr.wrapping_add(2));
+        self.load16(addr)
+    }
+
+    pub fn code_fetch32(&mut self, addr: u32, seq: bool) -> u32 {
+        let region = (addr >> 24) & 0xF;
+        if !self.prefetch_enabled || !(8..=13).contains(&region) {
+            self.pf_active = false;
+            let t = self.access_time(addr, 4, seq);
+            self.tick_rom(t);
+            return self.load32(addr);
+        }
+        let lo = self.code_fetch16(addr, seq) as u32;
+        let hi = self.code_fetch16(addr.wrapping_add(2), true) as u32;
+        lo | (hi << 16)
     }
 
     /// Internal (I) cycles: the bus is idle, so the next opcode fetch cannot be
@@ -240,39 +341,55 @@ impl Gba {
 
     pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
         let t = self.access_time(addr, 1, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load8(addr)
     }
     pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
         let t = self.access_time(addr, 2, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load16(addr & !1)
     }
     pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
         let t = self.access_time(addr, 4, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load32(addr & !3)
     }
     pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
         let t = self.access_time(addr, 1, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store8(addr, v);
     }
     pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
         let t = self.access_time(addr, 2, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store16(addr & !1, v);
     }
     pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
         let t = self.access_time(addr, 4, seq);
-        self.tick(t);
+        self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store32(addr & !3, v);
+    }
+
+    /// Data-side bus tick: gamepak accesses hold the cartridge bus, so the
+    /// prefetch unit makes no progress (and its in-flight fetch restarts).
+    #[inline(always)]
+    fn bus_tick(&mut self, addr: u32, n: u32) {
+        let region = (addr >> 24) & 0xF;
+        if (8..=13).contains(&region) {
+            self.tick_rom(n);
+            if self.pf_active && self.pf_count < 8 {
+                let next = self.pf_head.wrapping_add(self.pf_count * 2);
+                self.pf_countdown = self.ws_s16[(next >> 24) as usize & 0xF];
+            }
+        } else {
+            self.tick(n);
+        }
     }
 
     pub fn load8(&mut self, addr: u32) -> u8 {

@@ -28,9 +28,8 @@ impl Gba {
         if self.cpu.cpsr & FLAG_T != 0 {
             let pc = self.cpu.r[15] & !1;
             self.cpu.cur_pc = pc;
-            let t = self.access_time(pc, 2, self.cpu.next_seq);
-            self.tick(t);
-            let op = self.load16(pc);
+            let seq = self.cpu.next_seq;
+            let op = self.code_fetch16(pc, seq);
             self.cpu.next_seq = true;
             self.open_bus = (op as u32) | ((op as u32) << 16);
             self.cpu.r[15] = pc.wrapping_add(4);
@@ -42,9 +41,8 @@ impl Gba {
         } else {
             let pc = self.cpu.r[15] & !3;
             self.cpu.cur_pc = pc;
-            let t = self.access_time(pc, 4, self.cpu.next_seq);
-            self.tick(t);
-            let op = self.load32(pc);
+            let seq = self.cpu.next_seq;
+            let op = self.code_fetch32(pc, seq);
             self.cpu.next_seq = true;
             self.open_bus = op;
             self.cpu.r[15] = pc.wrapping_add(8);

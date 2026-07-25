@@ -1,6 +1,9 @@
 use crate::cpu::*;
 use crate::gba::{Gba, CYCLES_PER_LINE, HDRAW_CYCLES};
 
+/// Extra cycles the reference emulator spends dispatching an IRQ.
+pub const IRQ_DISPATCH_DELAY: u32 = 6;
+
 impl Gba {
     pub fn run_frame(&mut self) {
         self.frame_done = false;
@@ -79,11 +82,16 @@ impl Gba {
     pub fn check_irq(&mut self) {
         if self.ime && (self.cpu.cpsr & FLAG_I) == 0 && (self.ie & self.iff) != 0 {
             let lr = self.cpu.r[15].wrapping_add(4);
+            self.tick(IRQ_DISPATCH_DELAY);
             self.exception(0x18, MODE_IRQ, lr);
         }
     }
 
     pub fn exception(&mut self, vector: u32, mode: u32, lr: u32) {
+        // pipeline refill at the vector address
+        let a = self.access_time(vector, 4, false);
+        let b = self.access_time(vector + 4, 4, true);
+        self.tick(a + b);
         let old = self.cpu.cpsr;
         self.cpu.set_mode(mode);
         self.cpu.spsr = old;
@@ -91,7 +99,7 @@ impl Gba {
         self.cpu.cpsr |= FLAG_I;
         self.cpu.cpsr &= !FLAG_T;
         self.cpu.r[15] = vector;
-        self.cpu.next_seq = false;
+        self.cpu.next_seq = true;
         self.cpu.branched = true;
     }
 

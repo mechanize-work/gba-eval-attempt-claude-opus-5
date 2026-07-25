@@ -33,7 +33,7 @@ main:
     orr     r0, r0, #0x10000
     mov     r2, #0                 @ k
     mov     r3, #0                 @ k mod 251
-
+    b       20f
 2:  mov     r4, r3
     add     r4, r4, #1
     add     r5, r3, #1
@@ -88,8 +88,8 @@ main:
     blo     7b
 
     add     r3, r0, #0
-    mov     r4, #45
-    orr     r4, r4, #12288
+    mov     r4, #40
+    orr     r4, r4, #12544
     strh    r4, [r3, #0]
     mov     r4, #100
     orr     r4, r4, #32768
@@ -102,7 +102,7 @@ main:
     orr     r1, r1, #0
     strh    r1, [r12]
     mov     r1, #0
-    orr     r1, r1, #61440
+    orr     r1, r1, #1792
     strh    r1, [r12, #0x4C]       @ MOSAIC
     mov     r1, #0
     orr     r1, r1, #0

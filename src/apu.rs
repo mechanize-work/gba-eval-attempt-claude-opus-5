@@ -1,5 +1,7 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
+pub const MAX_PAIRS: usize = 2048;
+
 const DUTY: [[u8; 8]; 4] = [
     [0, 0, 0, 0, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 1],
@@ -559,6 +561,11 @@ impl Apu {
         let ro = (ro - bias) << 5;
         self.buffer.push(lo.clamp(-32768, 32767) as i16);
         self.buffer.push(ro.clamp(-32768, 32767) as i16);
+        // Reference emulator exposes a 2048-pair audio ring; older samples are lost.
+        if self.buffer.len() > MAX_PAIRS * 2 {
+            let excess = self.buffer.len() - MAX_PAIRS * 2;
+            self.buffer.drain(0..excess);
+        }
     }
 
     // ---- register access ----

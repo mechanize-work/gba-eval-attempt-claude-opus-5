@@ -47,8 +47,18 @@ fn main() {
         return;
     }
     if std::env::var("REGS").is_ok() {
+        if let Ok(w) = std::env::var("WATCHADDR") {
+            g.watch_addr = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
+        }
         for _ in 0..steps {
             run_frame();
+        }
+        if g.watch_addr != 0 {
+            let n = g.watch_log.len();
+            println!("watch writes: {}", n);
+            for (c, pc, v) in g.watch_log.iter().skip(n.saturating_sub(30)) {
+                println!("  cyc={} (f{:.3}) pc={:08X} val={:02X}", c, *c as f64 / 280896.0, pc, v);
+            }
         }
         let p = &g.ppu;
         println!("DISPCNT={:04X} DISPSTAT={:04X}", p.dispcnt, p.dispstat);

@@ -5,6 +5,7 @@ use crate::save::Save;
 
 pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 960;
+pub const PRERUN_FRAMES: u32 = 5;
 
 #[derive(Clone, Copy, Default)]
 pub struct Timer {
@@ -73,6 +74,8 @@ pub struct Gba {
     pub prefetch_addr: u32,
     pub last_code_region: u32,
     pub pending_cycles: u32,
+    pub watch_addr: u32,
+    pub watch_log: Vec<(u64, u32, u8)>,
 }
 
 const REGION_CYCLES_16: [u32; 16] = [1, 1, 3, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1];
@@ -116,6 +119,8 @@ impl Gba {
             prefetch_addr: 0,
             last_code_region: 0,
             pending_cycles: 0,
+            watch_addr: 0,
+            watch_log: Vec::new(),
         };
         g.update_waitstates();
         g
@@ -155,6 +160,14 @@ impl Gba {
         // Start executing the BIOS from 0
         self.cpu.r[15] = 0;
         self.cpu.cpsr = MODE_SVC | FLAG_I | FLAG_F;
+
+        // The reference emulator advances 5 frames between power-on and the
+        // first frame the host observes; match that so frame N lines up.
+        if self.rom_len > 0 {
+            for _ in 0..PRERUN_FRAMES {
+                self.run_frame();
+            }
+        }
     }
 
     pub fn update_waitstates(&mut self) {

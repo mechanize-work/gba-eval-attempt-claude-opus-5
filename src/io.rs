@@ -91,6 +91,11 @@ impl Gba {
 
     pub fn io_write8(&mut self, addr: u32, v: u8) {
         let r = addr & 0xFFFF;
+        if self.watch_addr != 0 && (addr | 1) == (self.watch_addr | 1) {
+            let c = self.cycles;
+            let pc = self.cpu.cur_pc;
+            self.watch_log.push((c, pc, v));
+        }
         let reg = if r >= 0x800 { 0x800 | (r & 3) } else { r };
         match reg {
             0x000 => self.ppu.dispcnt = (self.ppu.dispcnt & 0xFF00) | v as u16,

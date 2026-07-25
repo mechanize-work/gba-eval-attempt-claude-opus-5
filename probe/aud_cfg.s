@@ -36,9 +36,15 @@ main:
     mov     r1, #0
     strh    r1, [r4, #0]
     mov     r1, #128
-    orr     r1, r1, #9984
+    orr     r1, r1, #61440
     strh    r1, [r4, #2]
-    mov     r1, #0
-    orr     r1, r1, #33792
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r1, #240
+    orr     r1, r1, #34560
     strh    r1, [r4, #4]
 99: b       99b

@@ -18,6 +18,12 @@ for part in spec.split(','):
     if not part:
         continue
     lhs, val = part.split('=')
+    if lhs.startswith('nop'):
+        fr = 0
+        if '@' in lhs:
+            fr = int(lhs.split('@')[1])
+        writes.append(('nop', fr, int(val, 0)))
+        continue
     frame = 0
     if '@' in lhs:
         lhs, f = lhs.split('@')
@@ -93,6 +99,9 @@ for f in frames:
         prev = f
     for off, wf, val in writes:
         if wf == f:
-            body += emit_write(off, val)
+            if off == 'nop':
+                body += ['    mov     r0, r0'] * val
+            else:
+                body += emit_write(off, val)
 
 open('/task/probe/aud_cfg.s', 'w').write(HDR + '\n'.join(body) + FOOTER)

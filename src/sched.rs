@@ -356,11 +356,7 @@ impl Gba {
             } else {
                 return;
             };
-            if self.apu.fifo[fifo].count <= 16 {
-                self.dma[ch].running = true;
-                self.dma[ch].count = 4;
-                self.dma_active = true;
-            }
+            let _ = fifo;
         }
     }
 

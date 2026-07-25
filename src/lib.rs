@@ -14,6 +14,9 @@ pub static BIOS_STUB: &[u8] = include_bytes!("../spec/gba_bios_stub.bin");
 
 static mut SYS: Option<Box<Gba>> = None;
 static mut AUDIO_DRAINED: bool = false;
+/// Keys latched by the host; the reference applies them from the frame after
+/// the call, so they are committed at the end of emu_run_frame.
+static mut PENDING_KEYS: u32 = 0;
 
 #[allow(static_mut_refs)]
 fn sys() -> &'static mut Gba {
@@ -46,6 +49,9 @@ pub extern "C" fn emu_load_rom(len: i32) -> i32 {
     if len <= 0 {
         return 0;
     }
+    unsafe {
+        PENDING_KEYS = 0;
+    }
     let g = sys();
     let len = (len as usize).min(g.rom.len());
     g.rom_len = len;
@@ -69,14 +75,18 @@ pub extern "C" fn emu_load_rom(len: i32) -> i32 {
 #[no_mangle]
 pub extern "C" fn emu_reset() -> i32 {
     let g = sys();
+    unsafe {
+        PENDING_KEYS = 0;
+    }
     g.reset();
     1
 }
 
 #[no_mangle]
 pub extern "C" fn emu_set_keys(k: u32) {
-    let g = sys();
-    g.set_keys(k);
+    unsafe {
+        PENDING_KEYS = k;
+    }
 }
 
 #[no_mangle]
@@ -89,6 +99,10 @@ pub extern "C" fn emu_run_frame() {
         }
     }
     g.run_frame();
+    let pending = unsafe { PENDING_KEYS };
+    if pending != g.keys as u32 {
+        g.set_keys(pending);
+    }
 }
 
 #[no_mangle]

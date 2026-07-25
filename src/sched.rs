@@ -2,7 +2,9 @@ use crate::cpu::*;
 use crate::gba::{Gba, CYCLES_PER_LINE, FRAME_CYCLES, HDRAW_CYCLES};
 
 /// Extra cycles the reference emulator spends dispatching an IRQ.
-pub const IRQ_DISPATCH_DELAY: u32 = 6;
+pub const IRQ_DISPATCH_DELAY: u32 = 16;
+/// The reference raises the hblank IF bit slightly after the hblank flag.
+pub const HBLANK_IRQ_DELAY: u64 = 8;
 
 impl Gba {
     pub fn run_frame(&mut self) {
@@ -94,9 +96,9 @@ impl Gba {
     }
 
     #[inline]
-    pub fn raise_irq_delayed(&mut self, bit: u16) {
+    pub fn raise_irq_delayed(&mut self, bit: u16, delay: u64) {
         if self.delayed_if == 0 {
-            self.delayed_at = self.cycles + crate::gba::TIMER_IRQ_DELAY;
+            self.delayed_at = self.cycles + delay;
         }
         self.delayed_if |= 1 << bit;
     }
@@ -157,7 +159,7 @@ impl Gba {
         let vc = self.ppu.vcount;
         self.ppu.dispstat |= 0x0002;
         if self.ppu.dispstat & 0x0010 != 0 {
-            self.raise_irq(1);
+            self.raise_irq_delayed(1, HBLANK_IRQ_DELAY);
         }
         if vc < 160 {
             self.dma_trigger(2);
@@ -250,7 +252,7 @@ impl Gba {
             }
             if overflows > 0 {
                 if self.timers[i].control & 0x40 != 0 {
-                    self.raise_irq_delayed(3 + i as u16);
+                    self.raise_irq_delayed(3 + i as u16, crate::gba::TIMER_IRQ_DELAY);
                 }
                 self.fifo_timer_overflow(i, overflows);
             }

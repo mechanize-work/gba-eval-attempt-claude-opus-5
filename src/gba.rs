@@ -10,7 +10,7 @@ pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
 pub const TIMER_START_DELAY: u32 = 2;
 /// Cycles between a timer overflow and its IF bit becoming visible.
-pub const TIMER_IRQ_DELAY: u64 = 8;
+pub const TIMER_IRQ_DELAY: u64 = 0;
 /// Frame boundary offset: chosen so the host-visible frame ends at the same
 /// point the reference emulator uses (start of vblank, minus a small lead).
 pub const FRAME_BOUNDARY_LEAD: u32 = 1024;

@@ -16,11 +16,10 @@ main:
     orr     r1, r1, #3
     strh    r1, [r0]
 
-    @ clear VRAM
     mov     r1, #0x06000000
     mov     r2, #0
-    mov     r3, #0x4B00
-1:  str     r2, [r1], #4
+    mov     r3, #0x240
+1:  strh    r2, [r1], #2
     subs    r3, r3, #1
     bne     1b
 

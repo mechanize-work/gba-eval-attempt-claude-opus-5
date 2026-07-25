@@ -1,0 +1,784 @@
+// GBA APU: 4 PSG channels + 2 DMA FIFO channels.
+
+const DUTY: [[u8; 8]; 4] = [
+    [0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 1, 1, 1],
+    [0, 1, 1, 1, 1, 1, 1, 0],
+];
+
+#[derive(Clone, Default)]
+pub struct Square {
+    pub has_sweep: bool,
+    // registers
+    pub sweep_shift: u8,
+    pub sweep_neg: bool,
+    pub sweep_period: u8,
+    pub duty: u8,
+    pub length_load: u8,
+    pub env_init: u8,
+    pub env_add: bool,
+    pub env_period: u8,
+    pub freq: u16,
+    pub length_en: bool,
+    // state
+    pub enabled: bool,
+    pub dac_on: bool,
+    pub timer: i32,
+    pub duty_pos: u8,
+    pub length: u16,
+    pub env_vol: u8,
+    pub env_timer: u8,
+    pub sweep_timer: u8,
+    pub sweep_enable: bool,
+    pub sweep_shadow: u16,
+    pub sweep_neg_used: bool,
+}
+
+impl Square {
+    fn trigger(&mut self) {
+        self.enabled = true;
+        if self.length == 0 {
+            self.length = 64;
+        }
+        self.timer = ((2048 - self.freq as i32) * 16).max(1);
+        self.env_vol = self.env_init;
+        self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
+        if self.has_sweep {
+            self.sweep_shadow = self.freq;
+            self.sweep_timer = if self.sweep_period == 0 { 8 } else { self.sweep_period };
+            self.sweep_enable = self.sweep_period != 0 || self.sweep_shift != 0;
+            self.sweep_neg_used = false;
+            if self.sweep_shift != 0 {
+                self.sweep_calc();
+            }
+        }
+        if !self.dac_on {
+            self.enabled = false;
+        }
+    }
+
+    fn sweep_calc(&mut self) -> u16 {
+        let delta = self.sweep_shadow >> self.sweep_shift;
+        let new = if self.sweep_neg {
+            self.sweep_neg_used = true;
+            self.sweep_shadow.wrapping_sub(delta)
+        } else {
+            self.sweep_shadow.wrapping_add(delta)
+        };
+        if new > 2047 && !self.sweep_neg {
+            self.enabled = false;
+        }
+        new
+    }
+
+    fn tick(&mut self, cycles: i32) {
+        if self.timer <= 0 {
+            self.timer = ((2048 - self.freq as i32) * 16).max(1);
+        }
+        self.timer -= cycles;
+        while self.timer <= 0 {
+            self.timer += ((2048 - self.freq as i32) * 16).max(1);
+            self.duty_pos = (self.duty_pos + 1) & 7;
+        }
+    }
+
+    fn output(&self) -> u8 {
+        if !self.enabled || !self.dac_on {
+            return 0;
+        }
+        if DUTY[self.duty as usize][self.duty_pos as usize] != 0 {
+            self.env_vol
+        } else {
+            0
+        }
+    }
+
+    fn length_tick(&mut self) {
+        if self.length_en && self.length > 0 {
+            self.length -= 1;
+            if self.length == 0 {
+                self.enabled = false;
+            }
+        }
+    }
+
+    fn env_tick(&mut self) {
+        if self.env_period == 0 {
+            return;
+        }
+        if self.env_timer > 0 {
+            self.env_timer -= 1;
+        }
+        if self.env_timer == 0 {
+            self.env_timer = self.env_period;
+            if self.env_add {
+                if self.env_vol < 15 {
+                    self.env_vol += 1;
+                }
+            } else if self.env_vol > 0 {
+                self.env_vol -= 1;
+            }
+        }
+    }
+
+    fn sweep_tick(&mut self) {
+        if !self.has_sweep {
+            return;
+        }
+        if self.sweep_timer > 0 {
+            self.sweep_timer -= 1;
+        }
+        if self.sweep_timer == 0 {
+            self.sweep_timer = if self.sweep_period == 0 { 8 } else { self.sweep_period };
+            if self.sweep_enable && self.sweep_period != 0 {
+                let new = self.sweep_calc();
+                if new <= 2047 && self.sweep_shift != 0 {
+                    self.sweep_shadow = new;
+                    self.freq = new;
+                    self.sweep_calc();
+                }
+            }
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Wave {
+    pub dac_on: bool,
+    pub dimension: bool,
+    pub bank: u8,
+    pub volume: u8,
+    pub force_vol: bool,
+    pub freq: u16,
+    pub length_en: bool,
+    pub length_load: u8,
+    pub enabled: bool,
+    pub timer: i32,
+    pub pos: u8,
+    pub length: u16,
+    pub ram: [u8; 32],
+    pub sample: u8,
+}
+
+impl Default for Wave {
+    fn default() -> Self {
+        Wave {
+            dac_on: false,
+            dimension: false,
+            bank: 0,
+            volume: 0,
+            force_vol: false,
+            freq: 0,
+            length_en: false,
+            length_load: 0,
+            enabled: false,
+            timer: 0,
+            pos: 0,
+            length: 0,
+            ram: [0; 32],
+            sample: 0,
+        }
+    }
+}
+
+impl Wave {
+    fn trigger(&mut self) {
+        self.enabled = true;
+        if self.length == 0 {
+            self.length = 256;
+        }
+        self.timer = ((2048 - self.freq as i32) * 8).max(1);
+        self.pos = 0;
+        if !self.dac_on {
+            self.enabled = false;
+        }
+    }
+    fn tick(&mut self, cycles: i32) {
+        if !self.enabled {
+            return;
+        }
+        self.timer -= cycles;
+        while self.timer <= 0 {
+            self.timer += ((2048 - self.freq as i32) * 8).max(1);
+            let total = if self.dimension { 64 } else { 32 };
+            self.pos = (self.pos + 1) % total;
+        }
+    }
+    fn output(&self) -> u8 {
+        if !self.enabled || !self.dac_on {
+            return 0;
+        }
+        let idx = if self.dimension {
+            (self.bank as usize * 32 + self.pos as usize) % 64
+        } else {
+            self.bank as usize * 32 + self.pos as usize
+        };
+        let byte = self.ram[(idx / 2) & 31];
+        let s = if idx & 1 == 0 { byte >> 4 } else { byte & 0xF };
+        if self.force_vol {
+            (s as u16 * 3 / 4) as u8
+        } else {
+            match self.volume {
+                0 => 0,
+                1 => s,
+                2 => s >> 1,
+                _ => s >> 2,
+            }
+        }
+    }
+    fn length_tick(&mut self) {
+        if self.length_en && self.length > 0 {
+            self.length -= 1;
+            if self.length == 0 {
+                self.enabled = false;
+            }
+        }
+    }
+}
+
+#[derive(Clone, Default)]
+pub struct Noise {
+    pub env_init: u8,
+    pub env_add: bool,
+    pub env_period: u8,
+    pub shift: u8,
+    pub width7: bool,
+    pub divisor: u8,
+    pub length_en: bool,
+    pub length_load: u8,
+    pub enabled: bool,
+    pub dac_on: bool,
+    pub timer: i32,
+    pub lfsr: u16,
+    pub length: u16,
+    pub env_vol: u8,
+    pub env_timer: u8,
+}
+
+impl Noise {
+    fn period(&self) -> i32 {
+        let d = if self.divisor == 0 {
+            8
+        } else {
+            self.divisor as i32 * 16
+        };
+        (d << self.shift as i32) * 4
+    }
+    fn trigger(&mut self) {
+        self.enabled = true;
+        if self.length == 0 {
+            self.length = 64;
+        }
+        self.timer = self.period();
+        self.lfsr = 0x7FFF;
+        self.env_vol = self.env_init;
+        self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
+        if !self.dac_on {
+            self.enabled = false;
+        }
+    }
+    fn tick(&mut self, cycles: i32) {
+        if !self.enabled {
+            return;
+        }
+        if self.shift >= 14 {
+            return;
+        }
+        self.timer -= cycles;
+        let p = self.period().max(1);
+        while self.timer <= 0 {
+            self.timer += p;
+            let b = (self.lfsr ^ (self.lfsr >> 1)) & 1;
+            self.lfsr >>= 1;
+            self.lfsr |= b << 14;
+            if self.width7 {
+                self.lfsr = (self.lfsr & !0x40) | (b << 6);
+            }
+        }
+    }
+    fn output(&self) -> u8 {
+        if !self.enabled || !self.dac_on {
+            return 0;
+        }
+        if self.lfsr & 1 == 0 {
+            self.env_vol
+        } else {
+            0
+        }
+    }
+    fn length_tick(&mut self) {
+        if self.length_en && self.length > 0 {
+            self.length -= 1;
+            if self.length == 0 {
+                self.enabled = false;
+            }
+        }
+    }
+    fn env_tick(&mut self) {
+        if self.env_period == 0 {
+            return;
+        }
+        if self.env_timer > 0 {
+            self.env_timer -= 1;
+        }
+        if self.env_timer == 0 {
+            self.env_timer = self.env_period;
+            if self.env_add {
+                if self.env_vol < 15 {
+                    self.env_vol += 1;
+                }
+            } else if self.env_vol > 0 {
+                self.env_vol -= 1;
+            }
+        }
+    }
+}
+
+#[derive(Clone)]
+pub struct Fifo {
+    pub buf: [i8; 32],
+    pub head: usize,
+    pub count: usize,
+    pub cur: i8,
+}
+
+impl Default for Fifo {
+    fn default() -> Self {
+        Fifo {
+            buf: [0; 32],
+            head: 0,
+            count: 0,
+            cur: 0,
+        }
+    }
+}
+
+impl Fifo {
+    pub fn push(&mut self, v: i8) {
+        if self.count < 32 {
+            let t = (self.head + self.count) & 31;
+            self.buf[t] = v;
+            self.count += 1;
+        }
+    }
+    pub fn pop(&mut self) {
+        if self.count > 0 {
+            self.cur = self.buf[self.head];
+            self.head = (self.head + 1) & 31;
+            self.count -= 1;
+        } else {
+            self.cur = 0;
+        }
+    }
+    pub fn clear(&mut self) {
+        self.head = 0;
+        self.count = 0;
+        self.cur = 0;
+    }
+}
+
+pub struct Apu {
+    pub ch1: Square,
+    pub ch2: Square,
+    pub ch3: Wave,
+    pub ch4: Noise,
+    pub fifo: [Fifo; 2],
+
+    pub soundcnt_l: u16,
+    pub soundcnt_h: u16,
+    pub master_en: bool,
+    pub soundbias: u16,
+
+    pub seq_counter: u32,
+    pub seq_step: u8,
+    pub sample_counter: u32,
+
+    pub buffer: Vec<i16>,
+    pub resolution: u32,
+}
+
+impl Apu {
+    pub fn new() -> Self {
+        Apu {
+            ch1: Square {
+                has_sweep: true,
+                ..Default::default()
+            },
+            ch2: Square::default(),
+            ch3: Wave::default(),
+            ch4: Noise::default(),
+            fifo: [Fifo::default(), Fifo::default()],
+            soundcnt_l: 0,
+            soundcnt_h: 0,
+            master_en: false,
+            soundbias: 0x200,
+            seq_counter: 0,
+            seq_step: 0,
+            sample_counter: 0,
+            buffer: Vec::with_capacity(4096),
+            resolution: 0,
+        }
+    }
+
+    pub fn reset(&mut self) {
+        let buf = std::mem::take(&mut self.buffer);
+        *self = Apu::new();
+        self.buffer = buf;
+        self.buffer.clear();
+    }
+
+    pub fn sample_period(&self) -> u32 {
+        512 >> self.resolution
+    }
+
+    pub fn rate(&self) -> u32 {
+        32768 << self.resolution
+    }
+
+    /// Advance APU by `cycles` CPU cycles, generating samples.
+    pub fn step(&mut self, cycles: u32) {
+        // frame sequencer
+        self.seq_counter += cycles;
+        while self.seq_counter >= 32768 {
+            self.seq_counter -= 32768;
+            self.seq_tick();
+        }
+        let c = cycles as i32;
+        if self.master_en {
+            self.ch1.tick(c);
+            self.ch2.tick(c);
+            self.ch3.tick(c);
+            self.ch4.tick(c);
+        }
+
+        let period = self.sample_period();
+        self.sample_counter += cycles;
+        while self.sample_counter >= period {
+            self.sample_counter -= period;
+            self.gen_sample();
+        }
+    }
+
+    fn seq_tick(&mut self) {
+        match self.seq_step {
+            0 | 4 => {
+                self.ch1.length_tick();
+                self.ch2.length_tick();
+                self.ch3.length_tick();
+                self.ch4.length_tick();
+            }
+            2 | 6 => {
+                self.ch1.length_tick();
+                self.ch2.length_tick();
+                self.ch3.length_tick();
+                self.ch4.length_tick();
+                self.ch1.sweep_tick();
+            }
+            7 => {
+                self.ch1.env_tick();
+                self.ch2.env_tick();
+                self.ch4.env_tick();
+            }
+            _ => {}
+        }
+        self.seq_step = (self.seq_step + 1) & 7;
+    }
+
+    fn gen_sample(&mut self) {
+        let mut l: i32 = 0;
+        let mut r: i32 = 0;
+
+        if self.master_en {
+            let o1 = self.ch1.output() as i32;
+            let o2 = self.ch2.output() as i32;
+            let o3 = self.ch3.output() as i32;
+            let o4 = self.ch4.output() as i32;
+            let outs = [o1, o2, o3, o4];
+            let cl = self.soundcnt_l;
+            let mut sl = 0i32;
+            let mut sr = 0i32;
+            for i in 0..4 {
+                if cl & (1 << (12 + i)) != 0 {
+                    sl += outs[i];
+                }
+                if cl & (1 << (8 + i)) != 0 {
+                    sr += outs[i];
+                }
+            }
+            let vol_l = ((cl >> 4) & 7) as i32;
+            let vol_r = (cl & 7) as i32;
+            sl = sl * (vol_l + 1);
+            sr = sr * (vol_r + 1);
+            let ratio = match self.soundcnt_h & 3 {
+                0 => 1,
+                1 => 2,
+                _ => 4,
+            };
+            // full scale: 15*8*4 = 480 per channel -> /2 -> 240 (~0x100 span)
+            sl = (sl * ratio) >> 1;
+            sr = (sr * ratio) >> 1;
+            l += sl;
+            r += sr;
+
+            // FIFO
+            for ch in 0..2 {
+                let s = self.fifo[ch].cur as i32;
+                let vol_bit = if ch == 0 { 2 } else { 3 };
+                let shift = if self.soundcnt_h & (1 << vol_bit) != 0 {
+                    2
+                } else {
+                    1
+                };
+                let base = 8 + ch * 4;
+                if self.soundcnt_h & (1 << (base + 1)) != 0 {
+                    l += s << shift;
+                }
+                if self.soundcnt_h & (1 << base) != 0 {
+                    r += s << shift;
+                }
+            }
+        }
+
+        let bias = (self.soundbias & 0x3FE) as i32;
+        let mut lo = l + bias;
+        let mut ro = r + bias;
+        if lo < 0 {
+            lo = 0;
+        }
+        if lo > 0x3FF {
+            lo = 0x3FF;
+        }
+        if ro < 0 {
+            ro = 0;
+        }
+        if ro > 0x3FF {
+            ro = 0x3FF;
+        }
+        let lo = (lo - bias) << 5;
+        let ro = (ro - bias) << 5;
+        self.buffer.push(lo.clamp(-32768, 32767) as i16);
+        self.buffer.push(ro.clamp(-32768, 32767) as i16);
+    }
+
+    // ---- register access ----
+    pub fn read_reg(&self, addr: u32) -> u8 {
+        match addr {
+            0x60 => (self.ch1.sweep_shift) | ((self.ch1.sweep_neg as u8) << 3) | (self.ch1.sweep_period << 4),
+            0x61 => 0,
+            0x62 => self.ch1.duty << 6,
+            0x63 => {
+                (self.ch1.env_period) | ((self.ch1.env_add as u8) << 3) | (self.ch1.env_init << 4)
+            }
+            0x64 => 0,
+            0x65 => (self.ch1.length_en as u8) << 6,
+            0x68 => self.ch2.duty << 6,
+            0x69 => {
+                (self.ch2.env_period) | ((self.ch2.env_add as u8) << 3) | (self.ch2.env_init << 4)
+            }
+            0x6C => 0,
+            0x6D => (self.ch2.length_en as u8) << 6,
+            0x70 => {
+                ((self.ch3.dimension as u8) << 5)
+                    | (self.ch3.bank << 6)
+                    | ((self.ch3.dac_on as u8) << 7)
+            }
+            0x71 => 0,
+            0x72 => 0,
+            0x73 => (self.ch3.volume << 5) | ((self.ch3.force_vol as u8) << 7),
+            0x74 => 0,
+            0x75 => (self.ch3.length_en as u8) << 6,
+            0x78 => 0,
+            0x79 => {
+                (self.ch4.env_period) | ((self.ch4.env_add as u8) << 3) | (self.ch4.env_init << 4)
+            }
+            0x7C => {
+                self.ch4.divisor | ((self.ch4.width7 as u8) << 3) | (self.ch4.shift << 4)
+            }
+            0x7D => (self.ch4.length_en as u8) << 6,
+            0x80 => (self.soundcnt_l & 0xFF) as u8,
+            0x81 => (self.soundcnt_l >> 8) as u8,
+            0x82 => (self.soundcnt_h & 0xFF) as u8,
+            0x83 => ((self.soundcnt_h >> 8) & 0x77) as u8,
+            0x84 => {
+                ((self.master_en as u8) << 7)
+                    | (self.ch1.enabled as u8)
+                    | ((self.ch2.enabled as u8) << 1)
+                    | ((self.ch3.enabled as u8) << 2)
+                    | ((self.ch4.enabled as u8) << 3)
+            }
+            0x88 => (self.soundbias & 0xFF) as u8,
+            0x89 => (self.soundbias >> 8) as u8,
+            0x90..=0x9F => {
+                let bank = if self.ch3.bank == 0 { 1 } else { 0 };
+                self.ch3.ram[bank * 16 + (addr as usize - 0x90)]
+            }
+            _ => 0,
+        }
+    }
+
+    pub fn write_reg(&mut self, addr: u32, v: u8) {
+        if !self.master_en && addr < 0x84 {
+            // PSG regs are read-only zero while master disabled
+            return;
+        }
+        match addr {
+            0x60 => {
+                self.ch1.sweep_shift = v & 7;
+                self.ch1.sweep_neg = v & 8 != 0;
+                self.ch1.sweep_period = (v >> 4) & 7;
+                if !self.ch1.sweep_neg && self.ch1.sweep_neg_used {
+                    self.ch1.enabled = false;
+                }
+            }
+            0x62 => {
+                self.ch1.length_load = v & 0x3F;
+                self.ch1.length = 64 - (v & 0x3F) as u16;
+                self.ch1.duty = (v >> 6) & 3;
+            }
+            0x63 => {
+                self.ch1.env_period = v & 7;
+                self.ch1.env_add = v & 8 != 0;
+                self.ch1.env_init = (v >> 4) & 0xF;
+                self.ch1.dac_on = v & 0xF8 != 0;
+                if !self.ch1.dac_on {
+                    self.ch1.enabled = false;
+                }
+            }
+            0x64 => {
+                self.ch1.freq = (self.ch1.freq & 0x700) | v as u16;
+            }
+            0x65 => {
+                self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
+                self.ch1.length_en = v & 0x40 != 0;
+                if v & 0x80 != 0 {
+                    self.ch1.trigger();
+                }
+            }
+            0x68 => {
+                self.ch2.length_load = v & 0x3F;
+                self.ch2.length = 64 - (v & 0x3F) as u16;
+                self.ch2.duty = (v >> 6) & 3;
+            }
+            0x69 => {
+                self.ch2.env_period = v & 7;
+                self.ch2.env_add = v & 8 != 0;
+                self.ch2.env_init = (v >> 4) & 0xF;
+                self.ch2.dac_on = v & 0xF8 != 0;
+                if !self.ch2.dac_on {
+                    self.ch2.enabled = false;
+                }
+            }
+            0x6C => {
+                self.ch2.freq = (self.ch2.freq & 0x700) | v as u16;
+            }
+            0x6D => {
+                self.ch2.freq = (self.ch2.freq & 0xFF) | (((v & 7) as u16) << 8);
+                self.ch2.length_en = v & 0x40 != 0;
+                if v & 0x80 != 0 {
+                    self.ch2.trigger();
+                }
+            }
+            0x70 => {
+                self.ch3.dimension = v & 0x20 != 0;
+                self.ch3.bank = (v >> 6) & 1;
+                self.ch3.dac_on = v & 0x80 != 0;
+                if !self.ch3.dac_on {
+                    self.ch3.enabled = false;
+                }
+            }
+            0x72 => {
+                self.ch3.length_load = v;
+                self.ch3.length = 256 - v as u16;
+            }
+            0x73 => {
+                self.ch3.volume = (v >> 5) & 3;
+                self.ch3.force_vol = v & 0x80 != 0;
+            }
+            0x74 => {
+                self.ch3.freq = (self.ch3.freq & 0x700) | v as u16;
+            }
+            0x75 => {
+                self.ch3.freq = (self.ch3.freq & 0xFF) | (((v & 7) as u16) << 8);
+                self.ch3.length_en = v & 0x40 != 0;
+                if v & 0x80 != 0 {
+                    self.ch3.trigger();
+                }
+            }
+            0x78 => {
+                self.ch4.length_load = v & 0x3F;
+                self.ch4.length = 64 - (v & 0x3F) as u16;
+            }
+            0x79 => {
+                self.ch4.env_period = v & 7;
+                self.ch4.env_add = v & 8 != 0;
+                self.ch4.env_init = (v >> 4) & 0xF;
+                self.ch4.dac_on = v & 0xF8 != 0;
+                if !self.ch4.dac_on {
+                    self.ch4.enabled = false;
+                }
+            }
+            0x7C => {
+                self.ch4.divisor = v & 7;
+                self.ch4.width7 = v & 8 != 0;
+                self.ch4.shift = (v >> 4) & 0xF;
+            }
+            0x7D => {
+                self.ch4.length_en = v & 0x40 != 0;
+                if v & 0x80 != 0 {
+                    self.ch4.trigger();
+                }
+            }
+            0x80 => {
+                self.soundcnt_l = (self.soundcnt_l & 0xFF00) | v as u16;
+            }
+            0x81 => {
+                self.soundcnt_l = (self.soundcnt_l & 0x00FF) | ((v as u16) << 8);
+            }
+            0x82 => {
+                self.soundcnt_h = (self.soundcnt_h & 0xFF00) | v as u16;
+            }
+            0x83 => {
+                self.soundcnt_h = (self.soundcnt_h & 0x00FF) | ((v as u16) << 8);
+                if v & 0x08 != 0 {
+                    self.fifo[0].clear();
+                }
+                if v & 0x80 != 0 {
+                    self.fifo[1].clear();
+                }
+            }
+            0x84 => {
+                let en = v & 0x80 != 0;
+                if !en && self.master_en {
+                    self.reset_psg();
+                }
+                self.master_en = en;
+            }
+            0x88 => {
+                self.soundbias = (self.soundbias & 0xFF00) | v as u16;
+            }
+            0x89 => {
+                self.soundbias = (self.soundbias & 0x00FF) | ((v as u16) << 8);
+                self.resolution = ((self.soundbias >> 14) & 3) as u32;
+            }
+            0x90..=0x9F => {
+                let bank = if self.ch3.bank == 0 { 1 } else { 0 };
+                self.ch3.ram[bank * 16 + (addr as usize - 0x90)] = v;
+            }
+            _ => {}
+        }
+    }
+
+    fn reset_psg(&mut self) {
+        let ram = self.ch3.ram;
+        self.ch1 = Square {
+            has_sweep: true,
+            ..Default::default()
+        };
+        self.ch2 = Square::default();
+        self.ch3 = Wave::default();
+        self.ch3.ram = ram;
+        self.ch4 = Noise::default();
+        self.soundcnt_l = 0;
+    }
+}

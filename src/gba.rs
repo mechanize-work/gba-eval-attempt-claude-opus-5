@@ -1,0 +1,501 @@
+use crate::apu::Apu;
+use crate::cpu::*;
+use crate::ppu::Ppu;
+use crate::save::Save;
+
+pub const CYCLES_PER_LINE: u32 = 1232;
+pub const HDRAW_CYCLES: u32 = 960;
+
+#[derive(Clone, Copy, Default)]
+pub struct Timer {
+    pub reload: u16,
+    pub counter: u16,
+    pub control: u16,
+    pub enabled: bool,
+    pub prescaler: u32,
+    pub sub: u32,
+    pub start_delay: u32,
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Dma {
+    pub sad: u32,
+    pub dad: u32,
+    pub cnt: u16,
+    pub ctrl: u16,
+    pub src: u32,
+    pub dst: u32,
+    pub count: u32,
+    pub running: bool,
+    pub first: bool,
+}
+
+pub struct Gba {
+    pub cpu: Cpu,
+    pub ppu: Ppu,
+    pub apu: Apu,
+    pub bios: Box<[u8]>,
+    pub ewram: Box<[u8]>,
+    pub iwram: Box<[u8]>,
+    pub rom: Box<[u8]>,
+    pub rom_len: usize,
+    pub rom_mask: usize,
+    pub save: Save,
+
+    pub cycles: u64,
+    pub keys: u16, // active-high from ABI
+    pub keycnt: u16,
+    pub ie: u16,
+    pub iff: u16,
+    pub ime: bool,
+    pub waitcnt: u16,
+    pub postflg: u8,
+
+    pub timers: [Timer; 4],
+    pub dma: [Dma; 4],
+    pub dma_active: bool,
+
+    pub open_bus: u32,
+    pub bios_last: u32,
+
+    pub ppu_cyc: u32,
+    pub hblank_flagged: bool,
+    pub frame_done: bool,
+
+    // wait state tables indexed by addr>>24
+    ws_n16: [u32; 16],
+    ws_s16: [u32; 16],
+    ws_n32: [u32; 16],
+    ws_s32: [u32; 16],
+
+    pub prefetch_enabled: bool,
+    pub prefetch_count: u32,
+    pub prefetch_addr: u32,
+    pub last_code_region: u32,
+    pub pending_cycles: u32,
+}
+
+const REGION_CYCLES_16: [u32; 16] = [1, 1, 3, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1];
+const REGION_CYCLES_32: [u32; 16] = [1, 1, 6, 1, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 1];
+
+impl Gba {
+    pub fn new() -> Self {
+        let mut g = Gba {
+            cpu: Cpu::new(),
+            ppu: Ppu::new(),
+            apu: Apu::new(),
+            bios: vec![0u8; 16 * 1024].into_boxed_slice(),
+            ewram: vec![0u8; 256 * 1024].into_boxed_slice(),
+            iwram: vec![0u8; 32 * 1024].into_boxed_slice(),
+            rom: vec![0u8; 32 * 1024 * 1024].into_boxed_slice(),
+            rom_len: 0,
+            rom_mask: 0x01FF_FFFF,
+            save: Save::new(),
+            cycles: 0,
+            keys: 0,
+            keycnt: 0,
+            ie: 0,
+            iff: 0,
+            ime: false,
+            waitcnt: 0,
+            postflg: 0,
+            timers: [Timer::default(); 4],
+            dma: [Dma::default(); 4],
+            dma_active: false,
+            open_bus: 0,
+            bios_last: 0xE129F000,
+            ppu_cyc: 0,
+            hblank_flagged: false,
+            frame_done: false,
+            ws_n16: [1; 16],
+            ws_s16: [1; 16],
+            ws_n32: [1; 16],
+            ws_s32: [1; 16],
+            prefetch_enabled: false,
+            prefetch_count: 0,
+            prefetch_addr: 0,
+            last_code_region: 0,
+            pending_cycles: 0,
+        };
+        g.update_waitstates();
+        g
+    }
+
+    pub fn reset(&mut self) {
+        self.cpu = Cpu::new();
+        self.ppu.reset();
+        self.apu.reset();
+        for b in self.ewram.iter_mut() {
+            *b = 0;
+        }
+        for b in self.iwram.iter_mut() {
+            *b = 0;
+        }
+        self.cycles = 0;
+        self.keycnt = 0;
+        self.ie = 0;
+        self.iff = 0;
+        self.ime = false;
+        self.waitcnt = 0;
+        self.postflg = 0;
+        self.timers = [Timer::default(); 4];
+        for t in self.timers.iter_mut() {
+            t.prescaler = 1;
+        }
+        self.dma = [Dma::default(); 4];
+        self.dma_active = false;
+        self.open_bus = 0;
+        self.ppu_cyc = 0;
+        self.hblank_flagged = false;
+        self.frame_done = false;
+        self.prefetch_count = 0;
+        self.update_waitstates();
+        self.save.reset();
+
+        // Start executing the BIOS from 0
+        self.cpu.r[15] = 0;
+        self.cpu.cpsr = MODE_SVC | FLAG_I | FLAG_F;
+    }
+
+    pub fn update_waitstates(&mut self) {
+        let w = self.waitcnt;
+        let sram_w = [4u32, 3, 2, 8][(w & 3) as usize];
+        let ws0n = [4u32, 3, 2, 8][((w >> 2) & 3) as usize];
+        let ws0s = if (w >> 4) & 1 != 0 { 1 } else { 2 };
+        let ws1n = [4u32, 3, 2, 8][((w >> 5) & 3) as usize];
+        let ws1s = if (w >> 7) & 1 != 0 { 1 } else { 4 };
+        let ws2n = [4u32, 3, 2, 8][((w >> 8) & 3) as usize];
+        let ws2s = if (w >> 10) & 1 != 0 { 1 } else { 8 };
+        self.prefetch_enabled = (w >> 14) & 1 != 0;
+
+        for i in 0..16 {
+            self.ws_n16[i] = REGION_CYCLES_16[i];
+            self.ws_s16[i] = REGION_CYCLES_16[i];
+            self.ws_n32[i] = REGION_CYCLES_32[i];
+            self.ws_s32[i] = REGION_CYCLES_32[i];
+        }
+        let set = |t: &mut Gba, lo: usize, hi: usize, n: u32, s: u32| {
+            for i in lo..=hi {
+                t.ws_n16[i] = 1 + n;
+                t.ws_s16[i] = 1 + s;
+                t.ws_n32[i] = 2 + n + s;
+                t.ws_s32[i] = 2 + s + s;
+            }
+        };
+        set(self, 8, 9, ws0n, ws0s);
+        set(self, 10, 11, ws1n, ws1s);
+        set(self, 12, 13, ws2n, ws2s);
+        self.ws_n16[14] = 1 + sram_w;
+        self.ws_s16[14] = 1 + sram_w;
+        self.ws_n32[14] = 1 + sram_w;
+        self.ws_s32[14] = 1 + sram_w;
+        self.ws_n16[15] = 1 + sram_w;
+        self.ws_s16[15] = 1 + sram_w;
+        self.ws_n32[15] = 1 + sram_w;
+        self.ws_s32[15] = 1 + sram_w;
+    }
+
+    #[inline(always)]
+    pub fn tick(&mut self, n: u32) {
+        self.cycles += n as u64;
+        self.pending_cycles += n;
+    }
+
+    // ------------- memory access -------------
+
+    #[inline(always)]
+    pub fn access_time(&self, addr: u32, width: u32, seq: bool) -> u32 {
+        let r = (addr >> 24) as usize & 0xF;
+        match (width, seq) {
+            (4, false) => self.ws_n32[r],
+            (4, true) => self.ws_s32[r],
+            (_, false) => self.ws_n16[r],
+            (_, true) => self.ws_s16[r],
+        }
+    }
+
+    pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
+        let t = self.access_time(addr, 1, seq);
+        self.tick(t);
+        self.load8(addr)
+    }
+    pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
+        let t = self.access_time(addr, 2, seq);
+        self.tick(t);
+        self.load16(addr & !1)
+    }
+    pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
+        let t = self.access_time(addr, 4, seq);
+        self.tick(t);
+        self.load32(addr & !3)
+    }
+    pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
+        let t = self.access_time(addr, 1, seq);
+        self.tick(t);
+        self.store8(addr, v);
+    }
+    pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
+        let t = self.access_time(addr, 2, seq);
+        self.tick(t);
+        self.store16(addr & !1, v);
+    }
+    pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
+        let t = self.access_time(addr, 4, seq);
+        self.tick(t);
+        self.store32(addr & !3, v);
+    }
+
+    pub fn load8(&mut self, addr: u32) -> u8 {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            0 => {
+                if addr < 0x4000 {
+                    if self.cpu.r[15] < 0x4000 {
+                        self.bios[addr as usize]
+                    } else {
+                        (self.bios_last >> ((addr & 3) * 8)) as u8
+                    }
+                } else {
+                    self.open_bus_byte(addr)
+                }
+            }
+            2 => self.ewram[(addr as usize) & 0x3FFFF],
+            3 => self.iwram[(addr as usize) & 0x7FFF],
+            4 => self.io_read8(addr),
+            5 => self.ppu.pram[(addr as usize) & 0x3FF],
+            6 => self.ppu.vram[vram_off(addr)],
+            7 => self.ppu.oam[(addr as usize) & 0x3FF],
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    return self.save.eeprom_read_bit();
+                }
+                let off = (addr as usize) & self.rom_mask;
+                if off < self.rom_len {
+                    self.rom[off]
+                } else {
+                    let a = addr >> 1;
+                    ((a >> ((addr & 1) * 8)) & 0xFF) as u8
+                }
+            }
+            14 | 15 => self.save.read(addr),
+            _ => self.open_bus_byte(addr),
+        }
+    }
+
+    pub fn load16(&mut self, addr: u32) -> u16 {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            0 => {
+                if addr < 0x4000 {
+                    if self.cpu.r[15] < 0x4000 {
+                        u16::from_le_bytes([self.bios[addr as usize], self.bios[addr as usize + 1]])
+                    } else {
+                        (self.bios_last >> ((addr & 2) * 8)) as u16
+                    }
+                } else {
+                    self.open_bus_half(addr)
+                }
+            }
+            2 => rd16(&self.ewram, (addr as usize) & 0x3FFFF),
+            3 => rd16(&self.iwram, (addr as usize) & 0x7FFF),
+            4 => {
+                let lo = self.io_read8(addr) as u16;
+                let hi = self.io_read8(addr + 1) as u16;
+                lo | (hi << 8)
+            }
+            5 => rd16(&self.ppu.pram, (addr as usize) & 0x3FF),
+            6 => rd16(&self.ppu.vram, vram_off(addr)),
+            7 => rd16(&self.ppu.oam, (addr as usize) & 0x3FF),
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    return self.save.eeprom_read_bit() as u16;
+                }
+                let off = (addr as usize) & self.rom_mask;
+                if off + 1 < self.rom_len {
+                    rd16(&self.rom, off)
+                } else {
+                    ((addr >> 1) & 0xFFFF) as u16
+                }
+            }
+            14 | 15 => {
+                let b = self.save.read(addr) as u16;
+                b | (b << 8)
+            }
+            _ => self.open_bus_half(addr),
+        }
+    }
+
+    pub fn load32(&mut self, addr: u32) -> u32 {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            0 => {
+                if addr < 0x4000 {
+                    if self.cpu.r[15] < 0x4000 {
+                        let v = rd32(&self.bios, addr as usize);
+                        self.bios_last = v;
+                        v
+                    } else {
+                        self.bios_last
+                    }
+                } else {
+                    self.open_bus
+                }
+            }
+            2 => rd32(&self.ewram, (addr as usize) & 0x3FFFF),
+            3 => rd32(&self.iwram, (addr as usize) & 0x7FFF),
+            4 => {
+                let lo = self.load16(addr) as u32;
+                let hi = self.load16(addr + 2) as u32;
+                lo | (hi << 16)
+            }
+            5 => rd32(&self.ppu.pram, (addr as usize) & 0x3FF),
+            6 => rd32(&self.ppu.vram, vram_off(addr)),
+            7 => rd32(&self.ppu.oam, (addr as usize) & 0x3FF),
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    return self.save.eeprom_read_bit() as u32;
+                }
+                let off = (addr as usize) & self.rom_mask;
+                if off + 3 < self.rom_len {
+                    rd32(&self.rom, off)
+                } else {
+                    let a = addr >> 1;
+                    (a & 0xFFFF) | (((a + 1) & 0xFFFF) << 16)
+                }
+            }
+            14 | 15 => {
+                let b = self.save.read(addr) as u32;
+                b | (b << 8) | (b << 16) | (b << 24)
+            }
+            _ => self.open_bus,
+        }
+    }
+
+    fn open_bus_byte(&self, addr: u32) -> u8 {
+        (self.open_bus >> ((addr & 3) * 8)) as u8
+    }
+    fn open_bus_half(&self, addr: u32) -> u16 {
+        (self.open_bus >> ((addr & 2) * 8)) as u16
+    }
+
+    pub fn store8(&mut self, addr: u32, v: u8) {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            2 => self.ewram[(addr as usize) & 0x3FFFF] = v,
+            3 => self.iwram[(addr as usize) & 0x7FFF] = v,
+            4 => self.io_write8(addr, v),
+            5 => {
+                // 8-bit writes to PRAM write both bytes of the halfword
+                let off = (addr as usize) & 0x3FE;
+                self.ppu.pram[off] = v;
+                self.ppu.pram[off + 1] = v;
+            }
+            6 => {
+                let off = vram_off(addr) & !1;
+                let limit = if (self.ppu.dispcnt & 7) >= 3 {
+                    0x14000
+                } else {
+                    0x10000
+                };
+                if off < limit {
+                    self.ppu.vram[off] = v;
+                    self.ppu.vram[off + 1] = v;
+                }
+            }
+            7 => { /* 8-bit writes to OAM ignored */ }
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    self.save.eeprom_write_bit(v & 1);
+                }
+            }
+            14 | 15 => self.save.write(addr, v),
+            _ => {}
+        }
+    }
+
+    pub fn store16(&mut self, addr: u32, v: u16) {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            2 => wr16(&mut self.ewram, (addr as usize) & 0x3FFFF, v),
+            3 => wr16(&mut self.iwram, (addr as usize) & 0x7FFF, v),
+            4 => self.io_write16(addr, v),
+            5 => wr16(&mut self.ppu.pram, (addr as usize) & 0x3FF, v),
+            6 => wr16(&mut self.ppu.vram, vram_off(addr), v),
+            7 => wr16(&mut self.ppu.oam, (addr as usize) & 0x3FF, v),
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    self.save.eeprom_write_bit((v & 1) as u8);
+                }
+            }
+            14 | 15 => self.save.write(addr, v as u8),
+            _ => {}
+        }
+    }
+
+    pub fn store32(&mut self, addr: u32, v: u32) {
+        let region = (addr >> 24) & 0xF;
+        match region {
+            2 => wr32(&mut self.ewram, (addr as usize) & 0x3FFFF, v),
+            3 => wr32(&mut self.iwram, (addr as usize) & 0x7FFF, v),
+            4 => {
+                if (0x0400_00A0..0x0400_00A8).contains(&addr) {
+                    let ch = if addr < 0x0400_00A4 { 0 } else { 1 };
+                    for i in 0..4 {
+                        self.apu.fifo[ch].push((v >> (i * 8)) as u8 as i8);
+                    }
+                    return;
+                }
+                self.io_write16(addr, v as u16);
+                self.io_write16(addr + 2, (v >> 16) as u16);
+            }
+            5 => wr32(&mut self.ppu.pram, (addr as usize) & 0x3FF, v),
+            6 => wr32(&mut self.ppu.vram, vram_off(addr), v),
+            7 => wr32(&mut self.ppu.oam, (addr as usize) & 0x3FF, v),
+            8..=13 => {
+                if self.save.is_eeprom() && self.eeprom_region(addr) {
+                    self.save.eeprom_write_bit((v & 1) as u8);
+                }
+            }
+            14 | 15 => self.save.write(addr, v as u8),
+            _ => {}
+        }
+    }
+
+    fn eeprom_region(&self, addr: u32) -> bool {
+        // EEPROM is at 0x0D000000..0x0DFFFFFF (or the top 256 bytes for large ROMs)
+        if addr >> 24 != 0x0D {
+            return false;
+        }
+        true
+    }
+}
+
+#[inline(always)]
+pub fn vram_off(addr: u32) -> usize {
+    let mut a = (addr as usize) & 0x1FFFF;
+    if a >= 0x18000 {
+        a -= 0x8000;
+    }
+    a
+}
+
+#[inline(always)]
+fn rd16(m: &[u8], o: usize) -> u16 {
+    u16::from_le_bytes([m[o], m[o + 1]])
+}
+#[inline(always)]
+fn rd32(m: &[u8], o: usize) -> u32 {
+    u32::from_le_bytes([m[o], m[o + 1], m[o + 2], m[o + 3]])
+}
+#[inline(always)]
+fn wr16(m: &mut [u8], o: usize, v: u16) {
+    m[o] = v as u8;
+    m[o + 1] = (v >> 8) as u8;
+}
+#[inline(always)]
+fn wr32(m: &mut [u8], o: usize, v: u32) {
+    m[o] = v as u8;
+    m[o + 1] = (v >> 8) as u8;
+    m[o + 2] = (v >> 16) as u8;
+    m[o + 3] = (v >> 24) as u8;
+}

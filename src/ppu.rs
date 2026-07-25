@@ -1,0 +1,970 @@
+// GBA PPU: modes 0-5, sprites, windows, mosaic, blending.
+
+pub const WIDTH: usize = 240;
+pub const HEIGHT: usize = 160;
+
+pub const CYCLES_PER_LINE: u32 = 1232;
+pub const HDRAW_CYCLES: u32 = 960;
+pub const LINES_TOTAL: u16 = 228;
+
+#[inline(always)]
+pub fn rgb555_to_rgba(c: u16) -> u32 {
+    let r = (c & 0x1F) as u32;
+    let g = ((c >> 5) & 0x1F) as u32;
+    let b = ((c >> 10) & 0x1F) as u32;
+    let r8 = (r << 3) | (r >> 2);
+    let g8 = (g << 3) | (g >> 2);
+    let b8 = (b << 3) | (b >> 2);
+    0xFF00_0000 | (b8 << 16) | (g8 << 8) | r8
+}
+
+// Layer ids for blending
+const LAYER_BG0: u8 = 0;
+const LAYER_OBJ: u8 = 4;
+const LAYER_BD: u8 = 5;
+
+#[derive(Clone, Copy, Default)]
+pub struct ObjPixel {
+    pub color: u16, // 15-bit color, bit15 = opaque
+    pub prio: u8,
+    pub semi: bool,
+}
+
+pub struct Ppu {
+    pub vram: Box<[u8]>,
+    pub pram: Box<[u8]>,
+    pub oam: Box<[u8]>,
+
+    pub dispcnt: u16,
+    pub green_swap: u16,
+    pub dispstat: u16,
+    pub vcount: u16,
+    pub bgcnt: [u16; 4],
+    pub bghofs: [u16; 4],
+    pub bgvofs: [u16; 4],
+    pub bgpa: [i16; 2],
+    pub bgpb: [i16; 2],
+    pub bgpc: [i16; 2],
+    pub bgpd: [i16; 2],
+    pub bgx_ref: [i32; 2],
+    pub bgy_ref: [i32; 2],
+    pub bgx: [i32; 2],
+    pub bgy: [i32; 2],
+    pub win_h: [u16; 2],
+    pub win_v: [u16; 2],
+    pub winin: u16,
+    pub winout: u16,
+    pub mosaic: u16,
+    pub bldcnt: u16,
+    pub bldalpha: u16,
+    pub bldy: u16,
+
+    pub framebuffer: Box<[u32]>,
+
+    // scratch line buffers
+    bg_line: [[u16; WIDTH]; 4],
+    obj: [ObjPixel; WIDTH],
+    obj_win: [bool; WIDTH],
+    win_mask: [u8; WIDTH],
+    // mosaic bg vertical counters
+    pub mos_bg_y: [u32; 4],
+}
+
+impl Ppu {
+    pub fn new() -> Self {
+        Ppu {
+            vram: vec![0u8; 96 * 1024].into_boxed_slice(),
+            pram: vec![0u8; 1024].into_boxed_slice(),
+            oam: vec![0u8; 1024].into_boxed_slice(),
+            dispcnt: 0,
+            green_swap: 0,
+            dispstat: 0,
+            vcount: 0,
+            bgcnt: [0; 4],
+            bghofs: [0; 4],
+            bgvofs: [0; 4],
+            bgpa: [0x100; 2],
+            bgpb: [0; 2],
+            bgpc: [0; 2],
+            bgpd: [0x100; 2],
+            bgx_ref: [0; 2],
+            bgy_ref: [0; 2],
+            bgx: [0; 2],
+            bgy: [0; 2],
+            win_h: [0; 2],
+            win_v: [0; 2],
+            winin: 0,
+            winout: 0,
+            mosaic: 0,
+            bldcnt: 0,
+            bldalpha: 0,
+            bldy: 0,
+            framebuffer: vec![0xFF00_0000u32; WIDTH * HEIGHT].into_boxed_slice(),
+            bg_line: [[0; WIDTH]; 4],
+            obj: [ObjPixel::default(); WIDTH],
+            obj_win: [false; WIDTH],
+            win_mask: [0x3F; WIDTH],
+            mos_bg_y: [0; 4],
+        }
+    }
+
+    pub fn reset(&mut self) {
+        for b in self.vram.iter_mut() {
+            *b = 0;
+        }
+        for b in self.pram.iter_mut() {
+            *b = 0;
+        }
+        for b in self.oam.iter_mut() {
+            *b = 0;
+        }
+        self.dispcnt = 0x0080;
+        self.green_swap = 0;
+        self.dispstat = 0;
+        self.vcount = 0;
+        self.bgcnt = [0; 4];
+        self.bghofs = [0; 4];
+        self.bgvofs = [0; 4];
+        self.bgpa = [0x100; 2];
+        self.bgpb = [0; 2];
+        self.bgpc = [0; 2];
+        self.bgpd = [0x100; 2];
+        self.bgx_ref = [0; 2];
+        self.bgy_ref = [0; 2];
+        self.bgx = [0; 2];
+        self.bgy = [0; 2];
+        self.win_h = [0; 2];
+        self.win_v = [0; 2];
+        self.winin = 0;
+        self.winout = 0;
+        self.mosaic = 0;
+        self.bldcnt = 0;
+        self.bldalpha = 0;
+        self.bldy = 0;
+        self.mos_bg_y = [0; 4];
+        for p in self.framebuffer.iter_mut() {
+            *p = 0xFF00_0000;
+        }
+    }
+
+    #[inline(always)]
+    pub fn vram16(&self, off: usize) -> u16 {
+        u16::from_le_bytes([self.vram[off], self.vram[off + 1]])
+    }
+    #[inline(always)]
+    pub fn pram16(&self, off: usize) -> u16 {
+        u16::from_le_bytes([self.pram[off & 0x3FF], self.pram[(off & 0x3FF) + 1]])
+    }
+    #[inline(always)]
+    pub fn oam16(&self, off: usize) -> u16 {
+        u16::from_le_bytes([self.oam[off & 0x3FF], self.oam[(off & 0x3FF) + 1]])
+    }
+
+    /// Called when BGxX / BGxY written: reload internal reference point
+    pub fn reload_ref(&mut self, i: usize) {
+        self.bgx[i] = self.bgx_ref[i];
+        self.bgy[i] = self.bgy_ref[i];
+    }
+
+    pub fn advance_affine(&mut self) {
+        for i in 0..2 {
+            self.bgx[i] = self.bgx[i].wrapping_add(self.bgpb[i] as i32);
+            self.bgy[i] = self.bgy[i].wrapping_add(self.bgpd[i] as i32);
+        }
+    }
+
+    // ---------------- rendering ----------------
+
+    pub fn render_line(&mut self, line: u16) {
+        let y = line as usize;
+        if y >= HEIGHT {
+            return;
+        }
+        let forced_blank = self.dispcnt & 0x0080 != 0;
+        if forced_blank {
+            let base = y * WIDTH;
+            for x in 0..WIDTH {
+                self.framebuffer[base + x] = 0xFFFF_FFFF;
+            }
+            return;
+        }
+
+        let mode = (self.dispcnt & 7) as u32;
+
+        // reset scratch
+        for i in 0..WIDTH {
+            self.obj[i] = ObjPixel::default();
+            self.obj_win[i] = false;
+        }
+
+        let bg_enabled = [
+            self.dispcnt & 0x0100 != 0,
+            self.dispcnt & 0x0200 != 0,
+            self.dispcnt & 0x0400 != 0,
+            self.dispcnt & 0x0800 != 0,
+        ];
+        let obj_enabled = self.dispcnt & 0x1000 != 0;
+
+        let mut active: [bool; 4] = [false; 4];
+        match mode {
+            0 => {
+                for b in 0..4 {
+                    if bg_enabled[b] {
+                        self.render_text_bg(b, y);
+                        active[b] = true;
+                    }
+                }
+            }
+            1 => {
+                for b in 0..2 {
+                    if bg_enabled[b] {
+                        self.render_text_bg(b, y);
+                        active[b] = true;
+                    }
+                }
+                if bg_enabled[2] {
+                    self.render_affine_bg(2);
+                    active[2] = true;
+                }
+            }
+            2 => {
+                for b in 2..4 {
+                    if bg_enabled[b] {
+                        self.render_affine_bg(b);
+                        active[b] = true;
+                    }
+                }
+            }
+            3 => {
+                if bg_enabled[2] {
+                    self.render_bitmap_mode3();
+                    active[2] = true;
+                }
+            }
+            4 => {
+                if bg_enabled[2] {
+                    self.render_bitmap_mode4();
+                    active[2] = true;
+                }
+            }
+            5 => {
+                if bg_enabled[2] {
+                    self.render_bitmap_mode5();
+                    active[2] = true;
+                }
+            }
+            _ => {}
+        }
+
+        if obj_enabled {
+            self.render_objects(y);
+        }
+
+        self.compute_window_mask(y);
+        self.compose(y, &active);
+    }
+
+    fn compute_window_mask(&mut self, y: usize) {
+        let w0 = self.dispcnt & 0x2000 != 0;
+        let w1 = self.dispcnt & 0x4000 != 0;
+        let wo = self.dispcnt & 0x8000 != 0;
+        if !w0 && !w1 && !wo {
+            for x in 0..WIDTH {
+                self.win_mask[x] = 0x3F;
+            }
+            return;
+        }
+        let outside = (self.winout & 0x3F) as u8;
+        let objwin = ((self.winout >> 8) & 0x3F) as u8;
+        for x in 0..WIDTH {
+            self.win_mask[x] = outside;
+        }
+        // obj window
+        if wo {
+            for x in 0..WIDTH {
+                if self.obj_win[x] {
+                    self.win_mask[x] = objwin;
+                }
+            }
+        }
+        // win1 then win0 (win0 higher priority)
+        for w in (0..2).rev() {
+            let en = if w == 0 { w0 } else { w1 };
+            if !en {
+                continue;
+            }
+            let h = self.win_h[w];
+            let v = self.win_v[w];
+            let mut x1 = (h >> 8) as usize;
+            let mut x2 = (h & 0xFF) as usize;
+            let y1 = (v >> 8) as usize;
+            let y2 = (v & 0xFF) as usize;
+            if x2 > WIDTH || x1 > x2 {
+                if x1 > WIDTH {
+                    x1 = WIDTH;
+                }
+                if x2 > WIDTH {
+                    x2 = WIDTH;
+                }
+            }
+            let in_v = if y1 <= y2 {
+                y >= y1 && y < y2
+            } else {
+                y >= y1 || y < y2
+            };
+            if !in_v {
+                continue;
+            }
+            let bits = if w == 0 {
+                (self.winin & 0x3F) as u8
+            } else {
+                ((self.winin >> 8) & 0x3F) as u8
+            };
+            if x1 <= x2 {
+                for x in x1..x2 {
+                    self.win_mask[x] = bits;
+                }
+            } else {
+                for x in x1..WIDTH {
+                    self.win_mask[x] = bits;
+                }
+                for x in 0..x2 {
+                    self.win_mask[x] = bits;
+                }
+            }
+        }
+    }
+
+    fn render_text_bg(&mut self, bg: usize, y: usize) {
+        let cnt = self.bgcnt[bg];
+        let char_base = (((cnt >> 2) & 3) as usize) * 0x4000;
+        let screen_base = (((cnt >> 8) & 0x1F) as usize) * 0x800;
+        let color256 = cnt & 0x80 != 0;
+        let size = (cnt >> 14) & 3;
+        let mosaic_en = cnt & 0x40 != 0;
+
+        let (w_tiles, h_tiles) = match size {
+            0 => (32usize, 32usize),
+            1 => (64, 32),
+            2 => (32, 64),
+            _ => (64, 64),
+        };
+
+        let mut yy = y as u32 + self.bgvofs[bg] as u32;
+        if mosaic_en {
+            let my = ((self.mosaic >> 4) & 0xF) as u32 + 1;
+            let base_y = y as u32;
+            yy = (base_y - (base_y % my)) + self.bgvofs[bg] as u32;
+        }
+        let hofs = self.bghofs[bg] as u32;
+        let mos_x = if mosaic_en {
+            ((self.mosaic) & 0xF) as u32 + 1
+        } else {
+            1
+        };
+
+        let map_y = ((yy / 8) as usize) % h_tiles;
+        let tile_y = (yy % 8) as usize;
+
+        let mut last_color: u16 = 0;
+        for x in 0..WIDTH {
+            let sx = if mos_x > 1 {
+                (x as u32) - ((x as u32) % mos_x)
+            } else {
+                x as u32
+            };
+            if mos_x > 1 && (x as u32) % mos_x != 0 {
+                self.bg_line[bg][x] = last_color;
+                continue;
+            }
+            let xx = sx + hofs;
+            let map_x = ((xx / 8) as usize) % w_tiles;
+            // screen block selection
+            let mut sb = screen_base;
+            if w_tiles == 64 && map_x >= 32 {
+                sb += 0x800;
+            }
+            if h_tiles == 64 && map_y >= 32 {
+                sb += if w_tiles == 64 { 0x1000 } else { 0x800 };
+            }
+            let entry_off = sb + ((map_y % 32) * 32 + (map_x % 32)) * 2;
+            if entry_off + 1 >= 0x10000 {
+                self.bg_line[bg][x] = 0;
+                continue;
+            }
+            let entry = self.vram16(entry_off);
+            let tile = (entry & 0x3FF) as usize;
+            let hflip = entry & 0x400 != 0;
+            let vflip = entry & 0x800 != 0;
+            let pal = ((entry >> 12) & 0xF) as usize;
+
+            let ty = if vflip { 7 - tile_y } else { tile_y };
+            let tx0 = (xx % 8) as usize;
+            let tx = if hflip { 7 - tx0 } else { tx0 };
+
+            let color;
+            if color256 {
+                let off = char_base + tile * 64 + ty * 8 + tx;
+                if off >= 0x10000 {
+                    color = 0;
+                } else {
+                    let idx = self.vram[off] as usize;
+                    color = if idx == 0 {
+                        0
+                    } else {
+                        self.pram16(idx * 2) | 0x8000
+                    };
+                }
+            } else {
+                let off = char_base + tile * 32 + ty * 4 + tx / 2;
+                if off >= 0x10000 {
+                    color = 0;
+                } else {
+                    let b = self.vram[off];
+                    let idx = if tx & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
+                    color = if idx == 0 {
+                        0
+                    } else {
+                        self.pram16((pal * 16 + idx) * 2) | 0x8000
+                    };
+                }
+            }
+            last_color = color;
+            self.bg_line[bg][x] = color;
+        }
+    }
+
+    fn render_affine_bg(&mut self, bg: usize) {
+        let i = bg - 2;
+        let cnt = self.bgcnt[bg];
+        let char_base = (((cnt >> 2) & 3) as usize) * 0x4000;
+        let screen_base = (((cnt >> 8) & 0x1F) as usize) * 0x800;
+        let wrap = cnt & 0x2000 != 0;
+        let size = (cnt >> 14) & 3;
+        let mosaic_en = cnt & 0x40 != 0;
+        let n_tiles = 16usize << size; // 16,32,64,128
+        let px_size = (n_tiles * 8) as i32;
+
+        let pa = self.bgpa[i] as i32;
+        let pc = self.bgpc[i] as i32;
+        let mut cx = self.bgx[i];
+        let mut cy = self.bgy[i];
+
+        if mosaic_en {
+            let my = ((self.mosaic >> 4) & 0xF) as i32 + 1;
+            // approximate vertical mosaic for affine: step back
+            let cur = self.mos_bg_y[bg] as i32;
+            let back = cur % my;
+            cx -= pa * 0 + (self.bgpb[i] as i32) * back;
+            cy -= (self.bgpd[i] as i32) * back;
+        }
+        let mos_x = if mosaic_en {
+            (self.mosaic & 0xF) as u32 + 1
+        } else {
+            1
+        };
+
+        let mut last: u16 = 0;
+        for x in 0..WIDTH {
+            if mos_x > 1 && (x as u32) % mos_x != 0 {
+                self.bg_line[bg][x] = last;
+                cx = cx.wrapping_add(pa);
+                cy = cy.wrapping_add(pc);
+                continue;
+            }
+            let mut tx = cx >> 8;
+            let mut ty = cy >> 8;
+            cx = cx.wrapping_add(pa);
+            cy = cy.wrapping_add(pc);
+            let mut color = 0u16;
+            let inside;
+            if wrap {
+                tx = tx.rem_euclid(px_size);
+                ty = ty.rem_euclid(px_size);
+                inside = true;
+            } else {
+                inside = tx >= 0 && tx < px_size && ty >= 0 && ty < px_size;
+            }
+            if inside {
+                let map_off = screen_base + (ty as usize / 8) * n_tiles + (tx as usize / 8);
+                if map_off < 0x10000 {
+                    let tile = self.vram[map_off] as usize;
+                    let off = char_base + tile * 64 + (ty as usize % 8) * 8 + (tx as usize % 8);
+                    if off < 0x10000 {
+                        let idx = self.vram[off] as usize;
+                        if idx != 0 {
+                            color = self.pram16(idx * 2) | 0x8000;
+                        }
+                    }
+                }
+            }
+            last = color;
+            self.bg_line[bg][x] = color;
+        }
+    }
+
+    fn render_bitmap_mode3(&mut self) {
+        let y = self.vcount as usize;
+        let mosaic_en = self.bgcnt[2] & 0x40 != 0;
+        let mos_x = if mosaic_en {
+            (self.mosaic & 0xF) as u32 + 1
+        } else {
+            1
+        };
+        let pa = self.bgpa[0] as i32;
+        let pc = self.bgpc[0] as i32;
+        let mut cx = self.bgx[0];
+        let mut cy = self.bgy[0];
+        let _ = y;
+        let mut last = 0u16;
+        for x in 0..WIDTH {
+            if mos_x > 1 && (x as u32) % mos_x != 0 {
+                self.bg_line[2][x] = last;
+                cx = cx.wrapping_add(pa);
+                cy = cy.wrapping_add(pc);
+                continue;
+            }
+            let tx = cx >> 8;
+            let ty = cy >> 8;
+            cx = cx.wrapping_add(pa);
+            cy = cy.wrapping_add(pc);
+            let mut color = 0u16;
+            if tx >= 0 && tx < 240 && ty >= 0 && ty < 160 {
+                let off = ((ty as usize) * 240 + tx as usize) * 2;
+                color = self.vram16(off) | 0x8000;
+            }
+            last = color;
+            self.bg_line[2][x] = color;
+        }
+    }
+
+    fn render_bitmap_mode4(&mut self) {
+        let frame = if self.dispcnt & 0x10 != 0 { 0xA000 } else { 0 };
+        let mosaic_en = self.bgcnt[2] & 0x40 != 0;
+        let mos_x = if mosaic_en {
+            (self.mosaic & 0xF) as u32 + 1
+        } else {
+            1
+        };
+        let pa = self.bgpa[0] as i32;
+        let pc = self.bgpc[0] as i32;
+        let mut cx = self.bgx[0];
+        let mut cy = self.bgy[0];
+        let mut last = 0u16;
+        for x in 0..WIDTH {
+            if mos_x > 1 && (x as u32) % mos_x != 0 {
+                self.bg_line[2][x] = last;
+                cx = cx.wrapping_add(pa);
+                cy = cy.wrapping_add(pc);
+                continue;
+            }
+            let tx = cx >> 8;
+            let ty = cy >> 8;
+            cx = cx.wrapping_add(pa);
+            cy = cy.wrapping_add(pc);
+            let mut color = 0u16;
+            if tx >= 0 && tx < 240 && ty >= 0 && ty < 160 {
+                let idx = self.vram[frame + (ty as usize) * 240 + tx as usize] as usize;
+                if idx != 0 {
+                    color = self.pram16(idx * 2) | 0x8000;
+                }
+            }
+            last = color;
+            self.bg_line[2][x] = color;
+        }
+    }
+
+    fn render_bitmap_mode5(&mut self) {
+        let frame = if self.dispcnt & 0x10 != 0 { 0xA000 } else { 0 };
+        let mosaic_en = self.bgcnt[2] & 0x40 != 0;
+        let mos_x = if mosaic_en {
+            (self.mosaic & 0xF) as u32 + 1
+        } else {
+            1
+        };
+        let pa = self.bgpa[0] as i32;
+        let pc = self.bgpc[0] as i32;
+        let mut cx = self.bgx[0];
+        let mut cy = self.bgy[0];
+        let mut last = 0u16;
+        for x in 0..WIDTH {
+            if mos_x > 1 && (x as u32) % mos_x != 0 {
+                self.bg_line[2][x] = last;
+                cx = cx.wrapping_add(pa);
+                cy = cy.wrapping_add(pc);
+                continue;
+            }
+            let tx = cx >> 8;
+            let ty = cy >> 8;
+            cx = cx.wrapping_add(pa);
+            cy = cy.wrapping_add(pc);
+            let mut color = 0u16;
+            if tx >= 0 && tx < 160 && ty >= 0 && ty < 128 {
+                let off = frame + ((ty as usize) * 160 + tx as usize) * 2;
+                color = self.vram16(off) | 0x8000;
+            }
+            last = color;
+            self.bg_line[2][x] = color;
+        }
+    }
+
+    fn render_objects(&mut self, y: usize) {
+        let one_d = self.dispcnt & 0x40 != 0;
+        let bitmap_mode = (self.dispcnt & 7) >= 3;
+        let mos_x = (self.mosaic >> 8) & 0xF;
+        let mos_y = (self.mosaic >> 12) & 0xF;
+
+        for i in 0..128 {
+            let a0 = self.oam16(i * 8);
+            let a1 = self.oam16(i * 8 + 2);
+            let a2 = self.oam16(i * 8 + 4);
+
+            let affine = a0 & 0x100 != 0;
+            let double = a0 & 0x200 != 0;
+            if !affine && double {
+                continue; // disabled
+            }
+            let mode = (a0 >> 10) & 3; // 0 normal,1 semi,2 window,3 prohibited
+            let mosaic = a0 & 0x1000 != 0;
+            let color256 = a0 & 0x2000 != 0;
+            let shape = (a0 >> 14) & 3;
+            let size = (a1 >> 14) & 3;
+
+            let (w, h) = obj_size(shape, size);
+            if w == 0 {
+                continue;
+            }
+
+            let bw = if double { w * 2 } else { w };
+            let bh = if double { h * 2 } else { h };
+
+            let oy = (a0 & 0xFF) as i32;
+            let ox = ((a1 & 0x1FF) as i32) << 23 >> 23; // sign extend 9 bits
+
+            let mut sy = y as i32 - oy;
+            if sy < 0 {
+                sy += 256;
+            }
+            if sy < 0 || sy >= bh as i32 {
+                // also handle wrap: oy near 255
+                let sy2 = y as i32 - (oy - 256);
+                if sy2 >= 0 && sy2 < bh as i32 {
+                    sy = sy2;
+                } else {
+                    continue;
+                }
+            }
+
+            let prio = ((a2 >> 10) & 3) as u8;
+            let pal = ((a2 >> 12) & 0xF) as usize;
+            let tile_num = (a2 & 0x3FF) as usize;
+
+            let mut yy = sy;
+            if mosaic && mos_y > 0 {
+                let m = mos_y as i32 + 1;
+                let gy = y as i32;
+                let adj = gy - (gy % m);
+                yy = adj - oy;
+                if yy < 0 {
+                    yy += 256;
+                }
+                if yy < 0 || yy >= bh as i32 {
+                    yy = sy;
+                }
+            }
+
+            if affine {
+                let param = ((a1 >> 9) & 0x1F) as usize;
+                let pa = self.oam16(param * 32 + 6) as i16 as i32;
+                let pb = self.oam16(param * 32 + 14) as i16 as i32;
+                let pc = self.oam16(param * 32 + 22) as i16 as i32;
+                let pd = self.oam16(param * 32 + 30) as i16 as i32;
+
+                let hw = (bw / 2) as i32;
+                let hh = (bh / 2) as i32;
+                let iy = yy - hh;
+                for px in 0..bw as i32 {
+                    let sx = ox + px;
+                    if sx < 0 || sx >= WIDTH as i32 {
+                        continue;
+                    }
+                    let ix = px - hw;
+                    let tx = (pa * ix + pb * iy) >> 8;
+                    let ty = (pc * ix + pd * iy) >> 8;
+                    let tx = tx + (w / 2) as i32;
+                    let ty = ty + (h / 2) as i32;
+                    if tx < 0 || tx >= w as i32 || ty < 0 || ty >= h as i32 {
+                        continue;
+                    }
+                    self.plot_obj_pixel(
+                        sx as usize, tx as usize, ty as usize, w, tile_num, color256, one_d,
+                        pal, prio, mode, bitmap_mode, mosaic, mos_x,
+                    );
+                }
+            } else {
+                let hflip = a1 & 0x1000 != 0;
+                let vflip = a1 & 0x2000 != 0;
+                let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
+                for px in 0..w as i32 {
+                    let sx = ox + px;
+                    if sx < 0 || sx >= WIDTH as i32 {
+                        continue;
+                    }
+                    let tx0 = if hflip { w as i32 - 1 - px } else { px };
+                    self.plot_obj_pixel(
+                        sx as usize, tx0 as usize, ty0 as usize, w, tile_num, color256, one_d,
+                        pal, prio, mode, bitmap_mode, mosaic, mos_x,
+                    );
+                }
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    #[inline]
+    fn plot_obj_pixel(
+        &mut self,
+        sx: usize,
+        tx: usize,
+        ty: usize,
+        w: usize,
+        tile_num: usize,
+        color256: bool,
+        one_d: bool,
+        pal: usize,
+        prio: u8,
+        mode: u16,
+        bitmap_mode: bool,
+        mosaic: bool,
+        mos_x: u16,
+    ) {
+        // mosaic horizontal handled by snapping sx source
+        let _ = mosaic;
+        let _ = mos_x;
+        let tile_x = tx / 8;
+        let tile_y = ty / 8;
+        let in_x = tx % 8;
+        let in_y = ty % 8;
+
+        let base = 0x10000usize;
+        let idx;
+        if color256 {
+            let tn = tile_num & !1;
+            let t = if one_d {
+                tn + tile_y * (w / 8) * 2
+            } else {
+                tn + tile_y * 32
+            } + tile_x * 2;
+            let off = base + (t & 0x3FF) * 32 + in_y * 8 + in_x;
+            if off >= 0x18000 {
+                return;
+            }
+            if bitmap_mode && off < 0x14000 {
+                return;
+            }
+            idx = self.vram[off] as usize;
+            if idx == 0 {
+                return;
+            }
+        } else {
+            let t = if one_d {
+                tile_num + tile_y * (w / 8)
+            } else {
+                tile_num + tile_y * 32
+            } + tile_x;
+            let off = base + (t & 0x3FF) * 32 + in_y * 4 + in_x / 2;
+            if off >= 0x18000 {
+                return;
+            }
+            if bitmap_mode && off < 0x14000 {
+                return;
+            }
+            let b = self.vram[off];
+            let v = if in_x & 1 == 0 { b & 0xF } else { b >> 4 } as usize;
+            if v == 0 {
+                return;
+            }
+            idx = pal * 16 + v;
+        }
+
+        if mode == 2 {
+            self.obj_win[sx] = true;
+            return;
+        }
+        let existing = self.obj[sx];
+        if existing.color & 0x8000 != 0 && existing.prio <= prio {
+            return;
+        }
+        let color = if color256 {
+            self.pram16(0x200 + idx * 2)
+        } else {
+            self.pram16(0x200 + idx * 2)
+        };
+        self.obj[sx] = ObjPixel {
+            color: color | 0x8000,
+            prio,
+            semi: mode == 1,
+        };
+    }
+
+    fn compose(&mut self, y: usize, active: &[bool; 4]) {
+        let backdrop = self.pram16(0);
+        let bldcnt = self.bldcnt;
+        let blend_mode = (bldcnt >> 6) & 3;
+        let eva = (self.bldalpha & 0x1F).min(16) as u32;
+        let evb = ((self.bldalpha >> 8) & 0x1F).min(16) as u32;
+        let evy = (self.bldy & 0x1F).min(16) as u32;
+
+        let base = y * WIDTH;
+        for x in 0..WIDTH {
+            let wm = self.win_mask[x];
+            // find top two layers
+            let mut top_color = backdrop;
+            let mut top_layer = LAYER_BD;
+            let mut sec_color = backdrop;
+            let mut sec_layer = LAYER_BD;
+            let mut found = 0;
+
+            'outer: for prio in 0..4u8 {
+                // OBJ first at this priority
+                let o = self.obj[x];
+                if o.color & 0x8000 != 0 && o.prio == prio && (wm & 0x10) != 0 {
+                    if found == 0 {
+                        top_color = o.color & 0x7FFF;
+                        top_layer = LAYER_OBJ;
+                        found = 1;
+                    } else {
+                        sec_color = o.color & 0x7FFF;
+                        sec_layer = LAYER_OBJ;
+                        found = 2;
+                        break 'outer;
+                    }
+                }
+                for bg in 0..4usize {
+                    if !active[bg] {
+                        continue;
+                    }
+                    if (wm & (1 << bg)) == 0 {
+                        continue;
+                    }
+                    if (self.bgcnt[bg] & 3) as u8 != prio {
+                        continue;
+                    }
+                    let c = self.bg_line[bg][x];
+                    if c & 0x8000 == 0 {
+                        continue;
+                    }
+                    if found == 0 {
+                        top_color = c & 0x7FFF;
+                        top_layer = LAYER_BG0 + bg as u8;
+                        found = 1;
+                    } else {
+                        sec_color = c & 0x7FFF;
+                        sec_layer = LAYER_BG0 + bg as u8;
+                        found = 2;
+                        break 'outer;
+                    }
+                }
+            }
+            let _ = sec_layer;
+
+            let obj_semi = top_layer == LAYER_OBJ && self.obj[x].semi;
+            let win_blend_ok = (wm & 0x20) != 0;
+
+            let first_target = (bldcnt & (1 << top_layer)) != 0;
+            let second_target = if found >= 2 {
+                (bldcnt & (1 << (8 + sec_layer as u16))) != 0
+            } else {
+                (bldcnt & (1 << (8 + LAYER_BD as u16))) != 0
+            };
+            let sec_c = if found >= 2 { sec_color } else { backdrop };
+
+            let out;
+            if obj_semi && second_target && win_blend_ok && found >= 1 {
+                out = blend_alpha(top_color, sec_c, eva, evb);
+            } else if win_blend_ok && blend_mode != 0 && first_target {
+                match blend_mode {
+                    1 => {
+                        if second_target {
+                            out = blend_alpha(top_color, sec_c, eva, evb);
+                        } else {
+                            out = top_color;
+                        }
+                    }
+                    2 => out = brighten(top_color, evy),
+                    _ => out = darken(top_color, evy),
+                }
+            } else {
+                out = top_color;
+            }
+            self.framebuffer[base + x] = rgb555_to_rgba(out);
+        }
+
+        if self.green_swap & 1 != 0 {
+            let mut x = 0;
+            while x + 1 < WIDTH {
+                let a = self.framebuffer[base + x];
+                let b = self.framebuffer[base + x + 1];
+                let ga = a & 0x0000_FF00;
+                let gb = b & 0x0000_FF00;
+                self.framebuffer[base + x] = (a & !0x0000_FF00) | gb;
+                self.framebuffer[base + x + 1] = (b & !0x0000_FF00) | ga;
+                x += 2;
+            }
+        }
+    }
+}
+
+#[inline]
+fn blend_alpha(a: u16, b: u16, eva: u32, evb: u32) -> u16 {
+    let ar = (a & 0x1F) as u32;
+    let ag = ((a >> 5) & 0x1F) as u32;
+    let ab = ((a >> 10) & 0x1F) as u32;
+    let br = (b & 0x1F) as u32;
+    let bg = ((b >> 5) & 0x1F) as u32;
+    let bb = ((b >> 10) & 0x1F) as u32;
+    let r = ((ar * eva + br * evb) >> 4).min(31);
+    let g = ((ag * eva + bg * evb) >> 4).min(31);
+    let bl = ((ab * eva + bb * evb) >> 4).min(31);
+    (r | (g << 5) | (bl << 10)) as u16
+}
+
+#[inline]
+fn brighten(a: u16, evy: u32) -> u16 {
+    let ar = (a & 0x1F) as u32;
+    let ag = ((a >> 5) & 0x1F) as u32;
+    let ab = ((a >> 10) & 0x1F) as u32;
+    let r = ar + (((31 - ar) * evy) >> 4);
+    let g = ag + (((31 - ag) * evy) >> 4);
+    let b = ab + (((31 - ab) * evy) >> 4);
+    (r | (g << 5) | (b << 10)) as u16
+}
+
+#[inline]
+fn darken(a: u16, evy: u32) -> u16 {
+    let ar = (a & 0x1F) as u32;
+    let ag = ((a >> 5) & 0x1F) as u32;
+    let ab = ((a >> 10) & 0x1F) as u32;
+    let r = ar - ((ar * evy) >> 4);
+    let g = ag - ((ag * evy) >> 4);
+    let b = ab - ((ab * evy) >> 4);
+    (r | (g << 5) | (b << 10)) as u16
+}
+
+pub fn obj_size(shape: u16, size: u16) -> (usize, usize) {
+    match (shape, size) {
+        (0, 0) => (8, 8),
+        (0, 1) => (16, 16),
+        (0, 2) => (32, 32),
+        (0, 3) => (64, 64),
+        (1, 0) => (16, 8),
+        (1, 1) => (32, 8),
+        (1, 2) => (32, 16),
+        (1, 3) => (64, 32),
+        (2, 0) => (8, 16),
+        (2, 1) => (8, 32),
+        (2, 2) => (16, 32),
+        (2, 3) => (32, 64),
+        _ => (0, 0),
+    }
+}

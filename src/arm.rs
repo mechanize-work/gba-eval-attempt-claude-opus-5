@@ -28,6 +28,22 @@ impl Gba {
     }
 
     pub fn cpu_step(&mut self) {
+        // The BIOS drives its prefetched opcode onto the bus, which is what
+        // code outside the BIOS sees when it reads the BIOS region.
+        let pc_now = self.cpu.r[15];
+        let in_bios = pc_now < 0x4000;
+        if in_bios {
+            self.bios_last = crate::gba::rd32(&self.bios, (pc_now.wrapping_add(8) & 0x3FFC) as usize);
+            self.was_in_bios = true;
+        } else if self.was_in_bios {
+            self.was_in_bios = false;
+            if !self.booted {
+                // The stub's boot tail differs from a real BIOS; hardware leaves
+                // the last opcode of the real boot sequence on the bus.
+                self.booted = true;
+                self.bios_last = 0xE129_F000;
+            }
+        }
         if self.cpu.cpsr & FLAG_T != 0 {
             let pc = self.cpu.r[15] & !1;
             self.cpu.cur_pc = pc;

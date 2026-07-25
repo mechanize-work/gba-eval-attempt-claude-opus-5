@@ -30,9 +30,10 @@ main:
     mov     r0, #0x04000000
     mov     r1, #8                  @ vblank irq enable in DISPSTAT
     strh    r1, [r0, #4]
+    add     r3, r0, #0x200
     mov     r1, #1
-    strh    r1, [r0, #0x200]        @ IE = vblank
-    strh    r1, [r0, #0x208]        @ IME = 1
+    strh    r1, [r3]                @ IE = vblank
+    strh    r1, [r3, #8]            @ IME = 1
     @ enable irqs in cpsr
     mrs     r0, cpsr
     bic     r0, r0, #0x80
@@ -58,8 +59,9 @@ handler:
     mov     r0, #0
     ldr     r10, [r0]
     mov     r0, #0x04000000
+    add     r3, r0, #0x200
     mov     r1, #1
-    strh    r1, [r0, #0x202]
+    strh    r1, [r3, #2]
     mov     r1, #0x03000000
     orr     r1, r1, #0x7F00
     orr     r1, r1, #0xF8

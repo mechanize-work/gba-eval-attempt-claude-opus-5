@@ -78,6 +78,10 @@ fn main() {
     if let Some(d) = &dump_frames {
         std::fs::create_dir_all(d).ok();
     }
+    if let Ok(w) = std::env::var("WATCH") {
+        let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
+        state().watch_addr = a;
+    }
 
     let mut audio: Vec<i16> = Vec::new();
     let mut ev = 0;
@@ -107,6 +111,12 @@ fn main() {
                 let path = format!("{}/frame_{:05}.ppm", d, f);
                 std::fs::write(path, out).unwrap();
             }
+        }
+    }
+
+    if std::env::var("WATCH").is_ok() {
+        for (c, pcvc, v) in state().watch_log.iter() {
+            eprintln!("cyc={} vcount={} pc={:06X} val={:04X}", c, pcvc >> 24, pcvc & 0xFF_FFFF, v);
         }
     }
 

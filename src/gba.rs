@@ -67,6 +67,8 @@ pub struct Gba {
 
     pub open_bus: u32,
     pub bios_last: u32,
+    pub was_in_bios: bool,
+    pub booted: bool,
 
     pub ppu_cyc: u32,
     /// cycles elapsed in the current output frame (independent of PPU lines)
@@ -126,6 +128,8 @@ impl Gba {
             dma_active: false,
             open_bus: 0,
             bios_last: 0xE129F000,
+            was_in_bios: true,
+            booted: false,
             ppu_cyc: 0,
             frame_ctr: 0,
             hblank_flagged: false,
@@ -533,14 +537,12 @@ impl Gba {
             0 => {
                 if addr < 0x4000 {
                     if self.cpu.r[15] < 0x4000 {
-                        let v = rd32(&self.bios, addr as usize);
-                        self.bios_last = v;
-                        v
+                        rd32(&self.bios, addr as usize)
                     } else {
                         self.bios_last
                     }
                 } else {
-                    self.open_bus
+                    self.open_bus_word()
                 }
             }
             2 => rd32(&self.ewram, (addr as usize) & 0x3FFFF),
@@ -570,15 +572,71 @@ impl Gba {
                 let b = self.save.read(addr) as u32;
                 b | (b << 8) | (b << 16) | (b << 24)
             }
-            _ => self.open_bus,
+            _ => self.open_bus_word(),
         }
     }
 
-    fn open_bus_byte(&self, addr: u32) -> u8 {
-        (self.open_bus >> ((addr & 3) * 8)) as u8
+    fn open_bus_byte(&mut self, addr: u32) -> u8 {
+        (self.open_bus_word() >> ((addr & 3) * 8)) as u8
     }
-    fn open_bus_half(&self, addr: u32) -> u16 {
-        (self.open_bus >> ((addr & 2) * 8)) as u16
+    fn open_bus_half(&mut self, addr: u32) -> u16 {
+        (self.open_bus_word() >> ((addr & 2) * 8)) as u16
+    }
+
+    /// A read of unmapped memory sees whatever was last driven onto the bus,
+    /// which for the CPU is the opcode prefetched two instructions ahead.
+    pub fn open_bus_word(&mut self) -> u32 {
+        if self.dma_active {
+            return self.open_bus;
+        }
+        let pc = self.cpu.cur_pc;
+        if self.cpu.cpsr & crate::cpu::FLAG_T != 0 {
+            match (pc >> 24) & 0xF {
+                0 | 7 => {
+                    let (a, b) = if pc & 2 != 0 {
+                        (pc.wrapping_add(2), pc.wrapping_add(4))
+                    } else {
+                        (pc.wrapping_add(4), pc.wrapping_add(6))
+                    };
+                    (self.peek16(a) as u32) | ((self.peek16(b) as u32) << 16)
+                }
+                _ => {
+                    let v = self.peek16(pc.wrapping_add(4)) as u32;
+                    v | (v << 16)
+                }
+            }
+        } else {
+            let lo = self.peek16(pc.wrapping_add(8)) as u32;
+            let hi = self.peek16(pc.wrapping_add(10)) as u32;
+            lo | (hi << 16)
+        }
+    }
+
+    /// Side-effect free code read, used to reconstruct the prefetched opcode.
+    fn peek16(&self, addr: u32) -> u16 {
+        match (addr >> 24) & 0xF {
+            0 => {
+                if addr < 0x4000 {
+                    rd16(&self.bios, addr as usize)
+                } else {
+                    self.open_bus as u16
+                }
+            }
+            2 => rd16(&self.ewram, (addr as usize) & 0x3FFFF),
+            3 => rd16(&self.iwram, (addr as usize) & 0x7FFF),
+            5 => rd16(&self.ppu.pram, (addr as usize) & 0x3FF),
+            6 => rd16(&self.ppu.vram, vram_off(addr)),
+            7 => rd16(&self.ppu.oam, (addr as usize) & 0x3FF),
+            8..=13 => {
+                let off = (addr as usize) & 0x01FF_FFFF;
+                if off + 1 < self.rom_len {
+                    rd16(&self.rom, off)
+                } else {
+                    ((addr >> 1) & 0xFFFF) as u16
+                }
+            }
+            _ => self.open_bus as u16,
+        }
     }
 
     pub fn store8(&mut self, addr: u32, v: u8) {
@@ -707,7 +765,7 @@ fn rd16(m: &[u8], o: usize) -> u16 {
     u16::from_le_bytes([m[o], m[o + 1]])
 }
 #[inline(always)]
-fn rd32(m: &[u8], o: usize) -> u32 {
+pub fn rd32(m: &[u8], o: usize) -> u32 {
     u32::from_le_bytes([m[o], m[o + 1], m[o + 2], m[o + 3]])
 }
 #[inline(always)]

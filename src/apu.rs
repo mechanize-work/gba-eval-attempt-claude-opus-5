@@ -1,11 +1,14 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
 pub const MAX_PAIRS: usize = 2048;
-/// frame-sequencer step period in CPU cycles: the reference runs one eight-step
-/// cycle per video frame (280896 / 8) rather than the 512 Hz of a Game Boy
-pub const SEQ_PERIOD: i64 = 35112;
-/// frame-sequencer phase offset at power-on, in CPU cycles
-pub const SEQ_PHASE: u32 = 59904;
+/// length/sweep sequencer step period: the usual 512 Hz
+pub const SEQ_PERIOD: i64 = 32768;
+/// length/sweep sequencer phase offset at power-on, in CPU cycles
+pub const SEQ_PHASE: u32 = 0;
+/// The envelope runs off its own clock, one step per video frame.
+pub const ENV_PERIOD: i64 = 280896;
+/// envelope clock phase at power-on, in CPU cycles
+pub const ENV_PHASE: i64 = 146592;
 /// cycles of silence before the first audio sample is emitted after reset
 pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
@@ -466,6 +469,7 @@ pub struct Apu {
     /// frame-sequencer phase; starts behind zero so the sequencer lines up with
     /// the reference (measured 14336 cycles)
     pub seq_counter: i64,
+    pub env_counter: i64,
     pub seq_step: u8,
     pub sample_counter: i64,
 
@@ -498,6 +502,7 @@ impl Apu {
             master_en: false,
             soundbias: 0x200,
             seq_counter: -(SEQ_PHASE as i64),
+            env_counter: ENV_PHASE,
             seq_step: 0,
             sample_counter: -(AUDIO_START_DELAY as i64),
             buffer: Vec::with_capacity(4096),
@@ -543,8 +548,10 @@ impl Apu {
         let mut rem = cycles;
         while rem > 0 {
             let to_seq = (SEQ_PERIOD - self.seq_counter).max(1) as u32;
-            let n = rem.min(to_seq);
+            let to_env = (ENV_PERIOD - self.env_counter).max(1) as u32;
+            let n = rem.min(to_seq).min(to_env);
             self.seq_counter += n as i64;
+            self.env_counter += n as i64;
             let c = n as i32;
             if self.master_en {
                 self.ch1.tick(c);
@@ -561,6 +568,15 @@ impl Apu {
             if self.seq_counter >= SEQ_PERIOD {
                 self.seq_counter -= SEQ_PERIOD;
                 self.seq_tick();
+            }
+            if self.env_counter >= ENV_PERIOD {
+                self.env_counter -= ENV_PERIOD;
+                if self.dbg_aud == 1 {
+                    eprintln!("env tick at sample_index {} vol1={}", self.sample_index, self.ch1.env_vol);
+                }
+                self.ch1.env_tick();
+                self.ch2.env_tick();
+                self.ch4.env_tick();
             }
             rem -= n;
         }
@@ -580,11 +596,6 @@ impl Apu {
                 self.ch3.length_tick();
                 self.ch4.length_tick();
                 self.ch1.sweep_tick();
-            }
-            3 => {
-                self.ch1.env_tick();
-                self.ch2.env_tick();
-                self.ch4.env_tick();
             }
             _ => {}
         }
@@ -772,6 +783,9 @@ impl Apu {
                 self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch1.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
+                    if self.dbg_aud == 1 {
+                        eprintln!("ch1 trigger at sample_index {}", self.sample_index);
+                    }
                     self.ch1.trigger();
                 }
             }

@@ -81,6 +81,9 @@ fn main() {
     if std::env::var("IOHIST").is_ok() {
         state().io_read_hist = vec![0; 0x400];
     }
+    if let Ok(b) = std::env::var("OBJBUDLOG") {
+        state().ppu.dbg_budget = b.parse().unwrap();
+    }
     if let Ok(w) = std::env::var("WATCH") {
         let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
         state().watch_addr = a;

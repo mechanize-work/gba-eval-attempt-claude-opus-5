@@ -79,6 +79,7 @@ pub struct Ppu {
     pub win_v_active: [bool; 2],
     pub dbg: bool,
     pub dbg_row: usize,
+    pub dbg_budget: i32,
     pub dbg_x: usize,
 }
 
@@ -121,6 +122,7 @@ impl Ppu {
             win_v_active: [false; 2],
             dbg: false,
             dbg_row: 0,
+            dbg_budget: -1,
             dbg_x: 144,
         }
     }
@@ -690,8 +692,22 @@ impl Ppu {
 
             let affine = a0 & 0x100 != 0;
             let double = a0 & 0x200 != 0;
+            // Evaluating an OAM entry costs a couple of cycles even when the
+            // object turns out to be disabled, off this line or off screen.
+            macro_rules! skip_cost {
+                () => {{
+                    if self.dbg_budget == y as i32 {
+                        println!("  obj{:3} a0={:04X} a1={:04X} skip cost=2 budget_after={}", i, a0, a1, budget - 2);
+                    }
+                    budget -= 2;
+                    if budget < 0 {
+                        break;
+                    }
+                    continue;
+                }};
+            }
             if !affine && double {
-                continue; // disabled
+                skip_cost!(); // disabled
             }
             let mode = (a0 >> 10) & 3; // 0 normal,1 semi,2 window,3 prohibited
             let mosaic = a0 & 0x1000 != 0;
@@ -700,9 +716,9 @@ impl Ppu {
             let size = (a1 >> 14) & 3;
 
             let (w, h) = obj_size(shape, size);
-            if w == 0 {
-                continue;
-            }
+            // A prohibited shape draws nothing but is still walked as an 8x8
+            // object as far as the cycle budget is concerned.
+            let (w, h) = if w == 0 { (8usize, 8usize) } else { (w, h) };
 
             let bw = if double { w * 2 } else { w };
             let bh = if double { h * 2 } else { h };
@@ -720,7 +736,7 @@ impl Ppu {
                 if sy2 >= 0 && sy2 < bh as i32 {
                     sy = sy2;
                 } else {
-                    continue;
+                    skip_cost!();
                 }
             }
 
@@ -738,14 +754,25 @@ impl Ppu {
                 } else {
                     (u + bw as i32 - 512).max(0)
                 };
-                // Pixels are walked in pairs, so an odd count rounds up.
-                let n = (n + 1) & !1;
-                if n > 0 {
-                    budget -= if affine { 10 + 2 * n } else { n };
-                    if budget < 0 {
-                        break;
-                    }
+                if n == 0 {
+                    skip_cost!();
                 }
+                // A normal object walks two pixels per fetch, so an odd count
+                // rounds up; a rotated one is charged per pixel.
+                let c = if affine { 10 + 2 * n } else { (n + 1) & !1 };
+                if self.dbg_budget == y as i32 {
+                    println!(
+                        "  obj{:3} a0={:04X} a1={:04X} cost={} budget_after={}",
+                        i, a0, a1, c, budget - c
+                    );
+                }
+                budget -= c;
+                if budget < 0 {
+                    break;
+                }
+            }
+            if shape == 3 {
+                continue; // prohibited encoding: nothing is drawn
             }
 
             let prio = ((a2 >> 10) & 3) as u8;

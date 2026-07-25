@@ -99,7 +99,7 @@ main:
     blo     4b
 
     mov     r2, #0x07000000
-    mov     r5, #128
+    mov     r5, #66
 h1: add     r3, r2, r5, lsl #3
     mov     r6, #0x200
     strh    r6, [r3]

@@ -5,8 +5,13 @@ use crate::save::Save;
 
 pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 1006;
-pub const PRERUN_FRAMES: u32 = 7;
+pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
+pub const FRAME_CYCLES: u32 = 280896;
+/// Frame boundary offset: chosen so the host-visible frame ends at the same
+/// point the reference emulator uses (start of vblank, minus a small lead).
+pub const FRAME_BOUNDARY_LEAD: u32 = 1024;
+pub const FRAME_CTR_RESET: u32 = 80044 + FRAME_BOUNDARY_LEAD;
 
 #[derive(Clone, Copy, Default)]
 pub struct Timer {
@@ -61,6 +66,8 @@ pub struct Gba {
     pub bios_last: u32,
 
     pub ppu_cyc: u32,
+    /// cycles elapsed in the current output frame (independent of PPU lines)
+    pub frame_ctr: u32,
     pub hblank_flagged: bool,
     pub frame_done: bool,
 
@@ -114,6 +121,7 @@ impl Gba {
             open_bus: 0,
             bios_last: 0xE129F000,
             ppu_cyc: 0,
+            frame_ctr: 0,
             hblank_flagged: false,
             frame_done: false,
             ws_n16: [1; 16],
@@ -170,6 +178,7 @@ impl Gba {
             self.hblank_flagged = true;
             self.ppu.dispstat |= 0x0002;
         }
+        self.frame_ctr = FRAME_CTR_RESET;
         self.frame_done = false;
         self.pf_count = 0;
         self.pf_active = false;

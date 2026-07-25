@@ -1,5 +1,5 @@
 use crate::cpu::*;
-use crate::gba::{Gba, CYCLES_PER_LINE, HDRAW_CYCLES};
+use crate::gba::{Gba, CYCLES_PER_LINE, FRAME_CYCLES, HDRAW_CYCLES};
 
 /// Extra cycles the reference emulator spends dispatching an IRQ.
 pub const IRQ_DISPATCH_DELAY: u32 = 6;
@@ -72,6 +72,12 @@ impl Gba {
         self.step_timers(c);
         self.apu.step(c);
         self.step_ppu(c);
+        self.frame_ctr += c;
+        if self.frame_ctr >= FRAME_CYCLES {
+            self.frame_ctr -= FRAME_CYCLES;
+            self.frame_done = true;
+            self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
+        }
     }
 
     #[inline]
@@ -144,9 +150,8 @@ impl Gba {
         let mut vc = prev + 1;
         if vc >= 228 {
             vc = 0;
-            self.frame_done = true;
-            self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
         }
+
         self.ppu.vcount = vc;
         self.ppu.dispstat &= !0x0002;
 
@@ -306,6 +311,21 @@ impl Gba {
         if timing == 0 {
             d.running = true;
             self.dma_active = true;
+        } else if timing == 3 && (ch == 1 || ch == 2) {
+            // A sound FIFO channel that is enabled while its FIFO is already
+            // low requests a fill straight away.
+            let fifo = if d.dad == 0x0400_00A0 {
+                0
+            } else if d.dad == 0x0400_00A4 {
+                1
+            } else {
+                return;
+            };
+            if self.apu.fifo[fifo].count <= 16 {
+                self.dma[ch].running = true;
+                self.dma[ch].count = 4;
+                self.dma_active = true;
+            }
         }
     }
 

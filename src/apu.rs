@@ -1,6 +1,14 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
 pub const MAX_PAIRS: usize = 2048;
+/// cycles of silence before the first audio sample is emitted after reset
+pub const AUDIO_START_DELAY: u32 = 1024;
+/// DC-blocking high pass corner frequency used by the reference emulator.
+pub const HP_CUTOFF_HZ: f64 = 20.0;
+
+fn hp_coeff(rate: u32) -> f64 {
+    (-2.0 * core::f64::consts::PI * HP_CUTOFF_HZ / rate as f64).exp()
+}
 
 const DUTY: [[u8; 8]; 4] = [
     [0, 0, 0, 0, 0, 0, 0, 1],
@@ -397,10 +405,14 @@ pub struct Apu {
 
     pub seq_counter: u32,
     pub seq_step: u8,
-    pub sample_counter: u32,
+    pub sample_counter: i64,
 
     pub buffer: Vec<i16>,
     pub resolution: u32,
+    /// 1-pole DC blocker state (matches the reference's 20 Hz high pass)
+    hp_prev_in: [f64; 2],
+    hp_prev_out: [f64; 2],
+    hp_r: f64,
 }
 
 impl Apu {
@@ -423,9 +435,12 @@ impl Apu {
             soundbias: 0x200,
             seq_counter: 0,
             seq_step: 0,
-            sample_counter: 0,
+            sample_counter: -(AUDIO_START_DELAY as i64),
             buffer: Vec::with_capacity(4096),
             resolution: 0,
+            hp_prev_in: [0.0; 2],
+            hp_prev_out: [0.0; 2],
+            hp_r: hp_coeff(32768),
         }
     }
 
@@ -460,8 +475,8 @@ impl Apu {
             self.ch4.tick(c);
         }
 
-        let period = self.sample_period();
-        self.sample_counter += cycles;
+        let period = self.sample_period() as i64;
+        self.sample_counter += cycles as i64;
         while self.sample_counter >= period {
             self.sample_counter -= period;
             self.gen_sample();
@@ -563,11 +578,17 @@ impl Apu {
         if ro > 0x3FF {
             ro = 0x3FF;
         }
-        let lo = (lo - bias) << 5;
-        let ro = (ro - bias) << 5;
-        if lo != 0 || ro != 0 { self.dbg_nonzero_out += 1; }
-        self.buffer.push(lo.clamp(-32768, 32767) as i16);
-        self.buffer.push(ro.clamp(-32768, 32767) as i16);
+        let lo = ((lo - bias) << 5) as f64;
+        let ro = ((ro - bias) << 5) as f64;
+        let yl = self.hp_r * (self.hp_prev_out[0] + lo - self.hp_prev_in[0]);
+        let yr = self.hp_r * (self.hp_prev_out[1] + ro - self.hp_prev_in[1]);
+        self.hp_prev_in = [lo, ro];
+        self.hp_prev_out = [yl, yr];
+        if yl != 0.0 || yr != 0.0 {
+            self.dbg_nonzero_out += 1;
+        }
+        self.buffer.push(yl.clamp(-32768.0, 32767.0) as i16);
+        self.buffer.push(yr.clamp(-32768.0, 32767.0) as i16);
         // Reference emulator exposes a 2048-pair audio ring; older samples are lost.
         if self.buffer.len() > MAX_PAIRS * 2 {
             let excess = self.buffer.len() - MAX_PAIRS * 2;
@@ -775,6 +796,7 @@ impl Apu {
             0x89 => {
                 self.soundbias = (self.soundbias & 0x00FF) | ((v as u16) << 8);
                 self.resolution = ((self.soundbias >> 14) & 3) as u32;
+                self.hp_r = hp_coeff(self.rate());
             }
             0x90..=0x9F => {
                 let bank = if self.ch3.bank == 0 { 1 } else { 0 };

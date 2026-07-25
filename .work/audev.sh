@@ -24,9 +24,9 @@ for i in range(n):
     a=eo[i] if i<len(eo) else None
     b=em[i] if i<len(em) else None
     flag='' if a==b else 'X'
-    if flag:
-        bad+=1
-        if bad<=12: print('  %-16s %-16s %s'%(a,b,flag))
+    if flag or os.environ.get('ALL'):
+        if flag: bad+=1
+        print('  %-16s %-16s %s'%(a,b,flag))
 print('differing events:',bad)
 PY
 rm -rf $T

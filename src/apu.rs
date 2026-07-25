@@ -1,8 +1,11 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
 pub const MAX_PAIRS: usize = 2048;
+/// frame-sequencer step period in CPU cycles: the reference runs one eight-step
+/// cycle per video frame (280896 / 8) rather than the 512 Hz of a Game Boy
+pub const SEQ_PERIOD: i64 = 35112;
 /// frame-sequencer phase offset at power-on, in CPU cycles
-pub const SEQ_PHASE: u32 = 14336;
+pub const SEQ_PHASE: u32 = 59904;
 /// cycles of silence before the first audio sample is emitted after reset
 pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
@@ -126,7 +129,7 @@ impl Square {
     fn output(&self) -> u8 {
         // An envelope step to zero silences the channel straight away, while any
         // other volume change waits for the next duty edge.
-        if !self.enabled || !self.dac_on || self.first_step || self.env_vol == 0 {
+        if !self.enabled || !self.dac_on || self.first_step {
             return 0;
         }
         self.level
@@ -156,6 +159,11 @@ impl Square {
                 }
             } else if self.env_vol > 0 {
                 self.env_vol -= 1;
+            }
+            // The step that takes the envelope to its limit is applied to the
+            // output straight away; ordinary steps wait for the next duty edge.
+            if self.env_vol == 0 || self.env_vol == 15 {
+                self.level = if self.last_bit { self.env_vol } else { 0 };
             }
         }
     }
@@ -297,6 +305,9 @@ pub struct Noise {
     pub env_vol: u8,
     pub env_timer: u8,
     pub first_step: bool,
+    /// output level, latched when the LFSR advances
+    pub level: u8,
+    pub last_bit: bool,
 }
 
 impl Noise {
@@ -347,17 +358,18 @@ impl Noise {
         while self.timer <= 0 {
             self.timer += p;
             self.step_lfsr();
+            let bit = self.lfsr & 1 == 0;
+            if bit != self.last_bit {
+                self.last_bit = bit;
+                self.level = if bit { self.env_vol } else { 0 };
+            }
         }
     }
     fn output(&self) -> u8 {
         if !self.enabled || !self.dac_on {
             return 0;
         }
-        if self.lfsr & 1 == 0 {
-            self.env_vol
-        } else {
-            0
-        }
+        self.level
     }
     fn length_tick(&mut self) {
         if self.length_en && self.length > 0 {
@@ -522,7 +534,7 @@ impl Apu {
     pub fn step(&mut self, cycles: u32) {
         let mut rem = cycles;
         while rem > 0 {
-            let to_seq = (32768 - self.seq_counter).max(1) as u32;
+            let to_seq = (SEQ_PERIOD - self.seq_counter).max(1) as u32;
             let n = rem.min(to_seq);
             self.seq_counter += n as i64;
             let c = n as i32;
@@ -538,8 +550,8 @@ impl Apu {
                 self.sample_counter -= period;
                 self.gen_sample();
             }
-            if self.seq_counter >= 32768 {
-                self.seq_counter -= 32768;
+            if self.seq_counter >= SEQ_PERIOD {
+                self.seq_counter -= SEQ_PERIOD;
                 self.seq_tick();
             }
             rem -= n;

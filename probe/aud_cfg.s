@@ -36,7 +36,7 @@ main:
     mov     r1, #0
     strh    r1, [r4, #0]
     mov     r1, #128
-    orr     r1, r1, #2560
+    orr     r1, r1, #9984
     strh    r1, [r4, #2]
     mov     r1, #0
     orr     r1, r1, #33792

@@ -442,7 +442,7 @@ impl Gba {
                     && self.apu.sample_index >= self.apu.dbg_aud
                     && self.apu.sample_index <= self.apu.dbg_aud + 24
                 {
-                    eprintln!("  pop at cyc={} (sample_idx {}) fifo{} count={} cur={}", self.cycles, self.apu.sample_index, fifo, self.apu.fifo[fifo].count, self.apu.fifo[fifo].cur);
+                    eprintln!("  pop at cyc={} (sample_idx {}) fifo{} count={} cur={} next={}", self.cycles, self.apu.sample_index, fifo, self.apu.fifo[fifo].count, self.apu.fifo[fifo].cur, self.apu.fifo[fifo].buf[self.apu.fifo[fifo].head]);
                 }
                 self.apu.fifo[fifo].pop();
                 self.apu.dbg_pops += 1;
@@ -451,7 +451,7 @@ impl Gba {
             // Calibrated against the reference: refilling at a half-empty FIFO
             // (<= 16) leaves one byte too many queued when a game restarts a
             // sound DMA.
-            if self.apu.fifo[fifo].count <= 12 {
+            if self.apu.fifo[fifo].count <= self.fifo_threshold {
                 self.fifo_dma_request(fifo);
             }
         }

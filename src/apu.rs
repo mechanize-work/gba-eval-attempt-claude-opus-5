@@ -11,7 +11,7 @@ pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 1104;
+pub const PSG_LEAD: i32 = 856;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848;
 /// The reference's noise LFSR is this many cycles further along at trigger
@@ -35,6 +35,8 @@ const DUTY: [[u8; 8]; 4] = [
 
 #[derive(Clone)]
 pub struct Square {
+    /// how coarsely the reference's APU advances, in cycles
+    pub quantum: i32,
     pub has_sweep: bool,
     // registers
     pub sweep_shift: u8,
@@ -78,6 +80,7 @@ impl Square {
     fn blank() -> Self {
         // every field zero; `lead` is filled in by Default
         Square {
+            quantum: 1,
             has_sweep: false,
             sweep_shift: 0,
             sweep_neg: false,
@@ -107,6 +110,7 @@ impl Square {
     }
 
     fn trigger(&mut self, now: u64, lead: i32) {
+        let _ = &self.quantum;
         self.enabled = true;
         self.first_step = true;
         self.level = 0;
@@ -118,9 +122,13 @@ impl Square {
         // cycles earlier. `p` is the duty *step* period, so with a short period
         // that head start runs into the following steps.
         let p = ((2048 - self.freq as i32) * 16).max(1);
-        let _ = now;
-        self.duty_pos = ((lead / p) & 7) as u8;
-        self.timer = p - lead % p;
+        // The reference only advances its APU on a grid, so a trigger takes
+        // effect at the next grid point rather than exactly when it happens.
+        let q = self.quantum.max(1) as u64;
+        let delay = ((q - now % q) % q) as i32;
+        let eff = (lead - delay).rem_euclid(p * 8);
+        self.duty_pos = ((eff / p) & 7) as u8;
+        self.timer = p - eff % p;
 
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -510,6 +518,7 @@ pub struct Apu {
     pub now: u64,
     /// calibration knob for where a square trigger lands in its period
     pub psg_lead: i32,
+    pub psg_quantum: i32,
 
     pub buffer: Vec<i16>,
     pub resolution: u32,
@@ -544,6 +553,7 @@ impl Apu {
             sample_counter: -(AUDIO_START_DELAY as i64),
             now: 0,
             psg_lead: PSG_LEAD,
+            psg_quantum: 1,
             buffer: Vec::with_capacity(4096),
             resolution: 0,
             hp_prev_in: [0.0; 2],
@@ -647,6 +657,14 @@ impl Apu {
             let o2 = self.ch2.output() as i32;
             let o3 = self.ch3.output() as i32;
             let o4 = self.ch4.output() as i32;
+            if self.dbg_aud != 0
+                && self.sample_index >= self.dbg_aud
+                && self.sample_index <= self.dbg_aud + 24
+            {
+                eprintln!("  ch {} {} {} {} fifo {} {} cnt_l={:04X} cnt_h={:04X}",
+                    o1, o2, o3, o4, self.fifo[0].cur, self.fifo[1].cur,
+                    self.soundcnt_l, self.soundcnt_h);
+            }
             let outs = [o1, o2, o3, o4];
             let cl = self.soundcnt_l;
             let mut sl = 0i32;
@@ -818,7 +836,8 @@ impl Apu {
                 self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch1.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    let (now, lead) = (self.now, self.psg_lead);
+                    let (now, lead, q) = (self.now, self.psg_lead, self.psg_quantum);
+                    self.ch1.quantum = q;
                     self.ch1.trigger(now, lead);
                 }
             }
@@ -843,7 +862,8 @@ impl Apu {
                 self.ch2.freq = (self.ch2.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch2.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    let (now, lead) = (self.now, self.psg_lead);
+                    let (now, lead, q) = (self.now, self.psg_lead, self.psg_quantum);
+                    self.ch2.quantum = q;
                     self.ch2.trigger(now, lead);
                 }
             }

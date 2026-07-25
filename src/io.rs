@@ -304,6 +304,7 @@ impl Gba {
                         t.reload = (t.reload & 0x00FF) | ((v as u16) << 8);
                     }
                     2 => {
+                        let flead = self.fifo_lead;
                         let old = self.timers[ch].control;
                         let t = &mut self.timers[ch];
                         t.control = v as u16;
@@ -320,7 +321,7 @@ impl Gba {
                             t.start_delay = crate::gba::TIMER_START_DELAY;
                             // the FIFO-side copy starts a fixed lead ahead
                             t.fcounter = t.reload;
-                            t.fsub = crate::gba::FIFO_LEAD;
+                            t.fsub = flead;
                         }
                         t.enabled = en;
                         self.timers_on = self.timers.iter().any(|t| t.enabled);

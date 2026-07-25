@@ -83,9 +83,18 @@ fn main() {
     if std::env::var("IOHIST").is_ok() {
         state().io_read_hist = vec![0; 0x400];
     }
+    if let Ok(t) = std::env::var("FIFOLEAD") {
+        state().fifo_lead = t.parse().unwrap();
+    }
+    if let Ok(t) = std::env::var("FIFOTH") {
+        state().fifo_threshold = t.parse().unwrap();
+    }
     if let Ok(l) = std::env::var("PSGLEAD") {
         let v: i32 = l.parse().unwrap();
         state().apu.psg_lead = v;
+    }
+    if let Ok(q) = std::env::var("PSGQ") {
+        state().apu.psg_quantum = q.parse().unwrap();
     }
     if let Ok(a) = std::env::var("AUDDBG") {
         state().apu.dbg_aud = a.parse().unwrap();

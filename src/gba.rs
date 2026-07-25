@@ -87,6 +87,10 @@ pub struct Gba {
     pub booted: bool,
     /// any timer enabled: lets the per-instruction timer step be skipped
     pub timers_on: bool,
+    /// FIFO level at or below which a refill DMA is requested
+    pub fifo_threshold: usize,
+    /// how far ahead of the interrupt-visible timer the FIFO pops run
+    pub fifo_lead: u32,
     /// how far into the current scanline the PPU has already rendered
     pub ppu_line_x: usize,
     /// cycles executed but not yet applied to the PPU/timers/APU
@@ -159,6 +163,8 @@ impl Gba {
             was_in_bios: true,
             booted: false,
             timers_on: false,
+            fifo_threshold: 12,
+            fifo_lead: FIFO_LEAD,
             ppu_line_x: 0,
             acc: 0,
             deadline: 1,

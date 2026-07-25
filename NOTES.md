@@ -39,22 +39,27 @@ scripts live in `.work/`.
   duty step nor the next edge (leaves ~4% of samples differing on a long decay).
 * A sound FIFO is not primed when its DMA is enabled, so DirectSound audio
   starts two timer periods after the timer is enabled.
+* A square channel's trigger behaves as if it had happened 856 cycles earlier.
+  `p` there is the duty *step* period, so with a short period that head start
+  runs past the first step and the duty position has to advance with it
+  (`probe/genaud.py`, swept with `.work/psgfit.sh`). 856 is the only value that
+  suits the slow, the fast and the swept probe at once.
 * FIFO pops run on their own copy of the timer counter, `FIFO_LEAD` = 871 cycles
   ahead of the interrupt-visible one. This makes every sample rate probed
   (periods 512..32768, including odd ones) sample-exact.
 * The FIFO refill DMA is requested when 12 or fewer bytes are queued; the
   documented "half empty" (16) leaves one byte too many when a game restarts a
   sound DMA mid-stream.
-* A square channel's trigger takes effect as if it had happened
-  `period / 32 + PSG_LEAD` cycles earlier, which matches the reference for both
-  the 128 Hz and the 8 Hz probes; the remaining lead constants
-  (`WAVE_LEAD`, `NOISE_LEAD`) are plain calibrated offsets and only match — very short square periods and noise
-  shift >= 7 start a few samples off. The frequency sweep's step timing is off by
-  one sample at one step of a sweep-down.
-* Still open: a rare phase coincidence (once per lcm(period, 512) cycles) puts a
-  FIFO pop in the wrong output sample for some periods, and the FIFO occupancy at
-  a DMA restart is still one byte off for some periods (anguna: one 0.25 s
-  window differs).
+* `WAVE_LEAD` and `NOISE_LEAD` are the same idea for the other channels, but
+  plain calibrated offsets; noise with shift >= 7 still starts a few samples off.
+* Still open: DirectSound at some timer periods puts a transition one output
+  sample away from the reference -- 908, 910, 914, 916 and 926 fail while 900,
+  912, 918..924 are exact (`.work/admatest.sh <period>`). It is not the pop
+  phase (sweeping `FIFO_LEAD` by a few cycles changes nothing) and not the
+  refill threshold; the run lengths either side of a transition swap by one
+  sample. The same shows up as a one-byte offset after a sound-DMA restart
+  (`.work/adma2test.sh 900`) and is what leaves anguna's in-game music at 56%
+  of samples exact while every isolated probe is exact.
 
 ## PPU
 

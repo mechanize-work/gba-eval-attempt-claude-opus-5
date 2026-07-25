@@ -51,11 +51,9 @@ main:
     @ attr0: y = rand, mode/shape from rand
     and     r6, r0, #0xFF          @ y
     mov     r7, r0, lsr #8
-    and     r7, r7, #1024
-    and     r8, r0, #0x3300
-    orr     r7, r7, r8
+    and     r7, r7, #0x3F00        @ affine/dblsize/mode/mosaic/256col bits
     orr     r6, r6, r7
-    and     r7, r0, #16384        @ shape
+    and     r7, r0, #0xC000        @ shape
     orr     r6, r6, r7
     strh    r6, [r2], #2
     RAND
@@ -334,6 +332,11 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
+    mov     r7, #168
+    orr     r7, r7, #256
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
     mov     r7, #176
     orr     r7, r7, #256
     strh    r6, [r2, r7]
@@ -525,11 +528,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #224
-    orr     r7, r7, #512
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #232
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -733,8 +731,8 @@ loop:
     orr     r1, r1, r2
     orr     r1, r1, #0x40          @ 1D obj mapping sometimes
     bic     r1, r1, #0x80
-    mov     r2, #4096
-    orr     r2, r2, #71
+    mov     r2, #65280
+    orr     r2, r2, #255
     and     r1, r1, r2
     strh    r1, [r12]
 
@@ -829,13 +827,11 @@ loop:
     mov     r0, r9
     RAND
     mov     r9, r0
-    mov     r1, #0x3F
-    strh    r1, [r12, #0x48]      @ WININ
+    strh    r9, [r12, #0x48]      @ WININ
     mov     r0, r9
     RAND
     mov     r9, r0
-    mov     r1, #0x3F
-    strh    r1, [r12, #0x4A]      @ WINOUT
+    strh    r9, [r12, #0x4A]      @ WINOUT
 
     @ mosaic / blending
     mov     r0, r9
@@ -845,8 +841,7 @@ loop:
     mov     r0, r9
     RAND
     mov     r9, r0
-    mov     r1, #0
-    strh    r1, [r12, #0x50]      @ BLDCNT
+    strh    r9, [r12, #0x50]      @ BLDCNT
     mov     r0, r9
     RAND
     mov     r9, r0

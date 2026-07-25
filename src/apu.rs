@@ -448,6 +448,8 @@ impl Fifo {
 
 pub struct Apu {
     pub dbg_pops: u64,
+    pub sample_index: u64,
+    pub dbg_aud: u64,
     pub dbg_nonzero_out: u64,
     pub dbg_nonzero: u64,
     pub ch1: Square,
@@ -479,6 +481,8 @@ impl Apu {
     pub fn new() -> Self {
         Apu {
             dbg_pops: 0,
+            sample_index: 0,
+            dbg_aud: 0,
             dbg_nonzero_out: 0,
             dbg_nonzero: 0,
             ch1: Square {
@@ -588,6 +592,7 @@ impl Apu {
     }
 
     fn gen_sample(&mut self) {
+        self.sample_index += 1;
         let mut l: i32 = 0;
         let mut r: i32 = 0;
 

@@ -32,7 +32,7 @@ pub struct Timer {
 }
 
 /// How far ahead of the timer the reference pops the sound FIFOs, in cycles.
-pub const FIFO_LEAD: u32 = 904;
+pub const FIFO_LEAD: u32 = 871;
 
 #[derive(Clone, Copy, Default)]
 pub struct Dma {

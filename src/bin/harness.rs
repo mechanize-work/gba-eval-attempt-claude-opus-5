@@ -81,6 +81,9 @@ fn main() {
     if std::env::var("IOHIST").is_ok() {
         state().io_read_hist = vec![0; 0x400];
     }
+    if let Ok(a) = std::env::var("AUDDBG") {
+        state().apu.dbg_aud = a.parse().unwrap();
+    }
     if let Ok(b) = std::env::var("OBJBUDLOG") {
         state().ppu.dbg_budget = b.parse().unwrap();
     }

@@ -77,8 +77,19 @@ impl Gba {
         let mut rem = c;
         while rem > 0 {
             let chunk = rem.min(self.apu.cycles_to_next_sample());
+            let before = self.apu.sample_index;
             self.step_timers(chunk);
             self.apu.step(chunk);
+            if self.apu.dbg_aud != 0
+                && self.apu.sample_index != before
+                && self.apu.sample_index >= self.apu.dbg_aud
+                && self.apu.sample_index <= self.apu.dbg_aud + 24
+            {
+                eprintln!(
+                    "sample {} at cyc={} cur={}",
+                    self.apu.sample_index, self.cycles, self.apu.fifo[0].cur
+                );
+            }
             self.step_ppu(chunk);
             self.frame_ctr += chunk;
             if self.frame_ctr >= FRAME_CYCLES {
@@ -325,11 +336,18 @@ impl Gba {
                 continue;
             }
             for _ in 0..times.min(4) {
+                if self.apu.dbg_aud != 0
+                    && fifo == 0
+                    && self.apu.sample_index >= self.apu.dbg_aud
+                    && self.apu.sample_index <= self.apu.dbg_aud + 24
+                {
+                    eprintln!("  pop at cyc={} (sample_idx {})", self.cycles, self.apu.sample_index);
+                }
                 self.apu.fifo[fifo].pop();
                 self.apu.dbg_pops += 1;
                 if self.apu.fifo[fifo].cur != 0 { self.apu.dbg_nonzero += 1; }
             }
-            if self.apu.fifo[fifo].count <= 16 {
+            if self.apu.fifo[fifo].count <= 12 {
                 self.fifo_dma_request(fifo);
             }
         }
@@ -375,16 +393,9 @@ impl Gba {
             d.running = true;
             self.dma_active = true;
         } else if timing == 3 && (ch == 1 || ch == 2) {
-            // A sound FIFO channel that is enabled while its FIFO is already
-            // low requests a fill straight away.
-            let fifo = if d.dad == 0x0400_00A0 {
-                0
-            } else if d.dad == 0x0400_00A4 {
-                1
-            } else {
-                return;
-            };
-            let _ = fifo;
+            // A sound DMA that is (re-)enabled leaves the queued FIFO samples
+            // alone; the reference does not prime or flush it here.
+            let _ = d;
         }
     }
 

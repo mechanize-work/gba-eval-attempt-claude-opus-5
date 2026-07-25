@@ -7,6 +7,12 @@ pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 1006;
 /// Cycles from the start of a scanline to the first visible pixel.
 pub const PIXEL_OFFSET: u32 = 12;
+/// Cycles between the start of a data access and the bus cycle it uses, used to
+/// line CPU accesses up with the PPU's own reads.
+pub const VRAM_ACCESS_LEAD: u32 = 1;
+/// Cycle of the scanline the PPU starts reading the frame buffer on.
+pub const VRAM_FETCH_START: u32 = 24;
+pub const VRAM_ACCESS_LEAD_SEQ: u32 = 2;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
@@ -404,37 +410,37 @@ impl Gba {
     }
 
     pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
-        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, true, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load8(addr)
     }
     pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
-        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, true, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load16(addr & !1)
     }
     pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
-        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, true, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load32(addr & !3)
     }
     pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
-        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, false, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store8(addr, v);
     }
     pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
-        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, false, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store16(addr & !1, v);
     }
     pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
-        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, false, seq);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store32(addr & !3, v);
@@ -446,21 +452,36 @@ impl Gba {
     /// scanline is being drawn, so a 32-bit CPU access always collides and
     /// costs one extra cycle.
     #[inline(always)]
-    fn vram_conflict(&self, addr: u32, width: u32) -> u32 {
-        if width != 4 || (addr >> 24) & 0xF != 6 {
+    /// In a bitmap mode the PPU reads one halfword of the frame buffer every
+    /// four cycles while it draws; a CPU access that lands on one of those
+    /// cycles is held for one cycle, whatever its width.
+    fn vram_conflict(&self, addr: u32, width: u32, load: bool, seq: bool) -> u32 {
+        if (addr >> 24) & 0xF != 6 {
             return 0;
         }
         if self.ppu.dispcnt & 0x0080 != 0 || (self.ppu.dispcnt & 7) < 3 {
             return 0;
         }
-        if self.ppu.dispcnt & 0x0400 == 0 {
+        if self.ppu.dispcnt & 0x0400 == 0 || self.ppu.vcount >= 160 {
             return 0;
         }
-        if self.ppu.vcount < 160 && self.ppu_cyc < HDRAW_CYCLES {
-            1
-        } else {
-            0
+        if vram_off(addr) >= 0x14000 {
+            return 0; // object tiles, which the PPU does not read in these modes
         }
+        let c = self.ppu_cyc + self.acc;
+        if c < VRAM_FETCH_START || c >= HDRAW_CYCLES {
+            return 0;
+        }
+        // A 32-bit load uses two bus cycles and so has two chances to collide;
+        // stores only ever cost one.
+        let n = if load && width == 4 { 2 } else { 1 };
+        let lead = if seq { VRAM_ACCESS_LEAD_SEQ } else { VRAM_ACCESS_LEAD };
+        for i in 0..n {
+            if (c + lead + i) % 4 == 0 {
+                return 1;
+            }
+        }
+        0
     }
 
     #[inline(always)]

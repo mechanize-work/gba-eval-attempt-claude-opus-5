@@ -122,6 +122,10 @@ test_end:
 '''
 
 OPS = {
+    'str2': '    str     r0, [r10]\n    str     r0, [r10]',
+    'str3': '    str     r0, [r10]\n    str     r0, [r10]\n    str     r0, [r10]',
+    'strh2': '    strh    r0, [r10]\n    strh    r0, [r10]',
+    'ldr2': '    ldr     r0, [r10]\n    ldr     r0, [r10]',
     'str': '    str     r0, [r10]',
     'strh': '    strh    r0, [r10]',
     'strb': '    strb    r0, [r10]',

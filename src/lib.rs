@@ -118,6 +118,44 @@ pub extern "C" fn emu_audio_rate() -> i32 {
     g.apu.rate() as i32
 }
 
+/// A tiny built-in ROM (mode 3 fill driven by a vblank counter) used by
+/// `emu_selftest` to sanity-check the whole pipeline inside the wasm sandbox.
+pub const SELFTEST_ROM: [u32; 72] = [
+    0xEA00002E, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0xE3A0D403, 0xE38DDC7F, 0xE3A00301, 0xE3A01B01, 0xE3811003, 0xE1C010B0, 0xE3A05000, 0xE1D010B6,
+    0xE35100A1, 0x1AFFFFFC, 0xE2855001, 0xE3A01406, 0xE1A02005, 0xE3A03A01, 0xE0C120B2, 0xE2822007,
+    0xE2533001, 0x1AFFFFFB, 0xE3A01405, 0xE1C150B2, 0xE1D010B6, 0xE35100A1, 0x0AFFFFFC, 0xEAFFFFEE,
+];
+
+/// Runs the built-in ROM for `frames` frames and returns a checksum of the
+/// resulting framebuffer plus the audio sample count. Diagnostics only.
+#[no_mangle]
+pub extern "C" fn emu_selftest(frames: i32) -> i32 {
+    emu_init();
+    {
+        let g = sys();
+        for (i, w) in SELFTEST_ROM.iter().enumerate() {
+            g.rom[i * 4..i * 4 + 4].copy_from_slice(&w.to_le_bytes());
+        }
+    }
+    emu_load_rom((SELFTEST_ROM.len() * 4) as i32);
+    let mut h: u32 = 0x811C_9DC5;
+    for _ in 0..frames.max(0) {
+        emu_run_frame();
+        let g = sys();
+        for p in g.ppu.present.iter() {
+            h = (h ^ *p).wrapping_mul(0x0100_0193);
+        }
+        h = h.wrapping_add(emu_audio_samples() as u32);
+    }
+    h as i32
+}
+
 /// Safe wrappers used by the native test harness.
 pub mod harness_api {
     use super::*;

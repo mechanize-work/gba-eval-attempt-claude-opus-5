@@ -2,9 +2,12 @@
 
 pub const MAX_PAIRS: usize = 2048;
 /// cycles of silence before the first audio sample is emitted after reset
-pub const AUDIO_START_DELAY: u32 = 1024;
+pub const AUDIO_START_DELAY: u32 = 160;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
+/// The reference's PSG channels start their first period this many cycles
+/// ahead of a naive model.
+
 
 fn hp_coeff(rate: u32) -> f64 {
     (-2.0 * core::f64::consts::PI * HP_CUTOFF_HZ / rate as f64).exp()
@@ -43,15 +46,20 @@ pub struct Square {
     pub sweep_enable: bool,
     pub sweep_shadow: u16,
     pub sweep_neg_used: bool,
+    /// the reference emulator outputs silence for the duty step in which the
+    /// channel is triggered
+    pub first_step: bool,
 }
 
 impl Square {
     fn trigger(&mut self) {
         self.enabled = true;
+        self.first_step = true;
         if self.length == 0 {
             self.length = 64;
         }
-        self.timer = ((2048 - self.freq as i32) * 16).max(1);
+        let p = (2048 - self.freq as i32) * 16;
+        self.timer = (p - p / 32).max(1);
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
         if self.has_sweep {
@@ -90,11 +98,12 @@ impl Square {
         while self.timer <= 0 {
             self.timer += ((2048 - self.freq as i32) * 16).max(1);
             self.duty_pos = (self.duty_pos + 1) & 7;
+            self.first_step = false;
         }
     }
 
     fn output(&self) -> u8 {
-        if !self.enabled || !self.dac_on {
+        if !self.enabled || !self.dac_on || self.first_step {
             return 0;
         }
         if DUTY[self.duty as usize][self.duty_pos as usize] != 0 {
@@ -453,6 +462,17 @@ impl Apu {
 
     pub fn sample_period(&self) -> u32 {
         512 >> self.resolution
+    }
+
+    /// Cycles until the next output sample is latched.
+    pub fn cycles_to_next_sample(&self) -> u32 {
+        let p = self.sample_period() as i64;
+        let left = p - self.sample_counter;
+        if left <= 0 {
+            1
+        } else {
+            left as u32
+        }
     }
 
     pub fn rate(&self) -> u32 {

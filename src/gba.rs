@@ -8,6 +8,7 @@ pub const HDRAW_CYCLES: u32 = 1006;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
+pub const TIMER_START_DELAY: u32 = 2;
 /// Frame boundary offset: chosen so the host-visible frame ends at the same
 /// point the reference emulator uses (start of vblank, minus a small lead).
 pub const FRAME_BOUNDARY_LEAD: u32 = 1024;
@@ -88,7 +89,7 @@ pub struct Gba {
     pub pending_cycles: u32,
     pub prerun_frames: u32,
     pub watch_addr: u32,
-    pub watch_log: Vec<(u64, u32, u8)>,
+    pub watch_log: Vec<(u64, u32, u16)>,
 }
 
 const REGION_CYCLES_16: [u32; 16] = [1, 1, 3, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1];
@@ -363,37 +364,37 @@ impl Gba {
     }
 
     pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
-        let t = self.access_time(addr, 1, seq);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load8(addr)
     }
     pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
-        let t = self.access_time(addr, 2, seq);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load16(addr & !1)
     }
     pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
-        let t = self.access_time(addr, 4, seq);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load32(addr & !3)
     }
     pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
-        let t = self.access_time(addr, 1, seq);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store8(addr, v);
     }
     pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
-        let t = self.access_time(addr, 2, seq);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store16(addr & !1, v);
     }
     pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
-        let t = self.access_time(addr, 4, seq);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store32(addr & !3, v);
@@ -401,6 +402,27 @@ impl Gba {
 
     /// Data-side bus tick: gamepak accesses hold the cartridge bus, so the
     /// prefetch unit makes no progress (and its in-flight fetch restarts).
+    /// In bitmap video modes the PPU reads VRAM on alternate cycles while a
+    /// scanline is being drawn, so a 32-bit CPU access always collides and
+    /// costs one extra cycle.
+    #[inline(always)]
+    fn vram_conflict(&self, addr: u32, width: u32) -> u32 {
+        if width != 4 || (addr >> 24) & 0xF != 6 {
+            return 0;
+        }
+        if self.ppu.dispcnt & 0x0080 != 0 || (self.ppu.dispcnt & 7) < 3 {
+            return 0;
+        }
+        if self.ppu.dispcnt & 0x0400 == 0 {
+            return 0;
+        }
+        if self.ppu.vcount < 160 && self.ppu_cyc < HDRAW_CYCLES {
+            1
+        } else {
+            0
+        }
+    }
+
     #[inline(always)]
     fn bus_tick(&mut self, addr: u32, n: u32) {
         let region = (addr >> 24) & 0xF;
@@ -585,6 +607,12 @@ impl Gba {
 
     pub fn store16(&mut self, addr: u32, v: u16) {
         let region = (addr >> 24) & 0xF;
+        if self.watch_addr != 0 && (addr & 0x0FFF_FFFE) == (self.watch_addr & 0x0FFF_FFFE) && region == (self.watch_addr >> 24) & 0xF {
+            let c = self.cycles;
+            let pc = self.cpu.cur_pc;
+            let vc = self.ppu.vcount as u32;
+            self.watch_log.push((c, (pc & 0xFF_FFFF) | (vc << 24), v));
+        }
         match region {
             2 => wr16(&mut self.ewram, (addr as usize) & 0x3FFFF, v),
             3 => wr16(&mut self.iwram, (addr as usize) & 0x7FFF, v),

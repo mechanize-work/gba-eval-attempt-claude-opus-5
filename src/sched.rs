@@ -69,14 +69,21 @@ impl Gba {
 
     #[inline]
     pub fn sync(&mut self, c: u32) {
-        self.step_timers(c);
-        self.apu.step(c);
-        self.step_ppu(c);
-        self.frame_ctr += c;
-        if self.frame_ctr >= FRAME_CYCLES {
-            self.frame_ctr -= FRAME_CYCLES;
-            self.frame_done = true;
-            self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
+        // Split the window at audio sample boundaries so that FIFO pops driven
+        // by timer overflows land on the correct side of each sample.
+        let mut rem = c;
+        while rem > 0 {
+            let chunk = rem.min(self.apu.cycles_to_next_sample());
+            self.step_timers(chunk);
+            self.apu.step(chunk);
+            self.step_ppu(chunk);
+            self.frame_ctr += chunk;
+            if self.frame_ctr >= FRAME_CYCLES {
+                self.frame_ctr -= FRAME_CYCLES;
+                self.frame_done = true;
+                self.ppu.present.copy_from_slice(&self.ppu.framebuffer);
+            }
+            rem -= chunk;
         }
     }
 

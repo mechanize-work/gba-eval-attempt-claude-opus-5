@@ -85,7 +85,7 @@ fn main() {
             let n = g.watch_log.len();
             println!("watch writes: {}", n);
             for (c, pc, v) in g.watch_log.iter().skip(n.saturating_sub(30)) {
-                println!("  cyc={} (f{:.3}) pc={:08X} val={:02X}", c, *c as f64 / 280896.0, pc, v);
+                println!("  cyc={} (f{:.3}) line={} pc={:06X} val={:04X}", c, *c as f64 / 280896.0, pc >> 24, pc & 0xFFFFFF, v);
             }
         }
         println!("WAITCNT={:04X} IE={:04X} IF={:04X} IME={} cyc={}", g.waitcnt, g.ie, g.iff, g.ime, g.cycles);

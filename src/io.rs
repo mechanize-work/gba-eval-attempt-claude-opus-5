@@ -94,7 +94,7 @@ impl Gba {
         if self.watch_addr != 0 && (addr | 1) == (self.watch_addr | 1) {
             let c = self.cycles;
             let pc = self.cpu.cur_pc;
-            self.watch_log.push((c, pc, v));
+            self.watch_log.push((c, pc & 0xFF_FFFF, v as u16));
         }
         let reg = if r >= 0x800 { 0x800 | (r & 3) } else { r };
         match reg {
@@ -292,7 +292,7 @@ impl Gba {
                         if en && old & 0x80 == 0 {
                             t.counter = t.reload;
                             t.sub = 0;
-                            t.start_delay = 2;
+                            t.start_delay = crate::gba::TIMER_START_DELAY;
                         }
                         t.enabled = en;
                     }

@@ -308,8 +308,10 @@ impl Gba {
         if vc >= 160 || self.ppu_line_x >= 240 {
             return;
         }
-        let x = ((self.ppu_cyc.saturating_sub(crate::gba::PIXEL_OFFSET)) / 4) as usize;
-        let x = x.min(240);
+        // The reference fetches backgrounds in 8-pixel blocks, so a write only
+        // takes effect from the start of the next block.
+        let c = self.ppu_cyc.saturating_sub(crate::gba::PIXEL_OFFSET);
+        let x = (((c / 32) * 8) as usize).min(240);
         if x > self.ppu_line_x {
             self.ppu.render_span(vc, self.ppu_line_x, x);
             self.ppu_line_x = x;

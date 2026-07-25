@@ -6,7 +6,7 @@ use crate::save::Save;
 pub const CYCLES_PER_LINE: u32 = 1232;
 pub const HDRAW_CYCLES: u32 = 1006;
 /// Cycles from the start of a scanline to the first visible pixel.
-pub const PIXEL_OFFSET: u32 = 0;
+pub const PIXEL_OFFSET: u32 = 12;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
@@ -82,7 +82,6 @@ pub struct Gba {
     pub timers_on: bool,
     /// how far into the current scanline the PPU has already rendered
     pub ppu_line_x: usize,
-    pub dbg_iow: bool,
     /// cycles executed but not yet applied to the PPU/timers/APU
     pub acc: u32,
     /// how many accumulated cycles may pass before a sync is required
@@ -153,7 +152,6 @@ impl Gba {
             booted: false,
             timers_on: false,
             ppu_line_x: 0,
-            dbg_iow: false,
             acc: 0,
             deadline: 1,
             ppu_cyc: 0,

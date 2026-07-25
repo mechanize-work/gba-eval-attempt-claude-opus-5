@@ -98,16 +98,16 @@ impl Gba {
         // The write has to land at the right point in the PPU/timer/APU timeline.
         self.flush();
         if addr & 0xFFFF < 0x60 {
-            if self.dbg_iow && (addr & 0xFFF) < 2 {
-                eprintln!("iow {:03X} = {:02X} vc={} cyc={}", addr & 0xFFF, v, self.ppu.vcount, self.ppu_cyc);
-            }
             self.ppu_catch_up();
         }
         let r = addr & 0xFFFF;
         if self.watch_addr != 0 && (addr | 1) == (self.watch_addr | 1) {
             let c = self.cycles;
             let pc = self.cpu.cur_pc;
-            self.watch_log.push((c, pc & 0xFF_FFFF, v as u16));
+            let vc = self.ppu.vcount as u32;
+            self.watch_log.push((c, (pc & 0xFF_FFFF) | (vc << 24), v as u16));
+            let px = self.ppu_cyc;
+            self.watch_px.push(px);
         }
         let reg = if r >= 0x800 { 0x800 | (r & 3) } else { r };
         match reg {

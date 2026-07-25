@@ -11,7 +11,7 @@ pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 976;
+pub const PSG_LEAD: i32 = 1104;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848;
 /// The reference's noise LFSR is this many cycles further along at trigger
@@ -35,8 +35,6 @@ const DUTY: [[u8; 8]; 4] = [
 
 #[derive(Clone)]
 pub struct Square {
-    /// cycles the trigger behaves as if it had happened earlier
-    pub lead: i32,
     pub has_sweep: bool,
     // registers
     pub sweep_shift: u8,
@@ -72,7 +70,7 @@ pub struct Square {
 
 impl Default for Square {
     fn default() -> Self {
-        Square { lead: PSG_LEAD, ..Square::blank() }
+        Square::blank()
     }
 }
 
@@ -80,7 +78,6 @@ impl Square {
     fn blank() -> Self {
         // every field zero; `lead` is filled in by Default
         Square {
-            lead: 0,
             has_sweep: false,
             sweep_shift: 0,
             sweep_neg: false,
@@ -109,7 +106,7 @@ impl Square {
         }
     }
 
-    fn trigger(&mut self, now: u64) {
+    fn trigger(&mut self, now: u64, lead: i32) {
         self.enabled = true;
         self.first_step = true;
         self.level = 0;
@@ -117,15 +114,13 @@ impl Square {
         if self.length == 0 {
             self.length = 64;
         }
-        // The channel behaves as if it had been triggered PSG_LEAD cycles
-        // earlier, so for short periods the lead wraps into the duty position.
+        // The channel behaves as if it had been triggered a fixed number of
+        // cycles earlier. `p` is the duty *step* period, so with a short period
+        // that head start runs into the following steps.
         let p = ((2048 - self.freq as i32) * 16).max(1);
-        // The trigger's effect is delayed by half a channel period plus a fixed
-        // offset (measured against the reference).
-        // The channels run off a shared divider, so where a trigger lands in
-        // the period depends on the absolute time, not on the trigger itself.
-        let phase = ((now.wrapping_add(self.lead as u64)) % p as u64) as i32;
-        self.timer = p - phase;
+        let _ = now;
+        self.duty_pos = ((lead / p) & 7) as u8;
+        self.timer = p - lead % p;
 
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -513,6 +508,8 @@ pub struct Apu {
     /// cycles since power-on, so a channel trigger can see where the shared
     /// frequency divider is
     pub now: u64,
+    /// calibration knob for where a square trigger lands in its period
+    pub psg_lead: i32,
 
     pub buffer: Vec<i16>,
     pub resolution: u32,
@@ -546,6 +543,7 @@ impl Apu {
             seq_step: 0,
             sample_counter: -(AUDIO_START_DELAY as i64),
             now: 0,
+            psg_lead: PSG_LEAD,
             buffer: Vec::with_capacity(4096),
             resolution: 0,
             hp_prev_in: [0.0; 2],
@@ -820,8 +818,8 @@ impl Apu {
                 self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch1.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    let now = self.now;
-                    self.ch1.trigger(now);
+                    let (now, lead) = (self.now, self.psg_lead);
+                    self.ch1.trigger(now, lead);
                 }
             }
             0x68 => {
@@ -845,8 +843,8 @@ impl Apu {
                 self.ch2.freq = (self.ch2.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch2.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    let now = self.now;
-                    self.ch2.trigger(now);
+                    let (now, lead) = (self.now, self.psg_lead);
+                    self.ch2.trigger(now, lead);
                 }
             }
             0x70 => {

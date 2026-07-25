@@ -85,8 +85,7 @@ fn main() {
     }
     if let Ok(l) = std::env::var("PSGLEAD") {
         let v: i32 = l.parse().unwrap();
-        state().apu.ch1.lead = v;
-        state().apu.ch2.lead = v;
+        state().apu.psg_lead = v;
     }
     if let Ok(a) = std::env::var("AUDDBG") {
         state().apu.dbg_aud = a.parse().unwrap();

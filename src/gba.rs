@@ -12,7 +12,6 @@ pub const PIXEL_OFFSET: u32 = 12;
 pub const VRAM_ACCESS_LEAD: u32 = 1;
 /// Cycle of the scanline the PPU starts reading the frame buffer on.
 pub const VRAM_FETCH_START: u32 = 24;
-pub const VRAM_ACCESS_LEAD_SEQ: u32 = 2;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
@@ -410,37 +409,37 @@ impl Gba {
     }
 
     pub fn read8(&mut self, addr: u32, seq: bool) -> u8 {
-        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, true, seq);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, true);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load8(addr)
     }
     pub fn read16(&mut self, addr: u32, seq: bool) -> u16 {
-        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, true, seq);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, true);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load16(addr & !1)
     }
     pub fn read32(&mut self, addr: u32, seq: bool) -> u32 {
-        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, true, seq);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, true);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.load32(addr & !3)
     }
     pub fn write8(&mut self, addr: u32, v: u8, seq: bool) {
-        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, false, seq);
+        let t = self.access_time(addr, 1, seq) + self.vram_conflict(addr, 1, false);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store8(addr, v);
     }
     pub fn write16(&mut self, addr: u32, v: u16, seq: bool) {
-        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, false, seq);
+        let t = self.access_time(addr, 2, seq) + self.vram_conflict(addr, 2, false);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store16(addr & !1, v);
     }
     pub fn write32(&mut self, addr: u32, v: u32, seq: bool) {
-        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, false, seq);
+        let t = self.access_time(addr, 4, seq) + self.vram_conflict(addr, 4, false);
         self.bus_tick(addr, t);
         self.cpu.next_seq = false;
         self.store32(addr & !3, v);
@@ -455,7 +454,7 @@ impl Gba {
     /// In a bitmap mode the PPU reads one halfword of the frame buffer every
     /// four cycles while it draws; a CPU access that lands on one of those
     /// cycles is held for one cycle, whatever its width.
-    fn vram_conflict(&self, addr: u32, width: u32, load: bool, seq: bool) -> u32 {
+    fn vram_conflict(&self, addr: u32, width: u32, load: bool) -> u32 {
         if (addr >> 24) & 0xF != 6 {
             return 0;
         }
@@ -475,9 +474,8 @@ impl Gba {
         // A 32-bit load uses two bus cycles and so has two chances to collide;
         // stores only ever cost one.
         let n = if load && width == 4 { 2 } else { 1 };
-        let lead = if seq { VRAM_ACCESS_LEAD_SEQ } else { VRAM_ACCESS_LEAD };
         for i in 0..n {
-            if (c + lead + i) % 4 == 0 {
+            if (c + VRAM_ACCESS_LEAD + i) % 4 == 0 {
                 return 1;
             }
         }

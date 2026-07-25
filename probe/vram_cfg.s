@@ -45,8 +45,7 @@ test_start:
 
 
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -54,8 +53,7 @@ test_start:
 
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -64,8 +62,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -75,8 +72,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -87,8 +83,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -100,8 +95,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -114,8 +108,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -129,8 +122,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -145,8 +137,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -162,8 +153,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -180,8 +170,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -199,8 +188,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -219,8 +207,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -240,8 +227,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -262,8 +248,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -285,8 +270,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -309,8 +293,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -334,8 +317,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -360,8 +342,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -387,8 +368,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -415,8 +395,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -444,8 +423,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -474,8 +452,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -505,8 +482,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -537,8 +513,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -570,8 +545,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -604,8 +578,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -639,8 +612,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -675,8 +647,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -712,8 +683,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -750,8 +720,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
@@ -789,8 +758,7 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     ldrh    r5, [r4]
-        str     r0, [r10]
-    str     r0, [r10]
+        ldrb    r0, [r10]
     ldrh    r6, [r4]
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16

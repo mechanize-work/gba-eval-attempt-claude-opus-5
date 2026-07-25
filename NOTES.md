@@ -45,9 +45,10 @@ scripts live in `.work/`.
 * The FIFO refill DMA is requested when 12 or fewer bytes are queued; the
   documented "half empty" (16) leaves one byte too many when a game restarts a
   sound DMA mid-stream.
-* Known gaps in the PSG: a trigger's phase is modelled with calibrated lead
-  constants (`PSG_LEAD`, `WAVE_LEAD`, `NOISE_LEAD`), which only match the
-  reference for the frequencies probed — very short square periods and noise
+* A square channel's trigger takes effect as if it had happened
+  `period / 32 + PSG_LEAD` cycles earlier, which matches the reference for both
+  the 128 Hz and the 8 Hz probes; the remaining lead constants
+  (`WAVE_LEAD`, `NOISE_LEAD`) are plain calibrated offsets and only match — very short square periods and noise
   shift >= 7 start a few samples off. The frequency sweep's step timing is off by
   one sample at one step of a sweep-down.
 * Still open: a rare phase coincidence (once per lcm(period, 512) cycles) puts a

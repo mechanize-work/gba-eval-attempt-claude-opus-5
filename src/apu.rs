@@ -11,7 +11,7 @@ pub const AUDIO_START_DELAY: u32 = 184;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 848;
+pub const PSG_LEAD: i32 = 336;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848;
 /// The reference's noise LFSR is this many cycles further along at trigger
@@ -80,7 +80,9 @@ impl Square {
         // The channel behaves as if it had been triggered PSG_LEAD cycles
         // earlier, so for short periods the lead wraps into the duty position.
         let p = ((2048 - self.freq as i32) * 16).max(1);
-        let lead = PSG_LEAD % p;
+        // The trigger's effect is delayed by half a channel period plus a fixed
+        // offset (measured against the reference).
+        let lead = (p / 32 + PSG_LEAD) % p;
         self.timer = p - lead;
 
         self.env_vol = self.env_init;
@@ -771,9 +773,6 @@ impl Apu {
                 self.ch1.freq = (self.ch1.freq & 0xFF) | (((v & 7) as u16) << 8);
                 self.ch1.length_en = v & 0x40 != 0;
                 if v & 0x80 != 0 {
-                    if self.dbg_aud == 1 {
-                        eprintln!("ch1 trigger at sample_index {}", self.sample_index);
-                    }
                     self.ch1.trigger();
                 }
             }

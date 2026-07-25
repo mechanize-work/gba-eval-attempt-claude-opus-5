@@ -89,6 +89,12 @@ fn main() {
     if let Ok(a) = std::env::var("AUDDBG") {
         state().apu.dbg_aud = a.parse().unwrap();
     }
+    if let Ok(d) = std::env::var("PPUDBG") {
+        let mut it = d.split(',');
+        state().ppu.dbg_on = true;
+        state().ppu.dbg_row = it.next().unwrap().parse().unwrap();
+        state().ppu.dbg_x = it.next().unwrap_or("0").parse().unwrap();
+    }
     if let Ok(b) = std::env::var("OBJBUDLOG") {
         state().ppu.dbg_budget = b.parse().unwrap();
     }
@@ -152,6 +158,10 @@ fn main() {
             let a1 = (g.ppu.oam[i * 8 + 2] as u16) | ((g.ppu.oam[i * 8 + 3] as u16) << 8);
             let a2 = (g.ppu.oam[i * 8 + 4] as u16) | ((g.ppu.oam[i * 8 + 5] as u16) << 8);
             eprintln!("obj {:3}: {:04X} {:04X} {:04X}", i, a0, a1, a2);
+        }
+        for i in 0..32 {
+            let g = |o: usize| (g.ppu.oam[i * 32 + o] as u16) | ((g.ppu.oam[i * 32 + o + 1] as u16) << 8);
+            eprintln!("aff {:2}: pa={:04X} pb={:04X} pc={:04X} pd={:04X}", i, g(6), g(14), g(22), g(30));
         }
     }
     if std::env::var("PRAMDUMP").is_ok() {

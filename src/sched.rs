@@ -289,6 +289,7 @@ impl Gba {
         // Rendering follows the beam: the line is drawn in spans, so a register
         // write part-way through it only affects the pixels after it.
         self.ppu_line_x = 0;
+        self.ppu.line_blank = false;
     }
 
     /// A write to memory the PPU reads has to land at the right pixel, so the
@@ -312,10 +313,10 @@ impl Gba {
         // takes effect from the start of the next block.
         let c = self.ppu_cyc.saturating_sub(crate::gba::PIXEL_OFFSET);
         let x = (((c / 32) * 8) as usize).min(240);
-        if x > self.ppu_line_x {
-            self.ppu.render_span(vc, self.ppu_line_x, x);
-            self.ppu_line_x = x;
-        }
+        // Even an empty span matters: it samples the state the whole line
+        // depends on, such as forced blank.
+        self.ppu.render_span(vc, self.ppu_line_x, x);
+        self.ppu_line_x = x.max(self.ppu_line_x);
     }
 
     // ---------------- timers ----------------

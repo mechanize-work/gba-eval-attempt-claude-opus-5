@@ -78,7 +78,9 @@ pub struct Ppu {
     /// their state across frames when Y2 is never reached
     pub win_v_active: [bool; 2],
     pub dbg: bool,
+    pub dbg_on: bool,
     pub dbg_row: usize,
+    pub line_blank: bool,
     pub dbg_budget: i32,
     pub dbg_x: usize,
 }
@@ -121,7 +123,9 @@ impl Ppu {
             mos_bg_y: [0; 4],
             win_v_active: [false; 2],
             dbg: false,
+            dbg_on: false,
             dbg_row: 0,
+            line_blank: false,
             dbg_budget: -1,
             dbg_x: 144,
         }
@@ -275,21 +279,24 @@ impl Ppu {
     /// Render pixels [x0, x1) of `line`. Splitting a line lets a register write
     /// that lands mid-scanline affect only the pixels after it.
     pub fn render_span(&mut self, line: u16, x0: usize, x1: usize) {
+        // Forced blank whites out the whole scanline, even if it was only set
+        // (or only cleared) part-way through it, so sample it on every span --
+        // including the empty one a write at the very start of a line makes.
+        if self.dispcnt & 0x0080 != 0 && (line as usize) < HEIGHT {
+            self.line_blank = true;
+        }
         if x0 >= x1 {
             return;
         }
         let y = line as usize;
         let dbg_save = self.dbg;
-        if y != self.dbg_row {
-            self.dbg = false;
-        }
+        self.dbg = self.dbg_on && y == self.dbg_row;
         if y >= HEIGHT {
             return;
         }
-        let forced_blank = self.dispcnt & 0x0080 != 0;
-        if forced_blank {
+        if self.line_blank {
             let base = y * WIDTH;
-            for x in x0..x1 {
+            for x in 0..x1 {
                 self.framebuffer[base + x] = 0xFFFF_FFFF;
             }
             return;

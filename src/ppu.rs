@@ -3,9 +3,6 @@
 pub const WIDTH: usize = 240;
 pub const HEIGHT: usize = 160;
 
-pub const CYCLES_PER_LINE: u32 = 1232;
-pub const HDRAW_CYCLES: u32 = 960;
-pub const LINES_TOTAL: u16 = 228;
 
 #[inline(always)]
 pub fn rgb555_to_rgba(c: u16) -> u32 {
@@ -19,8 +16,6 @@ pub fn rgb555_to_rgba(c: u16) -> u32 {
 }
 
 // Layer ids for blending
-const OBJ_BUDGET: bool = true;
-const OBJ_COST_OFFSCREEN: bool = false;
 const OBJ_BUDGET_FULL: i32 = 1232;
 const OBJ_BUDGET_HB: i32 = 960;
 const LAYER_BG0: u8 = 0;
@@ -745,6 +740,11 @@ impl Ppu {
     }
 
     fn render_objects(&mut self, y: usize) {
+        // Objects are walked in OAM order for the cycle budget, but drawn back
+        // to front: the reference renders from the last entry to the first, so
+        // a lower-numbered object overwrites a higher-numbered one -- which is
+        // also what decides whose fetch fills a mosaic hold.
+        let mut queue: Vec<(usize, i32, i32)> = Vec::with_capacity(128);
         let mut budget: i32 = if self.dispcnt & 0x20 != 0 { OBJ_BUDGET_HB } else { OBJ_BUDGET_FULL };
         let mut last_obj = 128usize;
         let one_d = self.dispcnt & 0x40 != 0;
@@ -812,7 +812,7 @@ impl Ppu {
             // from the left screen edge onwards, so a sprite hanging off the
             // left costs just its visible part; one placed past the right edge
             // still costs the pixels beyond position 255.
-            let mut draw_limit = bw as i32;
+            let draw_limit;
             let mut last_of_line = false;
             {
                 let u = (a1 & 0x1FF) as i32;
@@ -851,6 +851,48 @@ impl Ppu {
                 budget -= c;
             }
 
+            queue.push((i, draw_limit, sy));
+            if last_of_line {
+                break;
+            }
+        }
+        for idx in (0..queue.len()).rev() {
+            let (i, draw_limit, sy) = queue[idx];
+            self.draw_object(i, y, sy, draw_limit, one_d, bitmap_mode, mos_x, mos_y);
+        }
+        if self.dbg_budget == -2 {
+            println!("line {} remaining={} stopped_at={}", y, budget, last_obj);
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn draw_object(
+        &mut self,
+        i: usize,
+        y: usize,
+        sy: i32,
+        draw_limit: i32,
+        one_d: bool,
+        bitmap_mode: bool,
+        mos_x: u16,
+        mos_y: u16,
+    ) {
+        let a0 = self.oam16(i * 8);
+        let a1 = self.oam16(i * 8 + 2);
+        let a2 = self.oam16(i * 8 + 4);
+        let affine = a0 & 0x100 != 0;
+        let double = a0 & 0x200 != 0;
+        let mode = (a0 >> 10) & 3;
+        let mosaic = a0 & 0x1000 != 0;
+        let color256 = a0 & 0x2000 != 0;
+        let shape = (a0 >> 14) & 3;
+        let size = (a1 >> 14) & 3;
+        let (w, h) = obj_size(shape, size);
+        let (w, h) = if w == 0 { (8usize, 8usize) } else { (w, h) };
+        let bw = if double { w * 2 } else { w };
+        let bh = if double { h * 2 } else { h };
+        let _ = bh;
+        let ox = ((a1 & 0x1FF) as i32) << 23 >> 23;
             let prio = ((a2 >> 10) & 3) as u8;
             let pal = ((a2 >> 12) & 0xF) as usize;
             let tile_num = (a2 & 0x3FF) as usize;
@@ -965,13 +1007,6 @@ impl Ppu {
                     }
                 }
             }
-            if last_of_line {
-                break;
-            }
-        }
-        if self.dbg_budget == -2 {
-            println!("line {} remaining={} stopped_at={}", y, budget, last_obj);
-        }
     }
 
     /// A transparent pixel of an object still raises the priority the object
@@ -1010,7 +1045,7 @@ impl Ppu {
         // what stops it from refreshing the mosaic hold.
         if mode != 2 {
             let e = self.obj[sx];
-            if e.color & 0x8000 != 0 && e.prio <= prio {
+            if e.color & 0x8000 != 0 && e.prio < prio {
                 if self.dbg && (self.dbg_x..self.dbg_x + 24).contains(&sx) {
                     println!("  blocked sx={} tile={} prio={} by prio={} colour={:04X}", sx, tile_num, prio, e.prio, e.color);
                 }

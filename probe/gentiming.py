@@ -197,6 +197,12 @@ thumb('t_bne_taken', ['    cmp     r1, r1', '    bne     1f', '    b       1f', 
       setup=['    mov     r1, #1'])
 thumb('t_bne_skip', ['    cmp     r1, r1', '    beq     1f', '    mov     r0, r0', '1:'],
       setup=['    mov     r1, #1'])
+thumb('t_ldrpc', ['    ldr     r0, [pc, #0]', '    b       1f', '    .short  0, 0', '1:'])
+thumb('t_ldrsp', ['    ldr     r0, [sp, #4]'])
+thumb('t_strsp', ['    str     r0, [sp, #4]'])
+thumb('t_ldr_regoff', ['    ldr     r0, [r7, r5]'], setup=['    mov     r5, #4'])
+thumb('t_str_regoff', ['    str     r0, [r7, r5]'], setup=['    mov     r5, #4'])
+thumb('t_lsl_imm', ['    lsl     r0, r0, #3'])
 thumb('t_ldrb_reg', ['    ldrb    r0, [r7, r5]'], setup=['    mov     r5, #4'])
 thumb('t_pop_bx', ['    bl      1f', '    b       2f',
                    '1:  push    {r1}', '    push    {lr}', '    pop     {r0}',

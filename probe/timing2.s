@@ -4501,6 +4501,646 @@ main:
     bx      r0
 .arm
     TEND
+    @ ---- t_ldrpc.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldrpc.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    ldr     r0, [pc, #0]
+    b       1f
+    .short  0, 0
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldrsp.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldrsp.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    ldr     r0, [sp, #4]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_strsp.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_strsp.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    str     r0, [sp, #4]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldr_regoff.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldr_regoff.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    ldr     r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_str_regoff.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_str_regoff.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    str     r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_lsl_imm.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_lsl_imm.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    lsl     r0, r0, #3
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
     @ ---- t_ldrb_reg.8
     mov     r7, #0x03000000
     orr     r7, r7, #0x1000

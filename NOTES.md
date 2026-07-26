@@ -148,6 +148,12 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   comes from a pixel the covering object hides, and a two-pass render (latch at
   the first pixel whose colour survives) cannot work either: in this very case
   no pixel of the block survives the first pass.
+* Five models have now been measured against `pp_objmos`/`pp_all`: the post-pass
+  (441/28, kept), a per-object hold latched at the first unblocked pixel
+  (437/138), holding the *source position* across the block for rotated objects
+  only (612/156), and filling the pixels a rotated object samples outside
+  itself from the block's source either always or only in gaps inside its own
+  run (517/41 both). None of them beat the post-pass on both probes.
 * Still not exact: 441 differing pixels a frame in `pp_objmos` against 375 for
   the older per-object hold, but 28 in `pp_all` against 90, so the post-pass is
   the better of the two and the one kept. What it still misses is a rotated

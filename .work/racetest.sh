@@ -3,7 +3,7 @@
 cd /task
 p=${1:-512}; n=${2:-30}
 T=/task/.work/tmp/rc$$; rm -rf $T; mkdir -p $T
-python3 probe/genrace.py $p || exit 1
+python3 probe/genrace.py $p ${3:-spin} || exit 1
 cp probe/race_cfg.s $T/r.s
 (cd $T && bash /task/probe/build.sh r.s 2>&1 | grep -i error)
 oracle run $T/r.gba $n --dump-audio $T/o.wav >/dev/null 2>&1

@@ -1,0 +1,54 @@
+
+.arm
+.section .text
+.global _start
+_start:
+    b       main
+    .space  0xBC
+main:
+    mov     sp, #0x03000000
+    orr     sp, sp, #0x7F00
+    mov     r12, #0x04000000
+    mov     r1, #0x400
+    orr     r1, r1, #3
+    strh    r1, [r12]              @ mode 3, so the frame is a flat colour
+    @ buffer = 0,1,2,...,15, written before the sound is set up
+    mov     r1, #0x03000000
+    orr     r1, r1, #0x100
+    mov     r2, #0
+2:  strb    r2, [r1, r2]
+    add     r2, r2, #1
+    cmp     r2, #16
+    blo     2b
+    @ sound on, DirectSound A both sides off timer 0, FIFO A reset
+    mov     r0, #0x04000000
+    orr     r0, r0, #0x80
+    mov     r1, #0x80
+    strh    r1, [r0, #4]           @ SOUNDCNT_X
+    mov     r1, #0x0B
+    mov     r1, r1, lsl #8
+    orr     r1, r1, #4
+    strh    r1, [r0, #2]           @ SOUNDCNT_H
+    @ DMA1: buffer -> FIFO A, repeat, 32-bit, special
+    mov     r1, #0x03000000        @ buffer in IWRAM
+    orr     r1, r1, #0x100
+    mov     r0, #0x04000000
+    orr     r0, r0, #0xBC
+    str     r1, [r0]
+    mov     r2, #0x04000000
+    orr     r2, r2, #0xA0
+    str     r2, [r0, #4]
+    mov     r2, #4
+    strh    r2, [r0, #8]
+    mov     r2, #0xB7
+    mov     r2, r2, lsl #8         @ enable, repeat, 32-bit, special, fixed src
+    strh    r2, [r0, #10]
+    @ timer 0 drives the FIFO
+    mov     r0, #0x04000000
+    orr     r0, r0, #0x100
+    mov     r2, #0
+    orr     r2, r2, #65024
+    strh    r2, [r0]
+    mov     r2, #0x80
+    strh    r2, [r0, #2]
+1:  b       1b

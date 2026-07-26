@@ -28,9 +28,9 @@ paste <(python3 probe/read.py $T/o/frame_00019.ppm 45) \
 echo "== cycle timing"
 rm -rf $T/o $T/m; mkdir -p $T/o $T/m
 python3 probe/gentiming.py > /tmp/tnames.txt
-oracle run probe/timing2.gba 320 --dump-frames $T/o >/dev/null 2>&1
-./target/release/harness probe/timing2.gba 320 --dump-frames $T/m >/dev/null
-python3 tools/tcmp.py $T/o/frame_00319.ppm $T/m/frame_00319.ppm 2>/dev/null |
+oracle run probe/timing2.gba 340 --dump-frames $T/o >/dev/null 2>&1
+./target/release/harness probe/timing2.gba 340 --dump-frames $T/m >/dev/null
+python3 tools/tcmp.py $T/o/frame_00339.ppm $T/m/frame_00339.ppm 2>/dev/null |
   awk '/SLOPE/ {s++} /OFFSET/ {o++} END {printf "   %d slope, %d offset differences\n", s+0, o+0}'
 
 echo "== PPU sweeps"

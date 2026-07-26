@@ -210,10 +210,13 @@ sweeping the delay until the column a mid-line BG0HOFS write first shows at
 matches.
 
 A background's *vertical* scroll lags its horizontal one by one block: the same
-mid-line write shows 8 pixels later (`probe/genrasterv.py`, which makes the
-background vary vertically as well, and `.work/vofs2.sh`). The renderer keeps
-`bgvofs_l`, the value a block is drawn with, and moves it up to the register at
-every block boundary; it is refreshed outright when a line ends.
+mid-line write shows 8 pixels later. `probe/genrasterv.py` (256-colour, tile
+data that varies down the tile) with `.work/vofs2.sh`, and
+`probe/genraster4.py` (16-colour, every tile row a solid colour of its own)
+with `.work/vofs4.sh`, both show it. The renderer keeps `bgvofs_l`, the value a
+block is drawn with, and moves it up to the register at every block boundary;
+it is refreshed outright when a line ends. Lags of two blocks, none at all, and
+a whole-line latch are all measurably worse.
 
 The residual on both probes (a line here and there out of six frames) is the
 couple of cycles of jitter in polled IO reads, not the renderer.
@@ -248,6 +251,13 @@ cycles after the frame the host sees ends. With that, anguna is pixel-exact for
   strh_oam 60 -2 14 5 0 8`): with eight 64x64 objects on the line, OAM writes
   are held at cycles 194, 196 and 198 and object VRAM writes every two cycles
   from 198. Not modelled -- games write OAM in V-Blank.
+* xniq under the recorded input differs on six pixels of one line (line 40,
+  x=61..66) for 171 frames out of 600 -- one background row of a box border.
+  The game writes BG0VOFS from an H-Blank handler that runs 99 cycles into the
+  *next* line, and the reference draws that line as if the write had not
+  happened at all, which no lag short of a whole-line latch reproduces. A
+  whole-line latch fixes those six pixels and costs far more on the scroll
+  probes, so it is not modelled.
 * dev-roms video: anguna, another-world, trogdor, xniq exact for 900 frames;
   meteorain differs on 3 transient frames out of 900. The game's main loop
   reaches a backdrop write about 50 scanlines later than the reference does,

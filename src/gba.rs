@@ -9,7 +9,6 @@ pub const HDRAW_CYCLES: u32 = 1006;
 pub const PIXEL_OFFSET: u32 = 12;
 /// Cycles between the start of a data access and the bus cycle it uses, used to
 /// line CPU accesses up with the PPU's own reads.
-pub const VRAM_ACCESS_LEAD: u32 = 0;
 /// Cycle of the scanline the PPU starts reading the frame buffer on.
 pub const VRAM_FETCH_START: u32 = 36;
 /// first cycle a text background reads character data in

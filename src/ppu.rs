@@ -98,11 +98,9 @@ pub struct Ppu {
     pub bgcnt: [u16; 4],
     pub bghofs: [u16; 4],
     pub bgvofs: [u16; 4],
-    /// the vertical scroll a block is drawn with, and the one behind it: the
-    /// value lags the register by a block for a 256-colour background and by
-    /// two for a 16-colour one, which fetches its tiles further ahead
+    /// the vertical scroll a block is drawn with: for a 256-colour background
+    /// it lags the register by one 8-pixel block
     pub bgvofs_l: [u16; 4],
-    pub bgvofs_p: [u16; 4],
     pub bgpa: [i16; 2],
     pub bgpb: [i16; 2],
     pub bgpc: [i16; 2],
@@ -159,7 +157,6 @@ impl Ppu {
             bghofs: [0; 4],
             bgvofs: [0; 4],
             bgvofs_l: [0; 4],
-            bgvofs_p: [0; 4],
             bgpa: [0x100; 2],
             bgpb: [0; 2],
             bgpc: [0; 2],
@@ -213,7 +210,6 @@ impl Ppu {
         self.bghofs = [0; 4];
         self.bgvofs = [0; 4];
         self.bgvofs_l = [0; 4];
-        self.bgvofs_p = [0; 4];
         self.bgpa = [0x100; 2];
         self.bgpb = [0; 2];
         self.bgpc = [0; 2];
@@ -357,7 +353,7 @@ impl Ppu {
         // A background's vertical scroll lags its register by one 8-pixel
         // block: a write part-way through a line shows one block later than
         // the same write to the horizontal scroll does.
-        if (self.bgvofs_l != self.bgvofs || self.bgvofs_p != self.bgvofs) && x1 > x0 + 8 {
+        if self.bgvofs_l != self.bgvofs && x1 > x0 + 8 {
             self.render_span(line, x0, x0 + 8);
             self.render_span(line, x0 + 8, x1);
             return;
@@ -451,14 +447,7 @@ impl Ppu {
 
         self.compute_window_mask(y, x0, x1);
         self.compose(y, &active, x0, x1);
-        for b in 0..4 {
-            self.bgvofs_l[b] = if self.bgcnt[b] & 0x80 != 0 {
-                self.bgvofs[b]
-            } else {
-                self.bgvofs_p[b]
-            };
-            self.bgvofs_p[b] = self.bgvofs[b];
-        }
+        self.bgvofs_l = self.bgvofs;
         self.dbg = dbg_save;
     }
 

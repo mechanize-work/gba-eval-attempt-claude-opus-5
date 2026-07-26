@@ -13,6 +13,10 @@ for off in $(seq $lo $hi); do
   ocost=$(python3 probe/read.py $T/o/frame_00003.ppm 1 | head -1 | awk '{print $3}')
   ostall=$(( ($ocost >> 16) - base ))
   c=$(WATCH=6000000 ./target/release/harness $T/cfg.gba 4 2>&1 >/dev/null | grep '^VC' | head -1 | sed 's/VC c=//;s/ .*//')
-  echo "off=$off c=$c ostall=$ostall"
+  rm -rf $T/m; mkdir -p $T/m
+  ./target/release/harness $T/cfg.gba 4 --dump-frames $T/m >/dev/null 2>&1
+  mcost=$(python3 probe/read.py $T/m/frame_00003.ppm 1 | head -1 | awk '{print $3}')
+  mstall=$(( ($mcost >> 16) - base ))
+  echo "off=$off c=$c ostall=$ostall mstall=$mstall"
 done
 rm -rf $T

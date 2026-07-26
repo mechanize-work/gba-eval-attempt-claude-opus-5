@@ -101,7 +101,8 @@ main:
     mov     r2, #0x07000000
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #8
+    mov     r7, #248
+    orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r2, #0x07000000
     mov     r5, #128

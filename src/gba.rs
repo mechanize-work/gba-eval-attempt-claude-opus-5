@@ -9,7 +9,7 @@ pub const HDRAW_CYCLES: u32 = 1006;
 pub const PIXEL_OFFSET: u32 = 20;
 /// Cycles between the start of a data access and the bus cycle it uses, used to
 /// line CPU accesses up with the PPU's own reads.
-pub const VRAM_ACCESS_LEAD: u32 = 1;
+pub const VRAM_ACCESS_LEAD: u32 = 0;
 /// Cycle of the scanline the PPU starts reading the frame buffer on.
 pub const VRAM_FETCH_START: u32 = 24;
 pub const PRERUN_FRAMES: u32 = 6;
@@ -480,9 +480,10 @@ impl Gba {
         if c < VRAM_FETCH_START || c >= HDRAW_CYCLES {
             return 0;
         }
-        // A 32-bit load uses two bus cycles and so has two chances to collide;
-        // stores only ever cost one.
-        let n = if load && width == 4 { 2 } else { 1 };
+        // VRAM is 16 bits wide, so a 32-bit access takes two bus cycles and has
+        // two chances to collide with the PPU.
+        let _ = load;
+        let n = if width == 4 { 2 } else { 1 };
         for i in 0..n {
             if (c + VRAM_ACCESS_LEAD + i) % 4 == 0 {
                 return 1;

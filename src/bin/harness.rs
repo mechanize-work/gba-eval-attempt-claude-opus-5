@@ -99,6 +99,10 @@ fn main() {
     if let Ok(q) = std::env::var("PSGQ") {
         state().apu.psg_quantum = q.parse().unwrap();
     }
+    if let Ok(w) = std::env::var("WATCH") {
+        let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
+        state().watch_addr = a;
+    }
     let buf = rom_buffer();
     buf[..rom.len()].copy_from_slice(&rom);
     load_rom(rom.len() as i32);
@@ -120,10 +124,6 @@ fn main() {
     }
     if let Ok(b) = std::env::var("OBJBUDLOG") {
         state().ppu.dbg_budget = b.parse().unwrap();
-    }
-    if let Ok(w) = std::env::var("WATCH") {
-        let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
-        state().watch_addr = a;
     }
 
     let mut audio: Vec<i16> = Vec::new();

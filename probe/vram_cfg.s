@@ -22,8 +22,8 @@ main:
 
 test_start:
     mov     r12, #0x04000000
-    mov     r1, #0
-    orr     r1, r1, #1280
+    mov     r1, #3
+    orr     r1, r1, #1024
     strh    r1, [r12]
     mov     r4, #0x04000000
     orr     r4, r4, #0x100        @ timer 0
@@ -43,31 +43,6 @@ test_start:
     mov     r1, #0x80
     strh    r1, [r4, #2]
 
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0

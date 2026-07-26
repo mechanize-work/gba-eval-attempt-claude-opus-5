@@ -26,16 +26,6 @@ const LAYER_BD: u8 = 5;
 /// budget runs out mid-object this is what is left undrawn.
 const NORMAL_SETUP: i32 = 6;
 
-/// The source position an object's horizontal mosaic is holding.
-#[derive(Clone, Copy, PartialEq)]
-enum Hold {
-    /// nothing held yet: this pixel fetches for itself
-    Empty,
-    /// the block started on a transparent texel, so the block is transparent
-    Transparent,
-    Pos((i32, i32)),
-}
-
 /// What happened when an object tried to put a pixel on the line.
 #[derive(Clone, Copy, PartialEq)]
 enum ObjFetch {
@@ -908,7 +898,6 @@ impl Ppu {
                 let hw = (bw / 2) as i32;
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
-                let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..bw as i32 {
                     let sx = ox + px;
                     if sx - walk0 >= draw_limit {
@@ -935,7 +924,6 @@ impl Ppu {
                 let hflip = a1 & 0x1000 != 0;
                 let vflip = a1 & 0x2000 != 0;
                 let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
-                let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
                 for px in 0..w as i32 {
                     let sx = ox + px;
                     if sx - walk0 >= draw_limit {

@@ -32,6 +32,7 @@ BASES = {'vr': 0x06000000, 'pr': 0x05000000, 'oam': 0x07000000,
 b = BASES[region]
 
 N = int(sys.argv[7]) if len(sys.argv) > 7 else 32
+bgcnt = int(sys.argv[8], 0) if len(sys.argv) > 8 else 0
 
 HDR = r'''
 .arm
@@ -60,6 +61,12 @@ test_start:
     mov     r1, #%(dispcnt)d
     orr     r1, r1, #%(dispcnt_hi)d
     strh    r1, [r12]
+    mov     r1, #%(bgcnt_lo)d
+    orr     r1, r1, #%(bgcnt_hi)d
+    strh    r1, [r12, #8]         @ BG0CNT
+    strh    r1, [r12, #10]        @ BG1CNT
+    strh    r1, [r12, #12]        @ BG2CNT
+    strh    r1, [r12, #14]        @ BG3CNT
     mov     r4, #0x04000000
     orr     r4, r4, #0x100        @ timer 0
     mov     r10, #%(base_hi)d
@@ -87,6 +94,7 @@ BLOCK = r'''
     sub     r6, r6, r5
     orr     r5, r5, r6, lsl #16
     str     r5, [r11], #4
+%(tail)s
 '''
 
 FOOTER = r'''
@@ -137,6 +145,10 @@ OPS = {
     'ldrh2': '    ldrh    r1, [r10]\n    ldrh    r1, [r10]',
     'strh_iw': '    strh    r0, [r10]\n    strh    r0, [sp]\n    strh    r0, [r10]',
     'ldrh_strh': '    ldrh    r1, [r10]\n    strh    r0, [r10]',
+    'strh2d': '    strh    r0, [r10]\n    strh    r0, [r10, #2]',
+    'strh2f': '    strh    r0, [r10]\n    strh    r0, [r10, #64]',
+    'ldrhstrh': '    ldrh    r1, [r10, #8]\n    strh    r0, [r10]',
+    'strhldrh': '    strh    r0, [r10]\n    ldrh    r1, [r10, #8]',
     'stm2': '    stmia   r10, {r0-r1}',
     'stm4': '    stmia   r10, {r0-r3}',
     'stm8': '    stmia   r10, {r0-r7}',
@@ -149,11 +161,17 @@ OPS = {
     'ldrb': '    ldrb    r0, [r10]',
 }
 
-dispcnt = 0x0400 | mode | extra
+# bit 15 set in the extra means "these are the only layer-enable bits", so a
+# single text background can be measured on its own
+if extra & 0x8000:
+    dispcnt = mode | (extra & 0x7F00)
+else:
+    dispcnt = 0x0400 | mode | extra
 NOP_BUDGET = 1200
 total_nops = 0
 src = HDR % dict(dispcnt=dispcnt & 0xFF, dispcnt_hi=dispcnt & 0xFF00,
-                 base_hi=b & 0xFF000000, base_lo=b & 0x00FFFFFF, line=line)
+                 base_hi=b & 0xFF000000, base_lo=b & 0x00FFFFFF, line=line,
+                 bgcnt_lo=bgcnt & 0xFF, bgcnt_hi=bgcnt & 0xFF00)
 for k in range(N):
     if pad is None:
         d = k % 4
@@ -163,7 +181,12 @@ for k in range(N):
         d = pad
     d += offset if k == 0 else 0
     total_nops += d
-    src += BLOCK % dict(nops='\n'.join(['    mov     r0, r0'] * d), op=OPS[op])
+    # every op is padded to the same instruction count after the measurement,
+    # so the ROM is the same size whatever is being timed and the scanline sync
+    # lands in the same place
+    tail = '\n'.join(['    mov     r0, r0'] * (12 - OPS[op].count('\n') - 1))
+    src += BLOCK % dict(nops='\n'.join(['    mov     r0, r0'] * d),
+                        op=OPS[op], tail=tail)
 # every variant is padded to the same code size, so the copy into IWRAM and the
 # scanline sync before it take the same time however the delays are arranged
 src += FOOTER % dict(n=N, padbytes=4 * (NOP_BUDGET - total_nops))

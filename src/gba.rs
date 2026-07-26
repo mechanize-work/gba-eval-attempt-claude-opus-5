@@ -476,7 +476,10 @@ impl Gba {
         if vram_off(addr) >= 0x14000 {
             return 0; // object tiles, which the PPU does not read in these modes
         }
-        let c = self.ppu_cyc + self.acc;
+        let c = self.ppu_cyc + self.acc + self.pending_cycles;
+        if self.watch_addr != 0 && (addr & 0x0FFF_FFF0) == (self.watch_addr & 0x0FFF_FFF0) {
+            eprintln!("VC c={} w={} load={} vc={}", c, width, load, self.ppu.vcount);
+        }
         if c < VRAM_FETCH_START || c >= HDRAW_CYCLES {
             return 0;
         }

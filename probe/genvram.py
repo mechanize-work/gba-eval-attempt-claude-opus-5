@@ -118,6 +118,7 @@ bloop:
     cmp     r8, #%(n)d
     blt     rloop
 9:  b       9b
+    .space  %(padbytes)d          @ keeps the copied code a constant size
 test_end:
 '''
 
@@ -135,6 +136,8 @@ OPS = {
 }
 
 dispcnt = 0x0400 | mode | extra
+NOP_BUDGET = 1200
+total_nops = 0
 src = HDR % dict(dispcnt=dispcnt & 0xFF, dispcnt_hi=dispcnt & 0xFF00,
                  base_hi=b & 0xFF000000, base_lo=b & 0x00FFFFFF, line=line)
 for k in range(N):
@@ -145,6 +148,9 @@ for k in range(N):
     else:
         d = pad
     d += offset if k == 0 else 0
+    total_nops += d
     src += BLOCK % dict(nops='\n'.join(['    mov     r0, r0'] * d), op=OPS[op])
-src += FOOTER % dict(n=N)
+# every variant is padded to the same code size, so the copy into IWRAM and the
+# scanline sync before it take the same time however the delays are arranged
+src += FOOTER % dict(n=N, padbytes=4 * (NOP_BUDGET - total_nops))
 open('/task/probe/vram_cfg.s', 'w').write(src)

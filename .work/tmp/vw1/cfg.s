@@ -58,6 +58,14 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
     ldrh    r5, [r4]
         strh    r0, [r10]
     ldrh    r6, [r4]

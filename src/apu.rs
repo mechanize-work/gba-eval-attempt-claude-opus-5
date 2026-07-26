@@ -20,7 +20,7 @@ pub const PSG_LEAD: i32 = -270;
 pub const WAVE_LEAD: i32 = 848 - OUTPUT_DELAY as i32;
 /// The reference's noise LFSR is this many cycles further along at trigger
 /// time (rounded up to a whole LFSR step).
-pub const NOISE_LEAD: i32 = 1280 - OUTPUT_DELAY as i32;
+pub const NOISE_LEAD: i32 = 630;
 pub const NOISE_CLK: i32 = 4;
 /// The reference's PSG channels start their first period this many cycles
 /// ahead of a naive model.
@@ -393,13 +393,16 @@ impl Noise {
         // fixed number of cycles earlier: whole shift periods advance the LFSR
         // and the remainder lands part-way through the current one.
         let p = self.period().max(1);
-        self.timer = p;
-        if self.lead >= 0 {
-            for _ in 0..((self.lead + p - 1) / p) {
+        // Same shape as the square channels: whole shift periods of the head
+        // start advance the LFSR, the remainder lands inside the current one.
+        let eff = self.lead + p / 4;
+        if eff >= 0 {
+            for _ in 0..(eff / p) {
                 self.step_lfsr();
             }
+            self.timer = p - eff % p;
         } else {
-            self.timer = p - self.lead;
+            self.timer = p - eff;
         }
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -534,6 +537,8 @@ pub struct Apu {
     pub seq_counter: i64,
     /// calibration knob for the frame sequencer's phase
     pub seq_phase_adj: i64,
+    /// calibration knob: extra cycles the output lags the emulated state
+    pub out_delay_adj: i64,
     pub seq_step: u8,
     pub sample_counter: i64,
     /// cycles since power-on, so a channel trigger can see where the shared
@@ -573,6 +578,7 @@ impl Apu {
             soundbias: 0x200,
             seq_counter: -(SEQ_PHASE as i64),
             seq_phase_adj: 0,
+            out_delay_adj: 0,
             seq_step: 0,
             sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64),
             now: 0,
@@ -588,13 +594,15 @@ impl Apu {
 
     pub fn reset(&mut self) {
         let buf = std::mem::take(&mut self.buffer);
-        let (lead, quantum, seqadj, nlead) =
-            (self.psg_lead, self.psg_quantum, self.seq_phase_adj, self.ch4.lead);
+        let (lead, quantum, seqadj, nlead, odadj) =
+            (self.psg_lead, self.psg_quantum, self.seq_phase_adj, self.ch4.lead, self.out_delay_adj);
         *self = Apu::new();
         self.psg_lead = lead;
         self.psg_quantum = quantum;
         self.seq_phase_adj = seqadj;
         self.ch4.lead = nlead;
+        self.out_delay_adj = odadj;
+        self.sample_counter -= odadj;
         self.seq_counter = -(SEQ_PHASE as i64) - seqadj;
         self.buffer = buf;
         self.buffer.clear();

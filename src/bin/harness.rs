@@ -83,6 +83,11 @@ fn main() {
         let v: i32 = l.parse().unwrap();
         state().apu.psg_lead = v;
     }
+    if let Ok(o) = std::env::var("OUTDELAY") {
+        let v: i64 = o.parse().unwrap();
+        state().apu.out_delay_adj = v;
+        state().apu.sample_counter -= v;
+    }
     if let Ok(n) = std::env::var("NOISELEAD") {
         state().apu.ch4.lead = n.parse().unwrap();
     }

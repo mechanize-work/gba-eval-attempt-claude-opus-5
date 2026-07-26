@@ -39,11 +39,19 @@ scripts live in `.work/`.
   duty step nor the next edge (leaves ~4% of samples differing on a long decay).
 * A sound FIFO is not primed when its DMA is enabled, so DirectSound audio
   starts two timer periods after the timer is enabled.
-* A square channel's trigger behaves as if it had happened 856 cycles earlier.
-  `p` there is the duty *step* period, so with a short period that head start
-  runs past the first step and the duty position has to advance with it
-  (`probe/genaud.py`, swept with `.work/psgfit.sh`). 856 is the only value that
-  suits the slow, the fast and the swept probe at once.
+* The reference's output lags the machine it is emulating: its sample for a
+  given moment reflects the state about 870 cycles later. `probe/genfifo.py`
+  shows this directly -- it makes a sound DMA raise an interrupt on every
+  refill and timestamps those with a free-running timer, and the refills line
+  up within a dozen cycles when the FIFO pops exactly on the timer overflow
+  (no lead) and the refill is requested at 14 bytes or fewer. So the sample
+  grid carries the delay (`OUTPUT_DELAY`), the initial ring cut drops two pairs
+  to keep the stream aligned, and each channel only needs a small residual:
+  -270 for a square (plus half a duty step, `p / 64`), -22 for the wave, 630
+  for the noise (plus `p / 4`).
+* A trigger's head start is more than one step when the period is short, so the
+  duty position -- and, for the noise channel, the LFSR -- advances with it
+  rather than the offset wrapping.
 * FIFO pops run on their own copy of the timer counter, `FIFO_LEAD` = 871 cycles
   ahead of the interrupt-visible one. This makes every sample rate probed
   (periods 512..32768, including odd ones) sample-exact.
@@ -52,18 +60,13 @@ scripts live in `.work/`.
   sound DMA mid-stream.
 * `WAVE_LEAD` and `NOISE_LEAD` are the same idea for the other channels, but
   plain calibrated offsets; noise with shift >= 7 still starts a few samples off.
-* Still open, and the largest audio gap left: the three per-channel leads
-  (`PSG_LEAD` 856, `WAVE_LEAD` 848, `FIFO_LEAD` 871) are all about the same,
-  which says the reference's output actually lags the emulated state by ~860
-  cycles rather than each channel running early. Modelling it per channel does
-  not quite work for DirectSound: sweeping `FIFO_LEAD` with
-  `.work/admatest.sh <period>` gives a different acceptable window per timer
-  period (512: 820..912, 916: 892..952, 924: 844..904, 1064: 868..992) and
-  trogdor, which drives both FIFOs off one timer, only accepts 866..875. 871 is
-  the value that keeps every dev-rom exact; periods 908, 910, 914, 916 and 926
-  are one output sample out with it, as is anguna's in-game music (56% of
-  samples exact -- video with the same input is exact). The fix is probably to
-  delay the whole output by one constant instead of leading each channel.
+* Still open: with the pops on the timer overflow, DirectSound at periods 908
+  and 916 puts a transition one output sample early (`.work/admatest.sh 916`).
+  A 16..64 cycle FIFO lead fixes those, and every other period tested stays
+  exact with it, but trogdor -- which drives both FIFOs off one timer -- only
+  matches with no lead at all, so something about the audible value lagging the
+  pop is still missing. anguna's music is 95% of samples exact, 56% once the
+  recorded input takes it into gameplay (the video is exact there).
 
 ## PPU
 

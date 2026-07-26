@@ -51,11 +51,11 @@ main:
     @ attr0: y = rand, mode/shape from rand
     and     r6, r0, #0xFF          @ y
     mov     r7, r0, lsr #8
-    and     r7, r7, #1024
+    and     r7, r7, #0
     and     r8, r0, #0x3300
     orr     r7, r7, r8
     orr     r6, r6, r7
-    and     r7, r0, #16384        @ shape
+    and     r7, r0, #0        @ shape
     orr     r6, r6, r7
     strh    r6, [r2], #2
     RAND
@@ -259,11 +259,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #48
-    orr     r7, r7, #256
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #56
     orr     r7, r7, #256
     strh    r6, [r2, r7]
@@ -394,11 +389,6 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #16
-    orr     r7, r7, #512
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #24
     orr     r7, r7, #512
     strh    r6, [r2, r7]
@@ -499,22 +489,12 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
-    mov     r7, #184
-    orr     r7, r7, #512
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
     mov     r7, #192
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #200
-    orr     r7, r7, #512
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #208
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -545,11 +525,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #0
-    orr     r7, r7, #768
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #8
     orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -590,11 +565,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #72
-    orr     r7, r7, #768
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #80
     orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -645,11 +615,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #160
-    orr     r7, r7, #768
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #168
     orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -841,7 +806,8 @@ loop:
     mov     r0, r9
     RAND
     mov     r9, r0
-    strh    r9, [r12, #0x4C]      @ MOSAIC
+    mov     r1, #0
+    strh    r1, [r12, #0x4C]      @ MOSAIC
     mov     r0, r9
     RAND
     mov     r9, r0

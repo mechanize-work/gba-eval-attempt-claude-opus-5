@@ -105,6 +105,17 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   only changes where it reads from.
 * A semi-transparent object blends with the layer below even where the window
   in force has colour effects disabled.
+* Object mosaic is the largest remaining PPU gap (375 differing pixels a frame
+  in `pp_objmos`; `tools/objblame.py` shows one rotated, mosaicked 64x64 object
+  accounts for 1117 of 1851 in a frame). Two things are known about it and no
+  single model has both yet: when another object covers the start of a mosaic
+  block, the hold comes from the first pixel of the block that the mosaicked
+  object *keeps* (so the reference behaves as if the covering object had been
+  drawn first, even though it is later in OAM), and a block whose own first
+  fetch is transparent stays transparent. Drawing back to front gets the first
+  right and breaks the priority case a transparent texel claims; replaying the
+  block's first kept pixel over the finished line (`obj_mosaic_line`) gets both
+  but loses the pixels where a rotated sprite samples outside itself.
 
 ### Per-scanline OBJ cycle budget
 

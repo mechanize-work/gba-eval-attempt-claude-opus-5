@@ -923,17 +923,6 @@ impl Ppu {
                     let otx = ((pa * ix + pb * iy) >> 8) + (w / 2) as i32;
                     let oty = ((pc * ix + pd * iy) >> 8) + (h / 2) as i32;
                     if otx < 0 || otx >= w as i32 || oty < 0 || oty >= h as i32 {
-                        if self.cur_obj_mos && mode != 2 {
-                            let (o, m) = (self.cur_obj, self.cur_obj_mos);
-                            let p = &mut self.obj[sx as usize];
-                            if p.owner == 0xFF {
-                                p.owner = o;
-                                p.mos = m;
-                                p.fcolor = 0;
-                                p.fsemi = false;
-                                p.fout = true;
-                            }
-                        }
                         continue;
                     }
                     self.plot_obj_pixel(

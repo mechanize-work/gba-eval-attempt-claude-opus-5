@@ -105,17 +105,26 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   only changes where it reads from.
 * A semi-transparent object blends with the layer below even where the window
   in force has colour effects disabled.
-* Object mosaic is the largest remaining PPU gap (375 differing pixels a frame
-  in `pp_objmos`; `tools/objblame.py` shows one rotated, mosaicked 64x64 object
-  accounts for 1117 of 1851 in a frame). Two things are known about it and no
-  single model has both yet: when another object covers the start of a mosaic
-  block, the hold comes from the first pixel of the block that the mosaicked
-  object *keeps* (so the reference behaves as if the covering object had been
+* Object mosaic is modelled as a post-pass over the finished object line
+  (`obj_mosaic_line`) rather than as a hold carried along each object's walk.
+  Every pixel records the object whose fetch owns it (`owner`, transparent
+  fetches included -- but a transparent fetch only takes a pixel nobody owns
+  yet), what that fetch found (`fcolor`/`fsemi`), and who drew the colour on
+  show (`downer`); the pass then replays, over each pixel a mosaicked object
+  owns, the block's first pixel that same object still owns. That is what makes
+  the two measured rules hold at once: when another object covers the start of
+  a mosaic block the hold comes from the first pixel of the block the mosaicked
+  object *keeps* (the reference behaves as if the covering object had been
   drawn first, even though it is later in OAM), and a block whose own first
-  fetch is transparent stays transparent. Drawing back to front gets the first
-  right and breaks the priority case a transparent texel claims; replaying the
-  block's first kept pixel over the finished line (`obj_mosaic_line`) gets both
-  but loses the pixels where a rotated sprite samples outside itself.
+  fetch is transparent stays transparent.
+* Still not exact: 441 differing pixels a frame in `pp_objmos` against 375 for
+  the older per-object hold, but 28 in `pp_all` against 90, so the post-pass is
+  the better of the two and the one kept. What it still misses is a rotated
+  mosaicked object whose transform lands outside the sprite in the middle of a
+  block: the reference fills those pixels from the block's source and this does
+  not. Extending ownership to outside-sampling pixels (`fout`) was measured and
+  is wrong -- `pp_objmos` 517, `pp_all` 41 -- because a block that samples
+  outside at its *start* really does draw nothing.
 
 ### Per-scanline OBJ cycle budget
 

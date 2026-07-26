@@ -86,8 +86,8 @@ main:
     @ timer0: reload = 0x10000-512 = 0xFE00, enable
     mov     r0, #0x04000000
     orr     r0, r0, #0x100
-    mov     r1, #96
-    orr     r1, r1, #64512
+    mov     r1, #68
+    orr     r1, r1, #64768
     strh    r1, [r0]
     mov     r1, #0x80
     strh    r1, [r0, #2]

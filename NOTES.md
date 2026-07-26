@@ -52,14 +52,18 @@ scripts live in `.work/`.
   sound DMA mid-stream.
 * `WAVE_LEAD` and `NOISE_LEAD` are the same idea for the other channels, but
   plain calibrated offsets; noise with shift >= 7 still starts a few samples off.
-* Still open: DirectSound at some timer periods puts a transition one output
-  sample away from the reference -- 908, 910, 914, 916 and 926 fail while 900,
-  912, 918..924 are exact (`.work/admatest.sh <period>`). It is not the pop
-  phase (sweeping `FIFO_LEAD` by a few cycles changes nothing) and not the
-  refill threshold; the run lengths either side of a transition swap by one
-  sample. The same shows up as a one-byte offset after a sound-DMA restart
-  (`.work/adma2test.sh 900`) and is what leaves anguna's in-game music at 56%
-  of samples exact while every isolated probe is exact.
+* Still open, and the largest audio gap left: the three per-channel leads
+  (`PSG_LEAD` 856, `WAVE_LEAD` 848, `FIFO_LEAD` 871) are all about the same,
+  which says the reference's output actually lags the emulated state by ~860
+  cycles rather than each channel running early. Modelling it per channel does
+  not quite work for DirectSound: sweeping `FIFO_LEAD` with
+  `.work/admatest.sh <period>` gives a different acceptable window per timer
+  period (512: 820..912, 916: 892..952, 924: 844..904, 1064: 868..992) and
+  trogdor, which drives both FIFOs off one timer, only accepts 866..875. 871 is
+  the value that keeps every dev-rom exact; periods 908, 910, 914, 916 and 926
+  are one output sample out with it, as is anguna's in-game music (56% of
+  samples exact -- video with the same input is exact). The fix is probably to
+  delay the whole output by one constant instead of leading each channel.
 
 ## PPU
 
@@ -128,19 +132,36 @@ The frame the host sees ends 1024 cycles before V-Blank (`FRAME_BOUNDARY_LEAD`,
 fixed by where the reference cuts its 2048-pair audio ring), which is inside
 line 159, so that line is finished early when the frame is handed over.
 
+## Input
+
+The replay format the oracle takes is `<frame> <keys_hex>`, and it silently
+ignores a line whose key mask is written with an `0x` prefix -- the harness
+accepts both, so a replay meant for both emulators must leave the prefix off.
+
+`probe/genkeys.py` records KEYINPUT once per frame at a chosen scanline (with an
+optional delay into it). The reference latches the host's keys as V-Blank
+starts, i.e. the keys set for frame N first become visible to the game 1024
+cycles after the frame the host sees ends. With that, anguna is pixel-exact for
+400 frames of recorded input (`.work/replay.sh dev-roms/anguna.gba 400`).
+
 ## Current status (probe suite)
 
-* CPU conformance (`probe/gentiming.py`, `probe/gencpu.py`) and all BG/window/
-  blend PPU sweeps: exact. Object sweeps: `objonly`, `objsafe`, `objsafe2`,
-  `objblend` exact; `obj1d_s0m0` 37, `obj2d_s0m0` 34, `objwin` 39, `objmos` 375
-  and `all` 186 differing pixels per frame remain (128 randomly configured
-  objects per frame, so a few rules are still missing).
+* CPU conformance (`probe/gencpu.py`) exact; cycle timing (`probe/gentiming.py`)
+  has no offset differences left and 6 slope differences, all of them VRAM
+  contention in text modes, which is not modelled.
+* All BG/window/blend PPU sweeps and the `objonly`, `objsafe`, `objsafe2`,
+  `objblend`, `objwin` object sweeps: exact. `obj1d_s0m0` 37, `obj2d_s0m0` 34,
+  `objmos` 375 and `all` 89 differing pixels per frame remain (128 randomly
+  configured objects per frame, so a few rules are still missing; use
+  `tools/objddmin.py <feature>` to shrink a failure to a minimal object set).
 * dev-roms video: anguna, another-world, trogdor, xniq exact for 900 frames;
   meteorain differs on 3 transient frames out of 900. The game's main loop
   reaches a backdrop write about 50 scanlines later than the reference does,
   which is roughly what the unmodelled fractional VRAM-store contention during
   H-Draw would account for.
-* dev-roms audio: another-world, trogdor, meteorain, xniq sample-exact for 600
-  frames; anguna diverges after a sound-DMA restart (see the FIFO notes above).
-* Every audio probe (PSG duty/volume/panning, wave, noise, DirectSound at seven
-  sample rates, envelopes, length counters) is sample-exact.
+* dev-roms audio: another-world, trogdor, meteorain, xniq sample-exact for 300
+  frames; anguna 95%, and 56% once the recorded input takes it into gameplay
+  (see the FIFO notes above -- the video is exact there).
+* Every audio probe (PSG duty/volume/panning/sweep at slow and fast periods,
+  wave, noise, DirectSound at seven sample rates, envelopes, length counters) is
+  sample-exact.

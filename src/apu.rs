@@ -1,6 +1,6 @@
 // GBA APU: 4 PSG channels + 2 DMA FIFO channels.
 
-pub const MAX_PAIRS: usize = 2048;
+pub const MAX_PAIRS: usize = 2046;
 /// Length/sweep sequencer step period: 512 Hz as on a Game Boy.
 pub const SEQ_PERIOD: i64 = 32768;
 /// sequencer phase offset at power-on, in CPU cycles
@@ -8,15 +8,19 @@ pub const SEQ_PHASE: u32 = 0;
 
 /// cycles of silence before the first audio sample is emitted after reset
 pub const AUDIO_START_DELAY: u32 = 184;
+/// The reference's output lags the state the emulator has: its sample for a
+/// given point in time reflects the machine this many cycles later, which is
+/// why every channel used to need a "lead" of about the same size.
+pub const OUTPUT_DELAY: u32 = 870;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 856;
+pub const PSG_LEAD: i32 = 856 - OUTPUT_DELAY as i32;
 /// Same idea for the wave and noise channels (measured separately).
-pub const WAVE_LEAD: i32 = 848;
+pub const WAVE_LEAD: i32 = 848 - OUTPUT_DELAY as i32;
 /// The reference's noise LFSR is this many cycles further along at trigger
 /// time (rounded up to a whole LFSR step).
-pub const NOISE_LEAD: i32 = 1280;
+pub const NOISE_LEAD: i32 = 1280 - OUTPUT_DELAY as i32;
 pub const NOISE_CLK: i32 = 4;
 /// The reference's PSG channels start their first period this many cycles
 /// ahead of a naive model.
@@ -550,7 +554,7 @@ impl Apu {
             soundbias: 0x200,
             seq_counter: -(SEQ_PHASE as i64),
             seq_step: 0,
-            sample_counter: -(AUDIO_START_DELAY as i64),
+            sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64),
             now: 0,
             psg_lead: PSG_LEAD,
             psg_quantum: 1,

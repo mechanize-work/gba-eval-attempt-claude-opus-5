@@ -39,7 +39,7 @@ pub struct Timer {
 }
 
 /// How far ahead of the timer the reference pops the sound FIFOs, in cycles.
-pub const FIFO_LEAD: u32 = 871;
+pub const FIFO_LEAD: u32 = 0;
 
 #[derive(Clone, Copy, Default)]
 pub struct Dma {
@@ -163,7 +163,7 @@ impl Gba {
             was_in_bios: true,
             booted: false,
             timers_on: false,
-            fifo_threshold: 12,
+            fifo_threshold: 14,
             fifo_lead: FIFO_LEAD,
             ppu_line_x: 0,
             acc: 0,

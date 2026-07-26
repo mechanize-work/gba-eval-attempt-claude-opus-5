@@ -73,16 +73,6 @@ fn main() {
     if let Ok(p) = std::env::var("PRERUN") {
         state().prerun_frames = p.parse().unwrap();
     }
-    let buf = rom_buffer();
-    buf[..rom.len()].copy_from_slice(&rom);
-    load_rom(rom.len() as i32);
-
-    if let Some(d) = &dump_frames {
-        std::fs::create_dir_all(d).ok();
-    }
-    if std::env::var("IOHIST").is_ok() {
-        state().io_read_hist = vec![0; 0x400];
-    }
     if let Ok(t) = std::env::var("FIFOLEAD") {
         state().fifo_lead = t.parse().unwrap();
     }
@@ -95,6 +85,16 @@ fn main() {
     }
     if let Ok(q) = std::env::var("PSGQ") {
         state().apu.psg_quantum = q.parse().unwrap();
+    }
+    let buf = rom_buffer();
+    buf[..rom.len()].copy_from_slice(&rom);
+    load_rom(rom.len() as i32);
+
+    if let Some(d) = &dump_frames {
+        std::fs::create_dir_all(d).ok();
+    }
+    if std::env::var("IOHIST").is_ok() {
+        state().io_read_hist = vec![0; 0x400];
     }
     if let Ok(a) = std::env::var("AUDDBG") {
         state().apu.dbg_aud = a.parse().unwrap();

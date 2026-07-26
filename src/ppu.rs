@@ -98,6 +98,9 @@ pub struct Ppu {
     pub bgcnt: [u16; 4],
     pub bghofs: [u16; 4],
     pub bgvofs: [u16; 4],
+    /// vertical scroll as it was when the line started: unlike the horizontal
+    /// one, a write part-way through a line only shows on the next line
+    pub bgvofs_l: [u16; 4],
     pub bgpa: [i16; 2],
     pub bgpb: [i16; 2],
     pub bgpc: [i16; 2],
@@ -153,6 +156,7 @@ impl Ppu {
             bgcnt: [0; 4],
             bghofs: [0; 4],
             bgvofs: [0; 4],
+            bgvofs_l: [0; 4],
             bgpa: [0x100; 2],
             bgpb: [0; 2],
             bgpc: [0; 2],
@@ -205,6 +209,7 @@ impl Ppu {
         self.bgcnt = [0; 4];
         self.bghofs = [0; 4];
         self.bgvofs = [0; 4];
+        self.bgvofs_l = [0; 4];
         self.bgpa = [0x100; 2];
         self.bgpb = [0; 2];
         self.bgpc = [0; 2];
@@ -345,6 +350,14 @@ impl Ppu {
         if x0 >= x1 {
             return;
         }
+        // A background's vertical scroll lags its register by one 8-pixel
+        // block: a write part-way through a line shows one block later than
+        // the same write to the horizontal scroll does.
+        if self.bgvofs_l != self.bgvofs && x1 > x0 + 8 {
+            self.render_span(line, x0, x0 + 8);
+            self.render_span(line, x0 + 8, x1);
+            return;
+        }
         let y = line as usize;
         let dbg_save = self.dbg;
         self.dbg = self.dbg_on && y == self.dbg_row;
@@ -434,6 +447,7 @@ impl Ppu {
 
         self.compute_window_mask(y, x0, x1);
         self.compose(y, &active, x0, x1);
+        self.bgvofs_l = self.bgvofs;
         self.dbg = dbg_save;
     }
 
@@ -539,7 +553,7 @@ impl Ppu {
             1
         };
         let hofs = self.bghofs[bg] as u32;
-        let vofs = self.bgvofs[bg] as u32;
+        let vofs = self.bgvofs_l[bg] as u32;
         let syy = (y as u32 - (y as u32 % mos_y)) + vofs;
         let map_y = ((syy / 8) as usize) % h_tiles;
         let tile_y = (syy % 8) as usize;
@@ -1120,7 +1134,7 @@ impl Ppu {
             }
             println!(
                 "  active={:?} bgcnt={:04X?} hofs={:?} vofs={:?}",
-                active, self.bgcnt, self.bghofs, self.bgvofs
+                active, self.bgcnt, self.bghofs, self.bgvofs_l
             );
             println!(
                 "compose: dispcnt={:04X} bldcnt={:04X} bldalpha={:04X} bldy={:04X} mosaic={:04X} winin={:04X} winout={:04X} w0h={:04X} w1h={:04X} w0v={:04X} w1v={:04X} bd={:04X}",

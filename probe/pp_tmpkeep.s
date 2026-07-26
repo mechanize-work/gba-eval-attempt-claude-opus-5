@@ -454,6 +454,11 @@ main:
     strh    r6, [r2, r7]
     mov     r6, #0
     orr     r6, r6, #512
+    mov     r7, #104
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
     mov     r7, #112
     orr     r7, r7, #512
     strh    r6, [r2, r7]
@@ -510,6 +515,11 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #200
+    orr     r7, r7, #512
+    strh    r6, [r2, r7]
+    mov     r6, #0
+    orr     r6, r6, #512
+    mov     r7, #208
     orr     r7, r7, #512
     strh    r6, [r2, r7]
     mov     r6, #0
@@ -670,11 +680,6 @@ main:
     mov     r6, #0
     orr     r6, r6, #512
     mov     r7, #208
-    orr     r7, r7, #768
-    strh    r6, [r2, r7]
-    mov     r6, #0
-    orr     r6, r6, #512
-    mov     r7, #216
     orr     r7, r7, #768
     strh    r6, [r2, r7]
     mov     r6, #0

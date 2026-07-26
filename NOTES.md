@@ -127,6 +127,17 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   object *keeps* (the reference behaves as if the covering object had been
   drawn first, even though it is later in OAM), and a block whose own first
   fetch is transparent stays transparent.
+* The two-object case `.work/objkeepf.sh objmos 77,90` is what is left: a
+  mosaicked rotated object covered by a higher-priority one. Where the covering
+  object's own transform lands outside its sprite, the reference still shows
+  the mosaicked object -- at a source position its own per-pixel transform
+  would have put outside the sprite. So the reference really is holding the
+  *source position* across the block, not just the colour. Latching the source
+  at the first pixel of each block (`hold` in the object walk) was measured and
+  is worse overall -- `pp_objmos` 437, `pp_all` 138 -- because the latch then
+  comes from a pixel the covering object hides, and a two-pass render (latch at
+  the first pixel whose colour survives) cannot work either: in this very case
+  no pixel of the block survives the first pass.
 * Still not exact: 441 differing pixels a frame in `pp_objmos` against 375 for
   the older per-object hold, but 28 in `pp_all` against 90, so the post-pass is
   the better of the two and the one kept. What it still misses is a rotated
@@ -221,10 +232,14 @@ cycles after the frame the host sees ends. With that, anguna is pixel-exact for
   has no offset differences left and 4 slope differences, all of them runs of
   back-to-back VRAM stores (see the contention notes above).
 * All BG/window/blend PPU sweeps and the `objonly`, `objsafe`, `objsafe2`,
-  `objblend`, `objwin` object sweeps: exact. `obj1d_s0m0` 37, `obj2d_s0m0` 34,
-  `objmos` 375 and `all` 89 differing pixels per frame remain (128 randomly
+  `objblend`, `objwin`, `obj1d_s0m0` and `obj2d_s0m0` object sweeps: exact.
+  `objmos` 441 and `all` 28 differing pixels per frame remain (128 randomly
   configured objects per frame, so a few rules are still missing; use
   `tools/objddmin.py <feature>` to shrink a failure to a minimal object set).
+* Object fetches conflict with the CPU too (`.work/vrslots.sh 0 0x9000
+  strh_oam 60 -2 14 5 0 8`): with eight 64x64 objects on the line, OAM writes
+  are held at cycles 194, 196 and 198 and object VRAM writes every two cycles
+  from 198. Not modelled -- games write OAM in V-Blank.
 * dev-roms video: anguna, another-world, trogdor, xniq exact for 900 frames;
   meteorain differs on 3 transient frames out of 900. The game's main loop
   reaches a backdrop write about 50 scanlines later than the reference does,

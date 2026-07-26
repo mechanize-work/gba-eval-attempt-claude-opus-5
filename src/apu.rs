@@ -551,8 +551,8 @@ pub struct Apu {
     pub buffer: Vec<i16>,
     pub resolution: u32,
     /// 1-pole DC blocker state (matches the reference's 20 Hz high pass)
-    hp_prev_in: [f64; 2],
-    hp_prev_out: [f64; 2],
+    pub hp_prev_in: [f64; 2],
+    pub hp_prev_out: [f64; 2],
     hp_r: f64,
 }
 
@@ -580,7 +580,7 @@ impl Apu {
             seq_phase_adj: 0,
             out_delay_adj: 0,
             seq_step: 0,
-            sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64),
+            sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64) + 2 * 512,
             now: 0,
             psg_lead: PSG_LEAD,
             psg_quantum: 1,
@@ -767,6 +767,9 @@ impl Apu {
         }
         let lo = ((lo - bias) << 5) as f64;
         let ro = ((ro - bias) << 5) as f64;
+        if self.dbg_aud == 3 && self.sample_index < 8 {
+            eprintln!("sample {} l={} lo={} prev_in={} prev_out={}", self.sample_index, l, lo, self.hp_prev_in[0], self.hp_prev_out[0]);
+        }
         let yl = self.hp_r * (self.hp_prev_out[0] + lo - self.hp_prev_in[0]);
         let yr = self.hp_r * (self.hp_prev_out[1] + ro - self.hp_prev_in[1]);
         self.hp_prev_in = [lo, ro];
@@ -774,13 +777,19 @@ impl Apu {
         if yl != 0.0 || yr != 0.0 {
             self.dbg_nonzero_out += 1;
         }
-        self.buffer.push(yl.clamp(-32768.0, 32767.0) as i16);
-        self.buffer.push(yr.clamp(-32768.0, 32767.0) as i16);
-        // Reference emulator exposes a 2048-pair audio ring; older samples are lost.
-        if self.buffer.len() > MAX_PAIRS * 2 {
-            let excess = self.buffer.len() - MAX_PAIRS * 2;
-            self.buffer.drain(0..excess);
+        let (sl, sr) = (yl.clamp(-32768.0, 32767.0) as i16, yr.clamp(-32768.0, 32767.0) as i16);
+        // The reference's ring holds 2048 pairs: once it is full the newest
+        // sample keeps replacing the last one, so the host still sees the
+        // start of the stream and, at the end of it, the sample of the moment.
+        if self.buffer.len() >= MAX_PAIRS * 2 {
+            let n = self.buffer.len();
+            self.buffer[n - 2] = sl;
+            self.buffer[n - 1] = sr;
+        } else {
+            self.buffer.push(sl);
+            self.buffer.push(sr);
         }
+
     }
 
     // ---- register access ----

@@ -80,38 +80,6 @@ loop:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
     mov     r1, #65
     orr     r1, r1, #0
     strh    r1, [r12, #0x12]

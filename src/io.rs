@@ -1,6 +1,3 @@
-/// how far into an 8-pixel block the vertical scroll is read
-const VOFS_SAMPLE: u32 = 4;
-
 use crate::gba::Gba;
 
 impl Gba {
@@ -149,14 +146,11 @@ impl Gba {
                 } else {
                     *t = (*t & 0xFF00) | v as u16;
                 }
-                // The vertical scroll for a block is read part-way into it, so
-                // a write before that point still counts for the block the
-                // beam is in; after it, the block keeps the old value.
-                if which != 0 {
-                    let c = self.ppu_cyc.wrapping_sub(crate::gba::PIXEL_OFFSET);
-                    if self.ppu_cyc >= crate::gba::PIXEL_OFFSET && c % 32 < VOFS_SAMPLE {
-                        self.ppu.bgvofs_l[i] = self.ppu.bgvofs[i];
-                    }
+                // The vertical scroll a block is drawn with lags the register
+                // by a block, but a write that lands before the line has drawn
+                // anything at all still counts for its first block.
+                if which != 0 && self.ppu_line_x == 0 {
+                    self.ppu.bgvofs_l[i] = self.ppu.bgvofs[i];
                 }
             }
             0x020..=0x03F => {

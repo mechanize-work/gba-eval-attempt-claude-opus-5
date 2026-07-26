@@ -556,7 +556,7 @@ impl Gba {
             }
         }
 
-        self.tick(2);
+        self.tick(4);
         let mut seq = false;
         for _ in 0..count {
             if word {

@@ -126,9 +126,19 @@ fn main() {
         state().ppu.dbg_budget = b.parse().unwrap();
     }
 
+    let prof_range: Option<(u32, u32)> = std::env::var("PCPROF").ok().map(|v| {
+        let mut it = v.split(',');
+        (it.next().unwrap().parse().unwrap(), it.next().unwrap_or("0").parse().unwrap())
+    });
+
     let mut audio: Vec<i16> = Vec::new();
     let mut ev = 0;
     for f in 0..frames {
+        if let Some((a, b)) = prof_range {
+            let g = state();
+            g.prof_on = f >= a && f <= b;
+            g.prof_last = g.cycles;
+        }
         while ev < events.len() && events[ev].0 == f {
             set_keys(events[ev].1);
             ev += 1;
@@ -217,6 +227,15 @@ fn main() {
         v.reverse();
         for (c, i) in v.iter().take(20) {
             eprintln!("io read {:03X}: {}", i, c);
+        }
+    }
+    if prof_range.is_some() {
+        let mut v: Vec<(u32, u64)> = state().prof.iter().map(|(k, c)| (*k, *c)).collect();
+        v.sort_by_key(|e| std::cmp::Reverse(e.1));
+        let tot: u64 = v.iter().map(|e| e.1).sum();
+        eprintln!("total {} cycles", tot);
+        for (pc, c) in v.iter().take(24) {
+            eprintln!("  {:08X} {:8} ({:4.1}%)", pc, c, 100.0 * *c as f64 / tot as f64);
         }
     }
     if std::env::var("SWIHIST").is_ok() {

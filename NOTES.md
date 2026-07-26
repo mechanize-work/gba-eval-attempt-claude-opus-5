@@ -96,6 +96,13 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   the test is `address < 0x4000` on the address the object asks for *before*
   it wraps, so a tile that straddles the boundary is half drawn.
 * Shape 3 (prohibited) is drawn as an 8x8 object whatever the size field says.
+* Vertical placement is signed rather than wrapped: an object whose box would
+  run past line 255 (`y + box_height >= 256`) is placed at `y - 256`, so only
+  the part that comes round the top is drawn and the lines from `y` down to 255
+  show nothing. A double-size object at y=128 is therefore invisible, and one
+  whose box wraps costs 2 cycles on the lines below `y` rather than its full
+  walk. `.work/affrot.sh` shows this with a rotated sprite, whose corners reach
+  outside the middle band and so make the difference visible.
 * Mosaic: the source position sampled at the start of each screen-aligned block
   is held for the rest of the block, but only what an actual fetch found is
   held -- a block whose first pixel is hidden behind another object holds

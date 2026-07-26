@@ -810,21 +810,18 @@ impl Ppu {
             let bw = if double { w * 2 } else { w };
             let bh = if double { h * 2 } else { h };
 
-            let oy = (a0 & 0xFF) as i32;
+            // An object whose box would run past the bottom of the 256-line
+            // coordinate space hangs off the top instead: it is placed at
+            // y - 256, so only the part that wraps round is drawn.
+            let mut oy = (a0 & 0xFF) as i32;
+            if oy + bh as i32 >= 256 {
+                oy -= 256;
+            }
             let ox = ((a1 & 0x1FF) as i32) << 23 >> 23; // sign extend 9 bits
 
-            let mut sy = y as i32 - oy;
-            if sy < 0 {
-                sy += 256;
-            }
+            let sy = y as i32 - oy;
             if sy < 0 || sy >= bh as i32 {
-                // also handle wrap: oy near 255
-                let sy2 = y as i32 - (oy - 256);
-                if sy2 >= 0 && sy2 < bh as i32 {
-                    sy = sy2;
-                } else {
-                    skip_cost!();
-                }
+                skip_cost!();
             }
 
             // Per-scanline OBJ cycle budget. The engine only walks the pixels

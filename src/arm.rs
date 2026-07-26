@@ -28,6 +28,12 @@ impl Gba {
     }
 
     pub fn cpu_step(&mut self) {
+        if self.prof_on {
+            let c = self.cycles + self.pending_cycles as u64;
+            let pc = (self.cpu.r[15] & !0x3F) as usize;
+            *self.prof.entry(pc as u32).or_insert(0) += c - self.prof_last;
+            self.prof_last = c;
+        }
         // The BIOS drives its prefetched opcode onto the bus, which is what
         // code outside the BIOS sees when it reads the BIOS region.
         let pc_now = self.cpu.r[15];

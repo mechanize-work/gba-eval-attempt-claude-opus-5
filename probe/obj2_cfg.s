@@ -87,15 +87,14 @@ main:
     cmp     r2, #128
     blo     7b
     add     r3, r0, #0
-    mov     r4, #0
-    orr     r4, r4, #256
+    mov     r4, #181
     strh    r4, [r3, #6]
-    mov     r4, #0
+    mov     r4, #75
+    orr     r4, r4, #65280
     strh    r4, [r3, #14]
-    mov     r4, #0
+    mov     r4, #181
     strh    r4, [r3, #22]
-    mov     r4, #0
-    orr     r4, r4, #256
+    mov     r4, #181
     strh    r4, [r3, #30]
     add     r3, r0, #0
     mov     r4, #128

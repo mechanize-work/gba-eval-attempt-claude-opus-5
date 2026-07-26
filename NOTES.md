@@ -67,6 +67,16 @@ scripts live in `.work/`.
   what suits trogdor and xniq, which both drive two FIFOs off one timer, and
   every DirectSound probe period tried except 916, which is still one output
   sample early.
+* `probe/genrace.py` (with `.work/racetest.sh`) times the sound DMA against the
+  CPU: the CPU spins writing an incrementing counter over the whole 16-byte
+  buffer the DMA refills from, so every sample says which turn of that loop was
+  current when the DMA read it. The reference's first refill lands about three
+  turns of that loop earlier than this emulator's, and the refill boundaries
+  stay 13 samples apart from then on. Priming the FIFO when the DMA is enabled
+  does not explain it -- that makes the DirectSound probes 25% worse, so the
+  reference really does not prime. Whatever the reference does at the start of
+  a sound DMA is the most likely cause of anguna's and meteorain's in-game
+  audio differences, since both restart sound DMAs.
 * Still open: anguna's music is 95% of samples exact, and 56% once the recorded
   input takes it into gameplay, where the two streams share no lag at all --
   the game is mixing different data, though its video is pixel-exact for the

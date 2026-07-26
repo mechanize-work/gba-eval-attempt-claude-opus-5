@@ -103,6 +103,11 @@ fn main() {
         let a = u32::from_str_radix(w.trim_start_matches("0x"), 16).unwrap();
         state().watch_addr = a;
     }
+    if let Ok(v) = std::env::var("IOLOG") {
+        let mut it = v.split(',');
+        state().iolog = (it.next().unwrap().parse().unwrap(), it.next().unwrap().parse().unwrap());
+    }
+
     let buf = rom_buffer();
     buf[..rom.len()].copy_from_slice(&rom);
     load_rom(rom.len() as i32);
@@ -124,11 +129,6 @@ fn main() {
     }
     if let Ok(b) = std::env::var("OBJBUDLOG") {
         state().ppu.dbg_budget = b.parse().unwrap();
-    }
-
-    if let Ok(v) = std::env::var("IOLOG") {
-        let mut it = v.split(',');
-        state().iolog = (it.next().unwrap().parse().unwrap(), it.next().unwrap().parse().unwrap());
     }
 
     let prof_range: Option<(u32, u32)> = std::env::var("PCPROF").ok().map(|v| {

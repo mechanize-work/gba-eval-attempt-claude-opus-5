@@ -8,6 +8,10 @@ pub const SEQ_PHASE: u32 = 0;
 
 /// cycles of silence before the first audio sample is emitted after reset
 pub const AUDIO_START_DELAY: u32 = 184;
+/// The reference's stream starts two samples before that: with the ring model
+/// below, that is what lines the very first samples up with it
+/// (`probe/genrace.py`, which plays from the first cycles after power-on).
+pub const AUDIO_START_LEAD: i64 = 2 * 512;
 /// The reference's output lags the state the emulator has: its sample for a
 /// given point in time reflects the machine this many cycles later, which is
 /// why every channel used to need a "lead" of about the same size.
@@ -499,19 +503,20 @@ impl Fifo {
             self.count += 1;
         }
     }
+    /// A pop with nothing queued keeps playing the sample that is already
+    /// there rather than dropping to silence.
     pub fn pop(&mut self) {
         if self.count > 0 {
             self.cur = self.buf[self.head];
             self.head = (self.head + 1) & 31;
             self.count -= 1;
-        } else {
-            self.cur = 0;
         }
     }
+    /// A FIFO reset drops the queued bytes but not the sample being played:
+    /// the reference holds the last one until new data arrives.
     pub fn clear(&mut self) {
         self.head = 0;
         self.count = 0;
-        self.cur = 0;
     }
 }
 
@@ -580,7 +585,7 @@ impl Apu {
             seq_phase_adj: 0,
             out_delay_adj: 0,
             seq_step: 0,
-            sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64) + 2 * 512,
+            sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64) + AUDIO_START_LEAD,
             now: 0,
             psg_lead: PSG_LEAD,
             psg_quantum: 1,

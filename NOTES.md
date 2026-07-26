@@ -67,16 +67,23 @@ scripts live in `.work/`.
   what suits trogdor and xniq, which both drive two FIFOs off one timer, and
   every DirectSound probe period tried except 916, which is still one output
   sample early.
-* `probe/genrace.py` (with `.work/racetest.sh`) times the sound DMA against the
-  CPU: the CPU spins writing an incrementing counter over the whole 16-byte
-  buffer the DMA refills from, so every sample says which turn of that loop was
-  current when the DMA read it. The reference's first refill lands about three
-  turns of that loop earlier than this emulator's, and the refill boundaries
-  stay 13 samples apart from then on. Priming the FIFO when the DMA is enabled
-  does not explain it -- that makes the DirectSound probes 25% worse, so the
-  reference really does not prime. Whatever the reference does at the start of
-  a sound DMA is the most likely cause of anguna's and meteorain's in-game
-  audio differences, since both restart sound DMAs.
+* `probe/genrace.py` (with `.work/racetest.sh`) plays DirectSound from the very
+  first cycles after power-on -- in `static` mode a 16-byte ramp with the DMA
+  source fixed, otherwise a counter the CPU rewrites in a spin loop, which also
+  times the DMA's reads against the CPU's writes. It is the only probe that
+  sees the *start* of the reference's stream, and it showed two things the
+  earlier ones could not:
+  - the reference's 2048-pair ring does not throw old samples away when it
+    fills. It keeps the start of the stream and lets the newest sample replace
+    the last entry, so the host's first read is the beginning of the stream
+    with the sample of the moment at its end.
+  - that first read starts two samples earlier than this emulator's did
+    (`AUDIO_START_LEAD`); the sampling phase is unchanged, so every other probe
+    is unaffected.
+  With both, the probe is sample-exact at periods 256 and 1024, and matches for
+  the first 2048 samples at 512 (where a pop and an output sample fall on the
+  same 512-cycle grid and the reference emits one more sample at the ring
+  boundary than this does).
 * Still open: anguna's music is 95% of samples exact, and 56% once the recorded
   input takes it into gameplay, where the two streams share no lag at all --
   the game is mixing different data, though its video is pixel-exact for the

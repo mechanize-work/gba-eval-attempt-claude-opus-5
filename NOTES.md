@@ -205,10 +205,18 @@ advances, in 8-pixel blocks: a write that lands inside a line takes effect from
 the start of the next block. This emulator now does the same -- `ppu_catch_up()`
 draws the part of the line the beam has passed before any write the PPU reads
 (IO register, palette, VRAM or OAM) is applied, and the rest is drawn at
-H-Blank. `PIXEL_OFFSET` (12 cycles) places the first block boundary.
+H-Blank. `PIXEL_OFFSET` (12 cycles) places the first block boundary; it was fitted by
+sweeping the delay until the column a mid-line BG0HOFS write first shows at
+matches.
 
-The residual on that probe (~3 pixels/frame) is the couple of cycles of jitter
-in polled IO reads, not the renderer.
+A background's *vertical* scroll lags its horizontal one by one block: the same
+mid-line write shows 8 pixels later (`probe/genrasterv.py`, which makes the
+background vary vertically as well, and `.work/vofs2.sh`). The renderer keeps
+`bgvofs_l`, the value a block is drawn with, and moves it up to the register at
+every block boundary; it is refreshed outright when a line ends.
+
+The residual on both probes (a line here and there out of six frames) is the
+couple of cycles of jitter in polled IO reads, not the renderer.
 
 The frame the host sees ends 1024 cycles before V-Blank (`FRAME_BOUNDARY_LEAD`,
 fixed by where the reference cuts its 2048-pair audio ring), which is inside

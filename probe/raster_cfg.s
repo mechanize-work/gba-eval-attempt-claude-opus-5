@@ -91,12 +91,6 @@ loop:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
     mov     r1, #64
     strh    r1, [r12, #0x10]
     @ wait for vblank then restore

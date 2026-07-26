@@ -146,12 +146,6 @@ impl Gba {
                 } else {
                     *t = (*t & 0xFF00) | v as u16;
                 }
-                // The vertical scroll a block is drawn with lags the register
-                // by a block, but a write that lands before the line has drawn
-                // anything at all still counts for its first block.
-                if which != 0 && self.ppu_line_x == 0 {
-                    self.ppu.bgvofs_l[i] = self.ppu.bgvofs[i];
-                }
             }
             0x020..=0x03F => {
                 let base = reg - 0x020;

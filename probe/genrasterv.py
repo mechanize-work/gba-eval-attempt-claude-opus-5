@@ -11,6 +11,7 @@ import sys
 
 n = int(sys.argv[1])
 val = int(sys.argv[2], 0) if len(sys.argv) > 2 else 65
+bpp4 = len(sys.argv) > 3 and sys.argv[3] == '4bpp'
 src = open('/task/probe/rasterw.s').read()
 src = src.replace("""    mov     r2, #1
 2:  subs    r2, r2, #1
@@ -27,4 +28,10 @@ src = src.replace("""    mov     r1, #64
                   % (val & 0xFF, val & 0xFF00))
 src = src.replace("""    mov     r1, #0
     strh    r1, [r12, #0x10]""", '    mov     r1, #0\n    strh    r1, [r12, #0x12]')
+if bpp4:
+    # same tile data, read as 16-colour: only the timing question matters
+    src = src.replace('''    mov     r1, #0x40              @ mosaic
+    orr     r1, r1, #0x0800        @ map base block 8
+    orr     r1, r1, #0x80''', '''    mov     r1, #0x40              @ mosaic
+    orr     r1, r1, #0x0800        @ map base block 8''')
 open('/task/probe/rasterv_cfg.s', 'w').write(src)

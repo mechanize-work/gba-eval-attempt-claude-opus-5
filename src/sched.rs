@@ -267,6 +267,7 @@ impl Gba {
         self.ppu.vcount = vc;
         // nothing of the lag is carried over into the next line
         self.ppu.bgvofs_l = self.ppu.bgvofs;
+        self.ppu.bgvofs_p = self.ppu.bgvofs;
         self.ppu.dispstat &= !0x0002;
 
         if vc >= 160 {

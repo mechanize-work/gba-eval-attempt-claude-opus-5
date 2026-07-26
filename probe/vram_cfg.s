@@ -1035,6 +1035,10 @@ test_start:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
+    mov     r0, r0
     ldrh    r5, [r4]
         strh    r0, [r10]
     ldrh    r6, [r4]
@@ -2104,5 +2108,5 @@ bloop:
     cmp     r8, #32
     blt     rloop
 9:  b       9b
-    .space  -1004          @ keeps the copied code a constant size
+    .space  -1020          @ keeps the copied code a constant size
 test_end:

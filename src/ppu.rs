@@ -848,12 +848,6 @@ impl Ppu {
                 // A normal object walks two pixels per fetch, so an odd count
                 // rounds up; a rotated one is charged per pixel.
                 let c = if affine { 10 + 2 * n } else { (n + 1) & !1 };
-                if self.dbg_budget == y as i32 {
-                    println!(
-                        "  obj{:3} a0={:04X} a1={:04X} cost={} budget_after={}",
-                        i, a0, a1, c, budget - c
-                    );
-                }
                 // An object needs a few cycles of setup before its first pixel
                 // and then one cycle per pixel (two when rotated), so the one
                 // the budget runs out on is drawn as far as the engine got.
@@ -863,6 +857,12 @@ impl Ppu {
                     budget - NORMAL_SETUP
                 };
                 draw_limit = k.clamp(0, bw as i32);
+                if self.dbg_budget == y as i32 {
+                    println!(
+                        "  obj{:3} a0={:04X} a1={:04X} cost={} budget_after={} limit={} walk0={}",
+                        i, a0, a1, c, budget - c, draw_limit, ox.max(0)
+                    );
+                }
                 if budget - c < 0 {
                     last_of_line = true;
                     last_obj = i;

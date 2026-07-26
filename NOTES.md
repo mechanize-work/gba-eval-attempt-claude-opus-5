@@ -141,6 +141,38 @@ and shrunk to minimal object sets with `tools/objddmin.py`.
   (6 cycles for a normal object, 16 for a rotated one, which then draws one
   pixel per two cycles). `.work/budcut.sh` measures this directly.
 
+## VRAM contention
+
+The PPU reads VRAM while it draws and a CPU access that lands on a cycle it is
+reading in is held until it lets go. `probe/genvram.py` times one access at a
+chosen point in a scanline; every variant it generates is padded to the same
+code size, so the copy into IWRAM and the scanline sync before it take the same
+time whatever is being timed and the access lands where it is meant to.
+`.work/vrslots.sh` walks the access one cycle at a time, `.work/vrline.sh`
+spreads 32 of them over a whole line, and `.work/vrchk.sh` checks a whole sweep
+against the reference. Positions below are `ppu_cyc` at the access.
+
+* bitmap modes: one halfword every four cycles -- 36, 40, ... 1004 (243 reads).
+* text backgrounds: two halfwords of character data and one map entry per
+  8-pixel tile, at 33, 37 and 53 for BG0, one cycle later for each background
+  index, and 32 cycles later for each following tile, for 31 tiles (one past
+  the right edge). A 256-colour background reads four halfwords of character
+  data, so it adds 45 and 61.
+* affine backgrounds: a map byte and a character byte for every pixel, so two
+  cycles out of every four -- 35, 36, 39, 40 ... for BG2, two cycles later for
+  BG3, 243 pixels. Two affine backgrounds together hold the bus for the whole
+  of H-Draw, and an access at the start of it waits ~970 cycles.
+* object character data (from 0x06010000 in text modes, 0x06014000 in bitmap
+  ones) is a bank of its own and the background fetches never conflict with it.
+* the hold is the rest of the run of busy cycles the access lands in, and a
+  32-bit access takes two bus cycles, so it can be held twice.
+
+Not modelled: the reference charges nothing at all when two or three VRAM
+accesses from separate instructions are back to back (`strh; strh`), while a
+single access, a run of four and an LDM/STM burst are all charged normally --
+that is what the four remaining slope differences in `probe/gentiming.py` are.
+The object engine's own fetches are not modelled either.
+
 ## Mid-scanline register writes
 
 `probe/rasterw.s` writes BG0HOFS a few pixels into line 50 and
@@ -173,8 +205,8 @@ cycles after the frame the host sees ends. With that, anguna is pixel-exact for
 ## Current status (probe suite)
 
 * CPU conformance (`probe/gencpu.py`) exact; cycle timing (`probe/gentiming.py`)
-  has no offset differences left and 6 slope differences, all of them VRAM
-  contention in text modes, which is not modelled.
+  has no offset differences left and 4 slope differences, all of them runs of
+  back-to-back VRAM stores (see the contention notes above).
 * All BG/window/blend PPU sweeps and the `objonly`, `objsafe`, `objsafe2`,
   `objblend`, `objwin` object sweeps: exact. `obj1d_s0m0` 37, `obj2d_s0m0` 34,
   `objmos` 375 and `all` 89 differing pixels per frame remain (128 randomly

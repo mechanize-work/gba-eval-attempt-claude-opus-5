@@ -12,6 +12,10 @@ pub const PIXEL_OFFSET: u32 = 20;
 pub const VRAM_ACCESS_LEAD: u32 = 0;
 /// Cycle of the scanline the PPU starts reading the frame buffer on.
 pub const VRAM_FETCH_START: u32 = 36;
+/// first cycle a text background reads character data in
+pub const TEXT_FETCH_START: u32 = 33;
+/// first cycle an affine background reads its map in
+pub const AFF_FETCH_START: u32 = 35;
 pub const PRERUN_FRAMES: u32 = 6;
 pub const RESET_PPU_PHASE: u32 = 277164;
 pub const FRAME_CYCLES: u32 = 280896;
@@ -454,45 +458,83 @@ impl Gba {
         self.store32(addr & !3, v);
     }
 
+    /// Cycles in which the PPU is reading VRAM, as seen from `ppu_cyc`.
+    ///
+    /// In a bitmap mode it reads one halfword of the frame buffer every four
+    /// cycles. A text background reads, per 8-pixel tile, two halfwords of
+    /// character data (four for a 256-colour one) and one map entry; the tiles
+    /// are 32 cycles apart, one background's reads are one cycle after the
+    /// next's, and the pipeline runs a tile past the right edge. An affine
+    /// background has no tile pipeline: it reads a map byte and a character
+    /// byte for every pixel, so two backgrounds of it take the whole bus.
+    fn vram_busy(&self, c: u32) -> bool {
+        let d = self.ppu.dispcnt;
+        let mode = d & 7;
+        if mode >= 3 {
+            return c >= VRAM_FETCH_START && c < HDRAW_CYCLES && c % 4 == 0;
+        }
+        for b in 0..4u32 {
+            if d & (0x100 << b) == 0 {
+                continue;
+            }
+            if (mode == 1 && b == 2) || (mode == 2 && b >= 2) {
+                let t = c.wrapping_sub(AFF_FETCH_START + 2 * (b - 2));
+                if t < 243 * 4 && t % 4 < 2 {
+                    return true;
+                }
+            } else if mode != 2 {
+                let t = c.wrapping_sub(TEXT_FETCH_START + b);
+                if t < 31 * 32 {
+                    let p = t % 32;
+                    let wide = self.ppu.bgcnt[b as usize] & 0x80 != 0;
+                    if p == 0 || p == 4 || p == 20 || (wide && (p == 12 || p == 28)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     /// Data-side bus tick: gamepak accesses hold the cartridge bus, so the
     /// prefetch unit makes no progress (and its in-flight fetch restarts).
-    /// In bitmap video modes the PPU reads VRAM on alternate cycles while a
-    /// scanline is being drawn, so a 32-bit CPU access always collides and
-    /// costs one extra cycle.
     #[inline(always)]
-    /// In a bitmap mode the PPU reads one halfword of the frame buffer every
-    /// four cycles while it draws; a CPU access that lands on one of those
-    /// cycles is held for one cycle, whatever its width.
+    /// A CPU access that lands on a cycle the PPU is reading VRAM in waits for
+    /// it to let go, so the hold is the length of the run of busy cycles the
+    /// access lands in; a 32-bit access takes two bus cycles and can be held
+    /// twice.
     fn vram_conflict(&self, addr: u32, width: u32, load: bool) -> u32 {
         if (addr >> 24) & 0xF != 6 {
             return 0;
         }
-        if self.ppu.dispcnt & 0x0080 != 0 || (self.ppu.dispcnt & 7) < 3 {
+        let mode = self.ppu.dispcnt & 7;
+        if self.ppu.dispcnt & 0x0080 != 0 || self.ppu.vcount >= 160 {
             return 0;
         }
-        if self.ppu.dispcnt & 0x0400 == 0 || self.ppu.vcount >= 160 {
+        // object character data is a bank of its own, which the background
+        // fetches never touch
+        let obj_base = if mode >= 3 { 0x14000 } else { 0x10000 };
+        if vram_off(addr) >= obj_base {
             return 0;
         }
-        if vram_off(addr) >= 0x14000 {
-            return 0; // object tiles, which the PPU does not read in these modes
-        }
-        let c = self.ppu_cyc + self.acc + self.pending_cycles;
-        if self.watch_addr != 0 && (addr & 0x0FFF_FFF0) == (self.watch_addr & 0x0FFF_FFF0) {
-            eprintln!("VC c={} w={} load={} vc={}", c, width, load, self.ppu.vcount);
-        }
-        if c < VRAM_FETCH_START || c >= HDRAW_CYCLES {
+        let mut c = self.ppu_cyc + self.acc + self.pending_cycles;
+        let dbg = self.watch_addr != 0 && (addr & 0x0FFF_FFF0) == (self.watch_addr & 0x0FFF_FFF0);
+        if c >= CYCLES_PER_LINE {
             return 0;
         }
-        // VRAM is 16 bits wide, so a 32-bit access takes two bus cycles and has
-        // two chances to collide with the PPU.
         let _ = load;
         let n = if width == 4 { 2 } else { 1 };
-        for i in 0..n {
-            if (c + VRAM_ACCESS_LEAD + i) % 4 == 0 {
-                return 1;
+        let start = c;
+        for _ in 0..n {
+            while self.vram_busy(c) {
+                c += 1;
             }
+            c += 1;
         }
-        0
+        if dbg {
+            eprintln!("VC c={} w={} load={} vc={} stall={}", start, width, load, self.ppu.vcount, c - start - n);
+        }
+        c - start - n
     }
 
     #[inline(always)]

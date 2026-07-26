@@ -130,9 +130,18 @@ impl Square {
         // effect at the next grid point rather than exactly when it happens.
         let q = self.quantum.max(1) as u64;
         let delay = ((q - now % q) % q) as i32;
-        let eff = (lead - delay).rem_euclid(p * 8);
-        self.duty_pos = ((eff / p) & 7) as u8;
-        self.timer = p - eff % p;
+        // The trigger lands half a duty step plus a fixed offset into the
+        // period; `p / 32` is that half step in the units the reference uses.
+        let eff = p / 32 + lead - delay;
+        if eff < 0 {
+            // a negative lead means the trigger takes effect that much later
+            self.duty_pos = 0;
+            self.timer = p - eff;
+        } else {
+            let eff = eff % (p * 8);
+            self.duty_pos = ((eff / p) & 7) as u8;
+            self.timer = p - eff % p;
+        }
 
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -515,6 +524,8 @@ pub struct Apu {
     /// frame-sequencer phase; starts behind zero so the sequencer lines up with
     /// the reference (measured 14336 cycles)
     pub seq_counter: i64,
+    /// calibration knob for the frame sequencer's phase
+    pub seq_phase_adj: i64,
     pub seq_step: u8,
     pub sample_counter: i64,
     /// cycles since power-on, so a channel trigger can see where the shared
@@ -553,6 +564,7 @@ impl Apu {
             master_en: false,
             soundbias: 0x200,
             seq_counter: -(SEQ_PHASE as i64),
+            seq_phase_adj: 0,
             seq_step: 0,
             sample_counter: -((AUDIO_START_DELAY + OUTPUT_DELAY) as i64),
             now: 0,
@@ -568,7 +580,12 @@ impl Apu {
 
     pub fn reset(&mut self) {
         let buf = std::mem::take(&mut self.buffer);
+        let (lead, quantum, seqadj) = (self.psg_lead, self.psg_quantum, self.seq_phase_adj);
         *self = Apu::new();
+        self.psg_lead = lead;
+        self.psg_quantum = quantum;
+        self.seq_phase_adj = seqadj;
+        self.seq_counter = -(SEQ_PHASE as i64) - seqadj;
         self.buffer = buf;
         self.buffer.clear();
     }

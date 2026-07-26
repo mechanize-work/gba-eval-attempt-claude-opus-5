@@ -83,6 +83,11 @@ fn main() {
         let v: i32 = l.parse().unwrap();
         state().apu.psg_lead = v;
     }
+    if let Ok(q) = std::env::var("SEQADJ") {
+        state().apu.seq_phase_adj = q.parse().unwrap();
+        let adj = state().apu.seq_phase_adj;
+        state().apu.seq_counter -= adj;
+    }
     if let Ok(q) = std::env::var("PSGQ") {
         state().apu.psg_quantum = q.parse().unwrap();
     }

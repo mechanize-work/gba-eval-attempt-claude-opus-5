@@ -130,7 +130,9 @@ impl Square {
         // effect at the next grid point rather than exactly when it happens.
         let q = self.quantum.max(1) as u64;
         let delay = ((q - now % q) % q) as i32;
-        let eff = lead - delay;
+        // The trigger lands half a duty step into the period on top of the
+        // fixed offset; `p / 64` is that half step.
+        let eff = p / 64 + lead - delay;
         if eff < 0 {
             // a negative lead means the trigger takes effect that much later
             self.duty_pos = 0;

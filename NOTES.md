@@ -60,13 +60,16 @@ scripts live in `.work/`.
   sound DMA mid-stream.
 * `WAVE_LEAD` and `NOISE_LEAD` are the same idea for the other channels, but
   plain calibrated offsets; noise with shift >= 7 still starts a few samples off.
-* Still open: with the pops on the timer overflow, DirectSound at periods 908
-  and 916 puts a transition one output sample early (`.work/admatest.sh 916`).
-  A 16..64 cycle FIFO lead fixes those, and every other period tested stays
-  exact with it, but trogdor -- which drives both FIFOs off one timer -- only
-  matches with no lead at all, so something about the audible value lagging the
-  pop is still missing. anguna's music is 95% of samples exact, 56% once the
-  recorded input takes it into gameplay (the video is exact there).
+* The pops run four cycles ahead of the timer overflow (`FIFO_LEAD`): that is
+  what suits trogdor and xniq, which both drive two FIFOs off one timer, and
+  every DirectSound probe period tried except 916, which is still one output
+  sample early.
+* Still open: anguna's music is 95% of samples exact, and 56% once the recorded
+  input takes it into gameplay, where the two streams share no lag at all --
+  the game is mixing different data, though its video is pixel-exact for the
+  same 400 frames and it never reads a sound or timer register. The likely
+  cause is the game's buffer writes racing the sound DMA's reads of the same
+  memory.
 
 ## PPU
 

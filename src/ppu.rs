@@ -60,11 +60,40 @@ fn obj_tile(base: usize, tile_x: usize, tile_y: usize, w: usize, one_d: bool, st
 }
 const AFFINE_SETUP: i32 = 16;
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy)]
 pub struct ObjPixel {
     pub color: u16, // 15-bit color, bit15 = opaque
     pub prio: u8,
     pub semi: bool,
+    /// object whose fetch owns this pixel (0xFF: none yet). A transparent
+    /// texel owns the pixel too -- it just leaves what is underneath showing.
+    pub owner: u8,
+    /// object that drew the colour currently in `color`
+    pub downer: u8,
+    /// the owning object wants mosaic
+    pub mos: bool,
+    /// what the owning fetch found, so a mosaic block can replay it
+    pub fcolor: u16,
+    pub fsemi: bool,
+    /// the object covers this pixel but its transform lands outside the sprite,
+    /// so it cannot start a mosaic block -- it can only be filled by one
+    pub fout: bool,
+}
+
+impl Default for ObjPixel {
+    fn default() -> Self {
+        ObjPixel {
+            color: 0,
+            prio: 0,
+            semi: false,
+            owner: 0xFF,
+            downer: 0xFF,
+            mos: false,
+            fcolor: 0,
+            fsemi: false,
+            fout: false,
+        }
+    }
 }
 
 pub struct Ppu {
@@ -103,6 +132,9 @@ pub struct Ppu {
     // scratch line buffers
     bg_line: [[u16; WIDTH]; 4],
     obj: [ObjPixel; WIDTH],
+    /// object currently being drawn, and whether it wants mosaic
+    cur_obj: u8,
+    cur_obj_mos: bool,
     obj_win: [bool; WIDTH],
     win_mask: [u8; WIDTH],
     // mosaic bg vertical counters
@@ -151,6 +183,8 @@ impl Ppu {
             present: vec![0xFF00_0000u32; WIDTH * HEIGHT].into_boxed_slice(),
             bg_line: [[0; WIDTH]; 4],
             obj: [ObjPixel::default(); WIDTH],
+            cur_obj: 0,
+            cur_obj_mos: false,
             obj_win: [false; WIDTH],
             win_mask: [0x3F; WIDTH],
             mos_bg_y: [0; 4],
@@ -849,6 +883,8 @@ impl Ppu {
             let prio = ((a2 >> 10) & 3) as u8;
             let pal = ((a2 >> 12) & 0xF) as usize;
             let tile_num = (a2 & 0x3FF) as usize;
+            self.cur_obj = i as u8;
+            self.cur_obj_mos = mosaic && mos_x > 0;
 
             let mut yy = sy;
             if mosaic && mos_y > 0 {
@@ -873,7 +909,6 @@ impl Ppu {
                 let hh = (bh / 2) as i32;
                 let iy = yy - hh;
                 let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
-                let mut held = Hold::Empty;
                 for px in 0..bw as i32 {
                     let sx = ox + px;
                     if sx - walk0 >= draw_limit {
@@ -882,41 +917,29 @@ impl Ppu {
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
-                    // Where the pixel reads from is its own position in the
-                    // sprite, transformed; whether anything is drawn there is
-                    // decided by that same position. Horizontal mosaic only
-                    // changes the first: the position sampled at the start of
-                    // each screen-aligned block is held for the whole block,
-                    // and a block that starts outside the sprite holds nothing.
+                    // Each pixel reads from its own place in the sprite; the
+                    // horizontal mosaic is applied to the finished line.
                     let ix = sx - ox - hw;
                     let otx = ((pa * ix + pb * iy) >> 8) + (w / 2) as i32;
                     let oty = ((pc * ix + pd * iy) >> 8) + (h / 2) as i32;
-                    let inside = otx >= 0 && otx < w as i32 && oty >= 0 && oty < h as i32;
-                    if mh > 1 && sx % mh == 0 {
-                        held = Hold::Empty;
-                    }
-                    // Whether anything is drawn is decided by the pixel's own
-                    // position in the sprite; mosaic only changes where it
-                    // reads from.
-                    if !inside {
+                    if otx < 0 || otx >= w as i32 || oty < 0 || oty >= h as i32 {
+                        if self.cur_obj_mos && mode != 2 {
+                            let (o, m) = (self.cur_obj, self.cur_obj_mos);
+                            let p = &mut self.obj[sx as usize];
+                            if p.owner == 0xFF {
+                                p.owner = o;
+                                p.mos = m;
+                                p.fcolor = 0;
+                                p.fsemi = false;
+                                p.fout = true;
+                            }
+                        }
                         continue;
                     }
-                    let (tx, ty) = match held {
-                        Hold::Transparent => continue,
-                        Hold::Pos(p) => p,
-                        Hold::Empty => (otx, oty),
-                    };
-                    let r = self.plot_obj_pixel(
-                        sx as usize, tx as usize, ty as usize, w, tile_num, color256, one_d,
+                    self.plot_obj_pixel(
+                        sx as usize, otx as usize, oty as usize, w, tile_num, color256, one_d,
                         pal, prio, mode, bitmap_mode, mosaic, mos_x,
                     );
-                    if mh > 1 && held == Hold::Empty {
-                        held = match r {
-                            ObjFetch::Blocked => Hold::Empty,
-                            ObjFetch::Transparent => Hold::Transparent,
-                            ObjFetch::Drew => Hold::Pos((otx, oty)),
-                        };
-                    }
                 }
             } else {
                 let walk0 = ox.max(0);
@@ -924,7 +947,6 @@ impl Ppu {
                 let vflip = a1 & 0x2000 != 0;
                 let ty0 = if vflip { h as i32 - 1 - yy } else { yy };
                 let mh = if mosaic { mos_x as i32 + 1 } else { 1 };
-                let mut held = Hold::Empty;
                 for px in 0..w as i32 {
                     let sx = ox + px;
                     if sx - walk0 >= draw_limit {
@@ -933,37 +955,18 @@ impl Ppu {
                     if sx < 0 || sx >= WIDTH as i32 {
                         continue;
                     }
-                    // Mosaic holds what the fetch at the start of the block
-                    // found -- including that it was transparent. A pixel
-                    // another object already owns is not fetched at all, so a
-                    // block that starts hidden holds nothing and the pixels
-                    // after it fetch for themselves.
-                    if mh > 1 && sx % mh == 0 {
-                        held = Hold::Empty;
-                    }
-                    let spx = match held {
-                        Hold::Transparent => continue,
-                        Hold::Pos((p, _)) => p,
-                        Hold::Empty => px,
-                    };
-                    let tx0 = if hflip { w as i32 - 1 - spx } else { spx };
-                    let r = self.plot_obj_pixel(
+                    let tx0 = if hflip { w as i32 - 1 - px } else { px };
+                    self.plot_obj_pixel(
                         sx as usize, tx0 as usize, ty0 as usize, w, tile_num, color256, one_d,
                         pal, prio, mode, bitmap_mode, mosaic, mos_x,
                     );
-                    if mh > 1 && held == Hold::Empty {
-                        held = match r {
-                            ObjFetch::Blocked => Hold::Empty,
-                            ObjFetch::Transparent => Hold::Transparent,
-                            ObjFetch::Drew => Hold::Pos((px, 0)),
-                        };
-                    }
                 }
             }
             if last_of_line {
                 break;
             }
         }
+        self.obj_mosaic_line(mos_x as usize + 1);
         if self.dbg_budget == -2 {
             println!("line {} remaining={} stopped_at={}", y, budget, last_obj);
         }
@@ -973,9 +976,56 @@ impl Ppu {
     /// layer reports for that pixel, so a later object with a worse priority
     /// cannot replace what is already there.
     #[inline]
+    /// Horizontal object mosaic, applied once the line's objects are all in:
+    /// every pixel a mosaicked object owns shows what that object's fetch found
+    /// at the start of the block -- the first pixel of the block it still owns.
+    fn obj_mosaic_line(&mut self, mh: usize) {
+        if mh <= 1 {
+            return;
+        }
+        let src = self.obj;
+        for x in 0..WIDTH {
+            let p = src[x];
+            if !p.mos || p.owner == 0xFF || x % mh == 0 {
+                continue;
+            }
+            let start = x - x % mh;
+            for k in start..x {
+                if src[k].owner != p.owner || src[k].fout {
+                    continue;
+                }
+                if src[k].fcolor & 0x8000 != 0 {
+                    self.obj[x].color = src[k].fcolor;
+                    self.obj[x].semi = src[k].fsemi;
+                    self.obj[x].downer = p.owner;
+                } else if p.downer == p.owner {
+                    // the block starts on nothing, so the object shows nothing
+                    self.obj[x].color = 0;
+                    self.obj[x].downer = 0xFF;
+                }
+                break;
+            }
+        }
+    }
+
     fn claim_obj_prio(&mut self, sx: usize, prio: u8, mode: u16) {
-        if mode != 2 && self.obj[sx].prio > prio {
-            self.obj[sx].prio = prio;
+        if mode != 2 {
+            let (obj, mos) = (self.cur_obj, self.cur_obj_mos);
+            let p = &mut self.obj[sx];
+            // A transparent texel does not wipe out what is underneath, but the
+            // pixel is this object's as far as priority and mosaic go.
+            if p.prio > prio {
+                p.prio = prio;
+            }
+            // A transparent texel only takes a pixel nobody has yet: it must not
+            // steal one from the object whose mosaic block is holding it.
+            if p.owner == 0xFF {
+                p.owner = obj;
+                p.mos = mos;
+                p.fcolor = 0;
+                p.fsemi = false;
+                p.fout = false;
+            }
         }
     }
 
@@ -1001,14 +1051,11 @@ impl Ppu {
         // mosaic horizontal handled by snapping sx source
         let _ = mosaic;
         let _ = mos_x;
-        // A pixel another object has already won is not even fetched, which is
-        // what stops it from refreshing the mosaic hold.
+        // A pixel another object has already drawn is not read again, which is
+        // also what stops it from feeding this object's mosaic block.
         if mode != 2 {
             let e = self.obj[sx];
             if e.color & 0x8000 != 0 && e.prio <= prio {
-                if self.dbg && (self.dbg_x..self.dbg_x + 24).contains(&sx) {
-                    println!("  blocked sx={} tile={} prio={} by prio={} colour={:04X}", sx, tile_num, prio, e.prio, e.color);
-                }
                 return ObjFetch::Blocked;
             }
         }
@@ -1077,6 +1124,12 @@ impl Ppu {
             color: color | 0x8000,
             prio,
             semi: mode == 1,
+            owner: self.cur_obj,
+            downer: self.cur_obj,
+            mos: self.cur_obj_mos,
+            fcolor: color | 0x8000,
+            fsemi: mode == 1,
+            fout: false,
         };
         ObjFetch::Drew
     }

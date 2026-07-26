@@ -33,7 +33,7 @@ main:
     orr     r0, r0, #0x10000
     mov     r2, #0                 @ k
     mov     r3, #0                 @ k mod 251
-    b       20f
+
 2:  mov     r4, r3
     add     r4, r4, #1
     add     r5, r3, #1
@@ -88,11 +88,434 @@ main:
     blo     7b
 
     add     r3, r0, #0
-    mov     r4, #40
-    orr     r4, r4, #12544
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #8
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #16
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #24
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #32
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #40
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #48
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #56
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #64
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #72
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #80
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #88
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #96
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #104
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #112
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #120
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #128
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #136
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #144
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #152
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #160
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #168
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #176
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #184
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #192
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #200
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #208
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #216
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #224
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #232
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #240
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #248
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #256
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #264
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #272
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #280
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #288
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #296
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #304
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #312
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #320
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #328
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #336
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #344
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #352
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #360
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #368
+    mov     r4, #140
+    orr     r4, r4, #256
+    strh    r4, [r3, #0]
+    mov     r4, #0
+    strh    r4, [r3, #2]
+    mov     r4, #0
+    orr     r4, r4, #3072
+    strh    r4, [r3, #4]
+    add     r3, r0, #376
+    mov     r4, #100
+    orr     r4, r4, #768
     strh    r4, [r3, #0]
     mov     r4, #100
-    orr     r4, r4, #32768
+    orr     r4, r4, #49152
     strh    r4, [r3, #2]
     mov     r4, #0
     strh    r4, [r3, #4]
@@ -102,7 +525,7 @@ main:
     orr     r1, r1, #0
     strh    r1, [r12]
     mov     r1, #0
-    orr     r1, r1, #1792
+    orr     r1, r1, #0
     strh    r1, [r12, #0x4C]       @ MOSAIC
     mov     r1, #0
     orr     r1, r1, #0

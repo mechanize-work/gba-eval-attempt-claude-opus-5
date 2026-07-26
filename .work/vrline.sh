@@ -3,9 +3,9 @@
 # One run: where in the scanline each access landed and what the oracle charged.
 cd /task
 mode=$1; extra=$2; op=${3:-strh}; line=${4:-60}; pad=${5:-15}; off=${6:-0}
-base=${7:-5}; bgcnt=${8:-0}
+base=${7:-5}; bgcnt=${8:-0}; nobj=${9:-0}
 T=/task/.work/tmp/vl$$; rm -rf $T; mkdir -p $T/o
-python3 probe/genvram.py $mode $op $extra $line $off $pad 32 $bgcnt || exit 1
+python3 probe/genvram.py $mode $op $extra $line $off $pad 32 $bgcnt $nobj || exit 1
 cp probe/vram_cfg.s $T/cfg.s
 (cd $T && /task/probe/build.sh cfg.s >/dev/null 2>&1)
 oracle run $T/cfg.gba 4 --dump-frames $T/o >/dev/null 2>&1

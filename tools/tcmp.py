@@ -6,7 +6,7 @@ names = [l.split()[1] for l in open('/tmp/tnames.txt').read().strip().split('\n'
 
 
 def rd(p, n):
-    o = subprocess.run(['python3', '/task/probe/read.py', p, str(n)],
+    o = subprocess.run(['python3', '/task/probe/read.py', p, str(n), 'pairs'],
                        capture_output=True, text=True).stdout.strip().split('\n')
     return [int(l.split()[2], 16) for l in o]
 

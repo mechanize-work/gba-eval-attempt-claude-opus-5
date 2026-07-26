@@ -81,6 +81,9 @@ impl Gba {
 
     pub fn io_write16(&mut self, addr: u32, v: u16) {
         let r = addr & 0xFFFF;
+        if self.iolog.0 <= self.cycles && self.cycles <= self.iolog.1 {
+            eprintln!("IO {} {:03X}={:04X} pc={:06X} vc={}", self.cycles, r, v, self.cpu.cur_pc, self.ppu.vcount);
+        }
         match r {
             0x0A0..=0x0A7 => {
                 let ch = if r < 0x0A4 { 0 } else { 1 };

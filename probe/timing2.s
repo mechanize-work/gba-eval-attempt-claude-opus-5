@@ -3819,6 +3819,1454 @@ main:
     bx      r0
 .arm
     TEND
+    @ ---- t_bl.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_bl.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    bl      1f
+    b       2f
+1:  bx      lr
+2:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_bne_taken.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r1, #1
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_bne_taken.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r1, #1
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    cmp     r1, r1
+    bne     1f
+    b       1f
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_bne_skip.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r1, #1
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_bne_skip.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r1, #1
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    cmp     r1, r1
+    beq     1f
+    mov     r0, r0
+1:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldrb_reg.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_ldrb_reg.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r5, #4
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    ldrb    r0, [r7, r5]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_pop_bx.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_pop_bx.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    bl      1f
+    b       2f
+1:  push    {r1}
+    push    {lr}
+    pop     {r0}
+    pop     {r1}
+    bx      r0
+2:
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_str_ldr_rom.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r2, #0x08000000
+    orr     r2, r2, #0x8000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_str_ldr_rom.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    mov     r2, #0x08000000
+    orr     r2, r2, #0x8000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    ldr     r0, [r2]
+    str     r0, [r7]
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_addpc.8
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
+    @ ---- t_addpc.40
+    mov     r7, #0x03000000
+    orr     r7, r7, #0x1000
+    mov     r6, #0x02000000
+    orr     r6, r6, #0x4000
+    mov     r9, #0x08000000
+    orr     r9, r9, #0x8000
+    mov     r10, #0x06000000
+    SYNC    162
+    TSTART
+    add     r0, pc, #1
+    bx      r0
+.thumb
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    add     r0, pc, #4
+    mov     r0, r0
+    mov     r0, pc
+    bx      r0
+.arm
+    TEND
     @ ---- x_nop1.1
     mov     r7, #0x03000000
     orr     r7, r7, #0x1000
@@ -6009,7 +7457,10 @@ rloop:
     ldr     r5, [r11], #4
     mov     r7, #0
     mov     r2, #240
-    mul     r3, r2, r8
+    mov     r0, r8, lsr #1         @ two measurements to a row
+    mul     r3, r2, r0
+    tst     r8, #1
+    addne   r3, r3, #32
     add     r3, r9, r3, lsl #1
 bloop:
     mov     r0, r5, lsr r7

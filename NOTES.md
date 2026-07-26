@@ -21,8 +21,11 @@ scripts live in `.work/`.
 * Unmapped reads return the CPU's prefetched opcode (`[$+8]` in ARM state,
   `[$+4]` duplicated in THUMB) unless a DMA is running, in which case the DMA's
   latched value is returned.
-* Instruction and DMA cycle counts all match (`probe/gentiming.py`, 100+
-  measurements). One known deviation: a read of a volatile IO register that
+* Instruction and DMA cycle counts all match (`probe/gentiming.py`, 170+
+  measurements). A DMA costs four idle cycles before its first transfer, not
+  the two GBATEK describes; the probe renders two measurements to a scanline
+  now that there are more of them than there are lines, and needs 320 frames
+  to finish drawing them all. One known deviation: a read of a volatile IO register that
   directly follows a data access samples 2 cycles earlier than the reference,
   because the pipeline's next-instruction fetch is not reordered ahead of the
   current instruction's data cycle.
@@ -174,10 +177,13 @@ against the reference. Positions below are `ppu_cyc` at the access.
 * the hold is the rest of the run of busy cycles the access lands in, and a
   32-bit access takes two bus cycles, so it can be held twice.
 
-Not modelled: the reference charges nothing at all when two or three VRAM
-accesses from separate instructions are back to back (`strh; strh`), while a
-single access, a run of four and an LDM/STM burst are all charged normally --
-that is what the four remaining slope differences in `probe/gentiming.py` are.
+Not modelled: the reference charges nothing at all for a run of exactly two or
+three VRAM accesses from separate instructions (`strh; strh`), while a single
+access, runs of four or more, and LDM/STM bursts are all charged exactly as
+this models them. Since the first access of a run of three and of a run of four
+are identical up to that point, whatever the reference is doing there is not a
+per-access rule. That is what the remaining slope differences in
+`probe/gentiming.py` are (~0.03 cycles an instruction).
 The object engine's own fetches are not modelled either.
 
 ## Mid-scanline register writes

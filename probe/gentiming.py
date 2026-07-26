@@ -83,7 +83,10 @@ rloop:
     ldr     r5, [r11], #4
     mov     r7, #0
     mov     r2, #240
-    mul     r3, r2, r8
+    mov     r0, r8, lsr #1         @ two measurements to a row
+    mul     r3, r2, r0
+    tst     r8, #1
+    addne   r3, r3, #32
     add     r3, r9, r3, lsl #1
 bloop:
     mov     r0, r5, lsr r7
@@ -186,6 +189,21 @@ thumb('t_mulr', ['    mul     r1, r2'],
       setup=['    mov     r1, #1', '    mvn     r2, #0'])
 thumb('t_ldm', ['    ldmia   r7!, {r0,r2,r3}', '    sub     r7, #12'])
 thumb('t_push', ['    push    {r0,r2,r3}', '    pop     {r0,r2,r3}'])
+
+
+# ------------------------------------------- THUMB control flow out of ROM code
+thumb('t_bl', ['    bl      1f', '    b       2f', '1:  bx      lr', '2:'])
+thumb('t_bne_taken', ['    cmp     r1, r1', '    bne     1f', '    b       1f', '1:'],
+      setup=['    mov     r1, #1'])
+thumb('t_bne_skip', ['    cmp     r1, r1', '    beq     1f', '    mov     r0, r0', '1:'],
+      setup=['    mov     r1, #1'])
+thumb('t_ldrb_reg', ['    ldrb    r0, [r7, r5]'], setup=['    mov     r5, #4'])
+thumb('t_pop_bx', ['    bl      1f', '    b       2f',
+                   '1:  push    {r1}', '    push    {lr}', '    pop     {r0}',
+                   '    pop     {r1}', '    bx      r0', '2:'])
+thumb('t_str_ldr_rom', ['    ldr     r0, [r2]', '    str     r0, [r7]'],
+      setup=['    mov     r2, #0x08000000', '    orr     r2, r2, #0x8000'])
+thumb('t_addpc', ['    add     r0, pc, #4', '    mov     r0, r0'])
 
 # ------------------------------------------------------- boundary diagnostics
 arm('x_nop1', ['    mov     r0, r0'], counts=(1, 2))

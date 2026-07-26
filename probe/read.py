@@ -17,19 +17,22 @@ def read_ppm(p):
     idx += 1
     return data[idx:]
 
-def decode(path, rows=32):
+def decode(path, rows=32, pairs=False):
+    """Rows of 32 bits; with `pairs`, two measurements to a row (x 0 and 32)."""
     px = read_ppm(path)
     out = []
-    for y in range(rows):
+    for i in range(rows):
+        y, x0 = (i // 2, 32 * (i & 1)) if pairs else (i, 0)
         v = 0
         for b in range(32):
-            k = (y*240+b)*3
+            k = (y * 240 + x0 + b) * 3
             if px[k] > 128:
                 v |= 1 << b
         out.append(v)
     return out
 
 if __name__ == '__main__':
-    vals = decode(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 24)
+    vals = decode(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 24,
+                  pairs=len(sys.argv) > 3 and sys.argv[3] == 'pairs')
     for i, v in enumerate(vals):
         print('t%-3d %10d  0x%08X' % (i, v, v))

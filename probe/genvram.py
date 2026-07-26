@@ -33,6 +33,7 @@ b = BASES[region]
 
 N = int(sys.argv[7]) if len(sys.argv) > 7 else 32
 bgcnt = int(sys.argv[8], 0) if len(sys.argv) > 8 else 0
+nobj = int(sys.argv[9], 0) if len(sys.argv) > 9 else 0
 
 HDR = r'''
 .arm
@@ -61,6 +62,7 @@ test_start:
     mov     r1, #%(dispcnt)d
     orr     r1, r1, #%(dispcnt_hi)d
     strh    r1, [r12]
+%(objs)s
     mov     r1, #%(bgcnt_lo)d
     orr     r1, r1, #%(bgcnt_hi)d
     strh    r1, [r12, #8]         @ BG0CNT
@@ -145,6 +147,9 @@ OPS = {
     'ldrh2': '    ldrh    r1, [r10]\n    ldrh    r1, [r10]',
     'strh_iw': '    strh    r0, [r10]\n    strh    r0, [sp]\n    strh    r0, [r10]',
     'ldrh_strh': '    ldrh    r1, [r10]\n    strh    r0, [r10]',
+    'strh5': '    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]',
+    'strh6': '    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]',
+    'strh8': '    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]\n    strh    r0, [r10]',
     'strh2d': '    strh    r0, [r10]\n    strh    r0, [r10, #2]',
     'strh2f': '    strh    r0, [r10]\n    strh    r0, [r10, #64]',
     'ldrhstrh': '    ldrh    r1, [r10, #8]\n    strh    r0, [r10]',
@@ -167,11 +172,36 @@ if extra & 0x8000:
     dispcnt = mode | (extra & 0x7F00)
 else:
     dispcnt = 0x0400 | mode | extra
+OBJCODE = r'''    @ visible 64x64 objects across the measured line
+    mov     r0, #0x07000000
+    mov     r2, #0
+    mov     r3, #0x200
+5:  add     r1, r0, r2, lsl #3
+    strh    r3, [r1]               @ hide everything first
+    add     r2, r2, #1
+    cmp     r2, #128
+    blo     5b
+    mov     r2, #0
+6:  add     r1, r0, r2, lsl #3
+    mov     r3, #%(oy)d
+    strh    r3, [r1]
+    mov     r3, #0xC0
+    mov     r3, r3, lsl #8
+    orr     r3, r3, r2, lsl #1
+    strh    r3, [r1, #2]
+    mov     r3, #0
+    strh    r3, [r1, #4]
+    add     r2, r2, #1
+    cmp     r2, #%(nobj)d
+    blo     6b
+'''
+
 NOP_BUDGET = 1200
 total_nops = 0
+objs = ('' if nobj == 0 else OBJCODE % dict(nobj=nobj, oy=max(0, line - 32)))
 src = HDR % dict(dispcnt=dispcnt & 0xFF, dispcnt_hi=dispcnt & 0xFF00,
                  base_hi=b & 0xFF000000, base_lo=b & 0x00FFFFFF, line=line,
-                 bgcnt_lo=bgcnt & 0xFF, bgcnt_hi=bgcnt & 0xFF00)
+                 bgcnt_lo=bgcnt & 0xFF, bgcnt_hi=bgcnt & 0xFF00, objs=objs)
 for k in range(N):
     if pad is None:
         d = k % 4
@@ -184,7 +214,7 @@ for k in range(N):
     # every op is padded to the same instruction count after the measurement,
     # so the ROM is the same size whatever is being timed and the scanline sync
     # lands in the same place
-    tail = '\n'.join(['    mov     r0, r0'] * (12 - OPS[op].count('\n') - 1))
+    tail = '\n'.join(['    mov     r0, r0'] * max(0, 12 - OPS[op].count('\n') - 1))
     src += BLOCK % dict(nops='\n'.join(['    mov     r0, r0'] * d),
                         op=OPS[op], tail=tail)
 # every variant is padded to the same code size, so the copy into IWRAM and the

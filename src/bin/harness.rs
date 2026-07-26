@@ -126,6 +126,11 @@ fn main() {
         state().ppu.dbg_budget = b.parse().unwrap();
     }
 
+    if let Ok(v) = std::env::var("IOLOG") {
+        let mut it = v.split(',');
+        state().iolog = (it.next().unwrap().parse().unwrap(), it.next().unwrap().parse().unwrap());
+    }
+
     let prof_range: Option<(u32, u32)> = std::env::var("PCPROF").ok().map(|v| {
         let mut it = v.split(',');
         (it.next().unwrap().parse().unwrap(), it.next().unwrap_or("0").parse().unwrap())

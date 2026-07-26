@@ -28,18 +28,15 @@ main:
     @ optional fine delay: DELAY nop pairs
     mov     r1, #128
     strh    r1, [r4, #36]
-    mov     r1, #128
-    strh    r1, [r4, #34]
     mov     r1, #119
     orr     r1, r1, #4352
     strh    r1, [r4, #32]
-    mov     r1, #119
-    orr     r1, r1, #4352
-    strh    r1, [r4, #0]
+    mov     r1, #2
+    strh    r1, [r4, #34]
     mov     r1, #128
     orr     r1, r1, #61440
     strh    r1, [r4, #2]
-    mov     r1, #0
-    orr     r1, r1, #32768
+    mov     r1, #240
+    orr     r1, r1, #34560
     strh    r1, [r4, #4]
 99: b       99b

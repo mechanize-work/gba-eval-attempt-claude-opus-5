@@ -15,7 +15,7 @@ pub const OUTPUT_DELAY: u32 = 870;
 /// DC-blocking high pass corner frequency used by the reference emulator.
 pub const HP_CUTOFF_HZ: f64 = 20.0;
 /// The reference's square channels start their first period this many cycles early.
-pub const PSG_LEAD: i32 = 856 - OUTPUT_DELAY as i32;
+pub const PSG_LEAD: i32 = -270;
 /// Same idea for the wave and noise channels (measured separately).
 pub const WAVE_LEAD: i32 = 848 - OUTPUT_DELAY as i32;
 /// The reference's noise LFSR is this many cycles further along at trigger
@@ -132,7 +132,7 @@ impl Square {
         let delay = ((q - now % q) % q) as i32;
         // The trigger lands half a duty step plus a fixed offset into the
         // period; `p / 32` is that half step in the units the reference uses.
-        let eff = p / 32 + lead - delay;
+        let eff = p / 64 + lead - delay;
         if eff < 0 {
             // a negative lead means the trigger takes effect that much later
             self.duty_pos = 0;
@@ -351,6 +351,8 @@ impl Wave {
 
 #[derive(Clone, Default)]
 pub struct Noise {
+    /// cycles the trigger behaves as if it had happened earlier
+    pub lead: i32,
     pub env_init: u8,
     pub env_add: bool,
     pub env_period: u8,
@@ -386,12 +388,18 @@ impl Noise {
         if self.length == 0 {
             self.length = 64;
         }
-        self.timer = self.period();
         self.lfsr = 0x7FFF;
+        // Like the square channels, the trigger behaves as if it had happened a
+        // fixed number of cycles earlier: whole shift periods advance the LFSR
+        // and the remainder lands part-way through the current one.
         let p = self.period().max(1);
-        let steps = (NOISE_LEAD + p - 1) / p;
-        for _ in 0..steps {
-            self.step_lfsr();
+        self.timer = p;
+        if self.lead >= 0 {
+            for _ in 0..((self.lead + p - 1) / p) {
+                self.step_lfsr();
+            }
+        } else {
+            self.timer = p - self.lead;
         }
         self.env_vol = self.env_init;
         self.env_timer = if self.env_period == 0 { 8 } else { self.env_period };
@@ -557,7 +565,7 @@ impl Apu {
             },
             ch2: Square::default(),
             ch3: Wave::default(),
-            ch4: Noise::default(),
+            ch4: Noise { lead: NOISE_LEAD, ..Default::default() },
             fifo: [Fifo::default(), Fifo::default()],
             soundcnt_l: 0,
             soundcnt_h: 0,
@@ -580,11 +588,13 @@ impl Apu {
 
     pub fn reset(&mut self) {
         let buf = std::mem::take(&mut self.buffer);
-        let (lead, quantum, seqadj) = (self.psg_lead, self.psg_quantum, self.seq_phase_adj);
+        let (lead, quantum, seqadj, nlead) =
+            (self.psg_lead, self.psg_quantum, self.seq_phase_adj, self.ch4.lead);
         *self = Apu::new();
         self.psg_lead = lead;
         self.psg_quantum = quantum;
         self.seq_phase_adj = seqadj;
+        self.ch4.lead = nlead;
         self.seq_counter = -(SEQ_PHASE as i64) - seqadj;
         self.buffer = buf;
         self.buffer.clear();
@@ -988,7 +998,8 @@ impl Apu {
         self.ch2 = Square::default();
         self.ch3 = Wave::default();
         self.ch3.ram = ram;
-        self.ch4 = Noise::default();
+        let nlead = self.ch4.lead;
+        self.ch4 = Noise { lead: nlead, ..Default::default() };
         self.soundcnt_l = 0;
     }
 }

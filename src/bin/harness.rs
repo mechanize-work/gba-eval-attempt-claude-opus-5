@@ -83,6 +83,9 @@ fn main() {
         let v: i32 = l.parse().unwrap();
         state().apu.psg_lead = v;
     }
+    if let Ok(n) = std::env::var("NOISELEAD") {
+        state().apu.ch4.lead = n.parse().unwrap();
+    }
     if let Ok(q) = std::env::var("SEQADJ") {
         state().apu.seq_phase_adj = q.parse().unwrap();
         let adj = state().apu.seq_phase_adj;

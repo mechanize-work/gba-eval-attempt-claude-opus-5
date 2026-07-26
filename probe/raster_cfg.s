@@ -97,89 +97,14 @@ loop:
     mov     r0, r0
     mov     r0, r0
     mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
-    mov     r0, r0
     mov     r1, #64
-    orr     r1, r1, #0
-    strh    r1, [r12, #18]
+    strh    r1, [r12, #0x10]
     @ wait for vblank then restore
 3:  ldrh    r1, [r5]
     cmp     r1, #161
     bne     3b
-    mov     r1, #256
-    strh    r1, [r12, #18]
+    mov     r1, #0
+    strh    r1, [r12, #0x10]
 4:  ldrh    r1, [r5]
     cmp     r1, #161
     beq     4b
